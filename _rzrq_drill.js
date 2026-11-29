@@ -1569,12 +1569,13 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
   function isIn13(x){ return K13.indexOf(x.i||'')>=0; }
   function restList(){ return BE.filter(function(x){ return !isIn13(x); }); }
   function etfMiniHtml(list, sl, k, gt){
-    var h='<table class="etfmini"><thead><tr><th>ETF（名称 / 代码）</th><th>'+gt+'净申购<span class="un">(亿元)</span></th><th>'+gt+'份额增减<span class="un">(亿份)</span></th><th>份额存量<span class="un">(亿份)</span></th><th>当日成交(亿)</th><th>规模·市值(亿)</th></tr></thead><tbody>';
+    var h='<table class="etfmini"><thead><tr><th>ETF（名称 / 代码）</th><th>'+gt+'净申购<span class="un">(亿元)</span></th><th>'+gt+'份额增减<span class="un">(亿份)</span></th><th>份额存量<span class="un">(亿份)</span></th><th>当日成交(亿)</th><th>规模·市值(亿)</th><th>十大持仓</th></tr></thead><tbody>';
     list.forEach(function(x){
       var net=agg(x.net,sl,true)[k], ds=agg(dshOf(x),sl,true)[k], ss=agg(x.sh,sl,false)[k];
       h+='<tr class="etfRow" data-code="'+x.c+'"><td class="nm"><span class="nmt">'+x.n+'</span><span class="subcode">'+x.c+'</span></td>'
         +'<td class="'+cls2(net)+'">'+sign2(net)+'</td><td class="'+cls2(ds)+'">'+sign2(ds)+'</td><td>'+fmtSh(ss)+'</td>'
-        +'<td class="st-amt" data-code="'+x.c+'">'+amt2(statOf(x.c,'amt'))+'</td><td class="st-mcap" data-code="'+x.c+'">'+amt2(statOf(x.c,'mcap'))+'</td></tr>';
+        +'<td class="st-amt" data-code="'+x.c+'">'+amt2(statOf(x.c,'amt'))+'</td><td class="st-mcap" data-code="'+x.c+'">'+amt2(statOf(x.c,'mcap'))+'</td>'
+        + h10Cell(x.c) + '</tr>';
     });
     return h+'</tbody></table>';
   }
@@ -1606,7 +1607,8 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     headOf('<th>ETF（名称 / 代码）</th><th><span class="eth-full">'+gt+'净申购(亿元)</span><span class="eth-mini">'+gt+'(亿元)</span></th><th><span class="eth-full">'+gt+'份额增减(亿份)</span><span class="eth-mini">份额(亿份)</span></th><th><span class="eth-full">份额存量(亿份)</span><span class="eth-mini">存量(亿份)</span></th>'
       + '<th>当日</th><th>5日</th><th>10日</th><th>20日</th><th>60日</th><th>120日</th><th>250日</th>'
       + '<th><span class="eth-full">当日成交(亿)</span><span class="eth-mini">成交(亿)</span></th><th><span class="eth-full">ETF规模·市值(亿)</span><span class="eth-mini">规模(亿)</span></th>'
-      + '<th><span class="eth-full">所属宽基指数</span><span class="eth-mini">指数</span></th>');
+      + '<th><span class="eth-full">所属宽基指数</span><span class="eth-mini">指数</span></th>'
+      + '<th>十大持仓</th>');
     var CHGDAYS=[1,5,10,20,60,120,250];
     /* 全部 384 只（含不属于 13 个主指数的 54 只）放在同一张表里统一排序，不再有「其他 ETF」汇总行 */
     var rows=BE.map(function(x){
@@ -1634,15 +1636,17 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
         +'<td class="'+cls2(r.net)+'">'+sign2(r.net)+'</td><td class="'+cls2(r.ds)+'">'+sign2(r.ds)+'</td><td>'+fmtSh(r.ss)+'</td>'
         + r.chg.map(function(v){ return '<td class="chg '+cls2(v)+'">'+pct2(v)+'</td>'; }).join('')
         + '<td class="chg st-amt" data-code="'+x.c+'">'+amt2(r.amt)+'</td><td class="st-mcap" data-code="'+x.c+'">'+amt2(r.mcap)+'</td>'
-        + '<td>'+(x.i||'—')+'</td></tr>';
+        + '<td>'+(x.i||'—')+'</td>'
+        + h10Cell(x.c) + '</tr>';
     });
     if(shownN<TOTAL){
-      out.push('<tr class="moreRow"><td colspan="14"><button type="button" class="morebtn" data-more="1">显示更多（已列 '+shownN+' / '+TOTAL+'，再列 '+Math.min(30,TOTAL-shownN)+'）</button></td></tr>');
+      out.push('<tr class="moreRow"><td colspan="15"><button type="button" class="morebtn" data-more="1">显示更多（已列 '+shownN+' / '+TOTAL+'，再列 '+Math.min(30,TOTAL-shownN)+'）</button></td></tr>');
     }
     tbody.innerHTML=out.join('');
     tableSortable(true);
     var ths=panel.querySelectorAll('table.etf-table>thead>tr>th');
     Array.prototype.forEach.call(ths,function(th,i){
+      if(/十大持仓/.test(th.textContent)) th.removeAttribute('data-sk');
       th.classList.toggle('sk-asc', i===ETF_SORT.col && ETF_SORT.asc);
       th.classList.toggle('sk-desc', i===ETF_SORT.col && !ETF_SORT.asc);
     });
@@ -2028,7 +2032,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     + '.ir-cusbtn[aria-expanded="true"]{background:#eef4ff;border-color:#2f6bff;color:#2f6bff;font-weight:600}'
     + '.ir-carc{font-size:9px;line-height:1;transition:transform .12s}'
     + '.ir-cusbtn[aria-expanded="true"] .ir-carc{transform:rotate(90deg)}'
-    + '.ir-cur{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 2px 8px;font-size:12px;color:#64748b}'
+    + '.ir-cur{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;overflow-x:auto;padding:0 2px 8px;font-size:12px;color:#64748b}'
     + '.ir-cur label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none;white-space:nowrap}'
     + '.ir-cur input[type=checkbox]{width:13px;height:13px;margin:0;accent-color:#2f6bff;cursor:pointer}'
     + '.ir-kindsw{display:inline-flex;align-items:center;gap:8px;padding:2px 9px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:6px}'
@@ -2054,7 +2058,10 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     + 'table.ir-table th.ir-nm,table.ir-table td.ir-nm{text-align:left;position:sticky;left:0;background:#fff;z-index:2;box-shadow:1px 0 0 #eef1f5;white-space:normal;max-width:190px}'
     + 'table.ir-table thead th.ir-nm{z-index:6;background:#f8fafc;text-align:center}'
     + '.ir-nmwrap{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px 4px;vertical-align:middle}'
-    + '.ir-nmt{display:inline-flex;align-items:center;white-space:nowrap}'
+    + '.ir-nmt{display:inline-flex;align-items:center;white-space:nowrap;font-size:12.5px}'
+    + '.ir-nmc{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.25;max-width:100%}'
+    + '.ir-nmc .ir-nmt{white-space:normal;overflow-wrap:anywhere;text-align:left}'
+    + '.ir-cd{font-size:9.5px;color:#9aa3b5;font-family:"SF Mono",Consolas,Menlo,monospace;letter-spacing:0;line-height:1.2;margin-top:1px}'
     + '.ir-bdg{font-size:9.5px;line-height:1.5;padding:0 4px;border-radius:4px;background:#f1f5f9;color:#64748b;white-space:nowrap;font-weight:400}'
     + '.ir-bdg.r1{background:#fef3c7;color:#b45309}'
     + '.ir-bdg.r2{background:#eef2f7;color:#526079}'
@@ -2070,6 +2077,19 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     + '#irPane thead th[data-sk]::after{content:" ⇅";font-size:.75em;color:#aab4c5;margin-left:2px;font-weight:400}'
     + '#irPane thead th[data-sk].sk-asc::after{content:" ↑";color:#2f6bff}'
     + '#irPane thead th[data-sk].sk-desc::after{content:" ↓";color:#2f6bff}'
+    + '.h10{text-align:left;white-space:nowrap;font-size:11.5px;color:#b6bfcc;max-width:116px;overflow:hidden;text-overflow:ellipsis}'
+    + '.h10.on{color:#2f6bff;cursor:pointer}'
+    + '.h10.on:hover{text-decoration:underline}'
+    + 'tr.h10row>td{padding:0!important;background:#fbfcfe}'
+    + '.h10box{padding:9px 12px 11px;text-align:left}'
+    + '.h10hd{font-size:11.5px;color:#64748b;margin-bottom:5px;font-weight:400}'
+    + '.h10tb{border-collapse:collapse;font-size:11.5px;background:#fff;border:1px solid #eef1f6;border-radius:6px;white-space:nowrap}'
+    + '.h10tb th,.h10tb td{padding:3px 10px;border-bottom:1px solid #f2f5f9;text-align:right}'
+    + '.h10tb th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px}'
+    + '.h10tb th:nth-child(1),.h10tb td:nth-child(1){text-align:center;color:#94a3b8}'
+    + '.h10tb td.l{text-align:left;color:#334155}'
+    + '.h10tb td.cd{font-family:"SF Mono",Consolas,Menlo,monospace;color:#9aa3b5;font-size:10.5px}'
+    + '.h10tb tbody tr:last-child td{border-bottom:none}'
     + '.ir-note2{font-size:12px;color:#66708a;line-height:1.6;margin:8px 2px 0}'
     + '.ir-note2 summary{cursor:pointer;font-weight:600;color:#475569;padding:6px 2px}'
     + '.ir-note2[open] summary{margin-bottom:4px}'
@@ -2088,7 +2108,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     + '.ir-othtbl th{background:#f1f5fb;color:#66708a;font-weight:600;text-align:center}'
     + '.ir-othtbl th:first-child,.ir-othtbl td:first-child{text-align:left}'
     + '.ir-othtbl .ir-nm2{color:#334155;font-weight:500}'
-    + '@media(max-width:620px){table.ir-table{font-size:13px}table.ir-table th,table.ir-table td{padding:6px 7px}table.ir-table th.ir-nm,table.ir-table td.ir-nm{width:110px;min-width:110px;max-width:110px}.ir-bdg{font-size:8.5px;padding:0 2px;line-height:1.4}.ir-nmwrap{gap:2px 3px}.ir-top{gap:4px;font-size:11.5px}.ir-cus{flex-basis:100%;margin-left:0;margin-top:0;gap:3px;flex-wrap:nowrap;width:100%}.ir-cusbtn{flex:0 0 auto;padding:3px 8px;font-size:11px}.ir-cus input[type=date]{font-size:11px;padding:2px 3px;flex:1 1 0;min-width:0}.ir-add,.ir-clr{flex:0 0 auto;padding:3px 7px;font-size:11px}.ir-cur{gap:9px;font-size:11.5px;padding:0 0 6px}.ir-asof{width:100%;margin-left:0;text-align:right;font-size:11px}}';
+    + '@media(max-width:620px){table.ir-table{font-size:13px}table.ir-table th,table.ir-table td{padding:6px 7px}table.ir-table th.ir-nm,table.ir-table td.ir-nm{width:110px;min-width:110px;max-width:110px}.ir-bdg{font-size:8.5px;padding:0 2px;line-height:1.4}.ir-nmwrap{gap:2px 3px}.ir-top{gap:4px;font-size:11.5px}.ir-cus{flex:0 0 auto;margin-left:0;margin-top:0;gap:3px;flex-wrap:nowrap}.ir-cusbtn{flex:0 0 auto;padding:3px 7px;font-size:10.5px}.ir-cus input[type=date]{font-size:10.5px;padding:2px 2px;flex:0 0 auto;width:96px;min-width:0}.ir-add,.ir-clr{flex:0 0 auto;padding:3px 6px;font-size:10.5px}.ir-cur{gap:6px;font-size:11px;padding:0 0 6px;flex-wrap:nowrap;overflow-x:auto}.ir-kindsw{padding:1px 6px;gap:5px}.ir-asof{display:none}}';
   if (!document.getElementById('ir-tab-css')) {
     var st = document.createElement('style'); st.id = 'ir-tab-css'; st.textContent = css; document.head.appendChild(st);
   }
@@ -2143,9 +2163,65 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     return any ? t : null;
   }
 
+  /* ---------- 十大持仓（_etf_top10.json 懒加载一次；所有「ETF 为一行」的表末列） ---------- */
+  var TOP10 = null, TOP10P = null;
+  function loadTop10(){
+    if (TOP10) return Promise.resolve(TOP10);
+    if (TOP10P) return TOP10P;
+    TOP10P = fetch('_etf_top10.json', { cache: 'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(j){ TOP10 = (j && j.d) || {}; paintH10(); return TOP10; })
+      .catch(function(e){ TOP10P = null; throw e; });
+    return TOP10P;
+  }
+  function h10Text(code){
+    var x = TOP10 && TOP10[code];
+    if (!x || !x.h || !x.h.length) return '—';
+    return x.h[0][1] + ' 等';
+  }
+  function h10Cell(code){
+    var ok = !!(TOP10 && TOP10[code] && TOP10[code].h && TOP10[code].h.length);
+    return '<td class="h10' + (ok ? ' on' : '') + '" data-h10="' + code + '" title="' + (ok ? '点击查看十大持仓' : '暂无持仓数据') + '">' + h10Text(code) + '</td>';
+  }
+  function h10Box(code){
+    var x = TOP10 && TOP10[code]; if (!x) return '';
+    var h = '<div class="h10box"><div class="h10hd"><b>' + code + '</b> 十大持仓 · ' + (x.q || '—') + (x.asof ? '（' + x.asof + '）' : '') + '</div>'
+          + '<table class="h10tb"><thead><tr><th>#</th><th>股票</th><th>代码</th><th>占净值</th></tr></thead><tbody>';
+    x.h.forEach(function(a, i){
+      h += '<tr><td>' + (i+1) + '</td><td class="l">' + a[1] + '</td><td class="cd">' + a[0] + '</td><td>' + (a[2] == null ? '—' : Number(a[2]).toFixed(2) + '%') + '</td></tr>';
+    });
+    return h + '</tbody></table></div>';
+  }
+  /* 数据到位后补齐所有已渲染单元格（表格重渲染时会自然带出） */
+  function paintH10(){
+    var tds = document.querySelectorAll('td.h10[data-h10]');
+    Array.prototype.forEach.call(tds, function(td){
+      var c = td.getAttribute('data-h10'), ok = !!(TOP10 && TOP10[c] && TOP10[c].h && TOP10[c].h.length);
+      td.textContent = h10Text(c);
+      td.classList.toggle('on', ok);
+    });
+  }
+  /* 点击展开/收起十大持仓：capture 阶段拦截，避免触发所在行的下钻 */
+  document.addEventListener('click', function(e){
+    var td = e.target && e.target.closest ? e.target.closest('td.h10') : null;
+    if (!td) return;
+    e.stopPropagation(); e.preventDefault();
+    var tr = td.parentNode, host = tr.parentNode;
+    var nx = tr.nextElementSibling;
+    if (nx && nx.classList && nx.classList.contains('h10row')) { nx.remove(); return; }
+    Array.prototype.forEach.call(host.querySelectorAll('tr.h10row'), function(x){ x.remove(); });
+    var code = td.getAttribute('data-h10');
+    var put = function(){
+      if (!TOP10 || !TOP10[code]) return;
+      var span = tr.cells.length;
+      tr.insertAdjacentHTML('afterend', '<tr class="h10row"><td colspan="' + span + '">' + h10Box(code) + '</td></tr>');
+    };
+    if (TOP10) put(); else loadTop10().then(put, function(){});
+  }, true);
+  if (!TOP10) { try { loadTop10().catch(function(){}); } catch (e) {} }
+
   var panel = document.createElement('div');
-  panel.id = 'irPane';
-  panel.innerHTML =
+  panel.id = 'irPane';  panel.innerHTML =
       '<div class="ir-cur" id="irCur">'
     +   '<span class="ir-kindsw"><label><input type="radio" name="irKind" value="idx" checked>按指数</label><label><input type="radio" name="irKind" value="etf">按ETF</label></span>'
     +   '<label><input type="checkbox" data-m="n" checked>净申购</label>'
@@ -2306,6 +2382,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     LAST_CS = cs; LAST_VM = vm;
     var h1 = '<tr><th class="ir-nm" rowspan="2"><span class="ir-nmh">' + (isEtf ? 'ETF' : '指数') + '</span></th>';
     cs.forEach(function (c) { h1 += '<th colspan="' + vm.length + '">' + c.label + '</th>'; });
+    if (isEtf) h1 += '<th rowspan="2" class="ir-h10h">十大持仓</th>';
     h1 += '</tr>';
     var h2 = '<tr>';
     cs.forEach(function (c, ci) {
@@ -2324,7 +2401,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
         cs.forEach(function (c) {
           cells.push({ n: sumRange(x.net, c.s, c.e), r: retAt(arr, c.s, c.e), s: c.sh ? sharpeAt(arr, c.s, c.e) : null });
         });
-        return { nm: x.n + ' ' + x.c, cells: cells, color: IDXCOLOR[x.i] || '#94a3b8' };
+        return { nm: x.n, code: x.c, cells: cells, color: IDXCOLOR[x.i] || '#94a3b8' };
       });
     } else {
       rows = IDX.map(function (nm) {
@@ -2374,16 +2451,20 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
       var bd = bmap[row.nm] || [];
       var isOth = (row.nm === OTHN2);
       html += '<tr' + (isOth ? ' class="ir-rowoth" data-nm="' + OTHN2 + '" title="点击展开 10 个指数"' : '') + '><td class="ir-nm"><span class="ir-nmwrap">'
-            + '<span class="ir-nmt"><span class="ir-dot" style="background:' + (row.color || IDXCOLOR[row.nm] || '#94a3b8') + '"></span>' + row.nm + '</span>'
+            + (row.code
+                ? '<span class="ir-nmc"><span class="ir-nmt">' + row.nm + '</span><span class="ir-cd">' + row.code + '</span></span>'
+                : '<span class="ir-nmt"><span class="ir-dot" style="background:' + (row.color || IDXCOLOR[row.nm] || '#94a3b8') + '"></span>' + row.nm + '</span>')
             + (isOth ? '<span class="ir-bdg">10 个指数 ▸</span>' : '')
             + bd.map(function (b) {
                 return '<span class="ir-bdg r' + b.rk + '" title="' + b.tip + ' · ' + b.v.toFixed(0) + ' 亿元">' + b.txt + '</span>';
               }).join('')
             + '</span></td>'
-            + cellsHtml(row.cells) + '</tr>';
+            + cellsHtml(row.cells)
+            + (isEtf ? h10Cell(row.code || '') : '')
+            + '</tr>';
     });
     if (isEtf && rows.length > showRows.length) {
-      html += '<tr class="ir-more"><td colspan="' + (1 + cs.length * vm.length) + '">'
+      html += '<tr class="ir-more"><td colspan="' + (1 + cs.length * vm.length + 1) + '">'
             + '<button type="button" class="ir-morebtn" data-irmore="1">显示更多（已列 ' + showRows.length + ' / ' + rows.length
             + '，再列 ' + Math.min(30, rows.length - showRows.length) + '）</button></td></tr>';
     }
@@ -2397,6 +2478,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     /* 表格最小宽度：首列 + 已勾选指标列 */
     var w = isEtf ? 168 : 132;
     cs.forEach(function () { vm.forEach(function (mt) { w += mt.w; }); });
+    if (isEtf) w += 116;
     panel.querySelector('table.ir-table').style.minWidth = Math.max(320, w) + 'px';
   }
   var sortAsc = false;
