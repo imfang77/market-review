@@ -2103,8 +2103,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
   function posOf(d){ var lo=0,hi=D.length-1,best=-1,m; while(lo<=hi){ m=(lo+hi)>>1; if(D[m]<=d){best=m;lo=m+1;}else{hi=m-1;} } return best; }
   function loadB14(){
     if (B14) return Promise.resolve(B14);
-    return fetch('_etf_broad14.json', { cache: 'no-store' })
-      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    return RZQ.load('_etf_broad14.json')
       .then(function(j){
         if (!j || !j.dates || !j.idx) throw new Error('bad json');
         B14 = j; D = j.dates.slice(); C = {}; CC = {}; NETSRC = {};
@@ -2269,17 +2268,28 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     { m: 's', label: '夏普',   title: '年化夏普',         w: 40 }
   ];
   var sortKey = 'r20', sortMetric = 'n'; /* 默认按 20 日净申购降序 */
-  /* 指数 / ETF 单选（默认指数）：ETF 视图用 384 只宽基 ETF 逐日数据，与指数共用日期轴与列结构 */
-  var irKind = 'idx', IRETF = null, IRFETCH = null;
+  /* 指数 / ETF 单选（默认指数）：ETF 视图用 384 只宽基 ETF 数据，与指数共用日期轴与列结构。
+     两条数据通道：
+       IRAGG  _etf_agg_384.json     ~88KB（gzip 25KB）→ 首屏，7 个周期的净申购/涨跌/夏普已预聚合
+       IRETF  _etf_broad14_etf.json 1.4MB（gzip 352KB）→ 只有「自定义区间」才需要逐日明细，按需拉取 */
+  var irKind = 'idx', IRETF = null, IRFETCH = null, IRAGG = null, IRAGGP = null;
+  var AGG_KEY = { r1: 0, r5: 1, r10: 2, r20: 3, r60: 4, r120: 5, ytd: 6 };
   var irShowN = 30;                      /* 按ETF 视图默认显示前 30 只，点「显示更多」每次 +30 */
   function loadIrEtf(){
     if (IRETF) return Promise.resolve(IRETF);
     if (IRFETCH) return IRFETCH;
-    IRFETCH = fetch('_etf_broad14_etf.json', { cache: 'no-store' })
-      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    IRFETCH = RZQ.load('_etf_broad14_etf.json')
       .then(function(j){ IRETF = j; return j; })
       .catch(function(e){ IRFETCH = null; throw e; });
     return IRFETCH;
+  }
+  function loadIrAgg(){
+    if (IRAGG) return Promise.resolve(IRAGG);
+    if (IRAGGP) return IRAGGP;
+    IRAGGP = RZQ.load('_etf_agg_384.json')
+      .then(function(j){ if(!j || !j.etf || !j.etf.length) throw new Error('bad json'); IRAGG = j; return j; })
+      .catch(function(e){ IRAGGP = null; throw e; });
+    return IRAGGP;
   }
   function sumRange(arr, s, e){
     if (!arr || s < 0 || e < 0 || s >= e) return null;
@@ -2456,10 +2466,20 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
   function render(){
     var cs = cols();
     var isEtf = (irKind === 'etf');
-    if (isEtf && !IRETF) {
+    /* 有自定义区间时聚合包不够用（任意起止日），才回退到 1.4MB 逐日明细 */
+    var needDaily = !!(isEtf && custom);
+    var haveData = needDaily ? !!IRETF : (!!IRAGG || !!IRETF);
+    if (isEtf && !haveData) {
       asofEl.textContent = ''; head.innerHTML = '';
-      body.innerHTML = '<tr><td class="ir-msg">宽基 ETF 明细加载中…</td></tr>';
-      loadIrEtf().then(function(){ render(); }).catch(function(e){ if (window.console) console.error('IRETF render fail', e); body.innerHTML = '<tr><td class="ir-msg">宽基 ETF 明细加载失败</td></tr>'; });
+      body.innerHTML = '<tr><td class="ir-msg">' + (needDaily ? '宽基 ETF 逐日明细加载中（自定义区间需要完整日序列，首次约 10~20 秒）…'
+                                                          : '宽基 ETF 明细加载中…') + '</td></tr>';
+      var p = needDaily ? loadIrEtf()
+                        : loadIrAgg().catch(function(){ return loadIrEtf(); });  /* 聚合包缺失 → 回退逐日明细 */
+      p.then(function(){ render(); })
+       .catch(function(e){
+         if (window.console) console.error('IRETF render fail', e);
+         body.innerHTML = '<tr><td class="ir-msg">宽基 ETF 明细加载失败</td></tr>';
+       });
       return;
     }
     asofEl.textContent = (IDX.length || isEtf) ? ASOF_TXT : '';
@@ -2488,13 +2508,25 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     /* 数值矩阵：指数视图 23 指数；ETF 视图 384 只宽基 ETF（同列结构、同排序） */
     var rows;
     if (isEtf) {
-      rows = (IRETF.etf || []).map(function (x) {
-        var arr = x.px || [], cells = [];
-        cs.forEach(function (c) {
-          cells.push({ n: sumRange(x.net, c.s, c.e), r: retAt(arr, c.s, c.e), s: c.sh ? sharpeAt(arr, c.s, c.e) : null });
+      /* 聚合包可用条件：无自定义区间 + 聚合包交易日与当前日期轴末日一致（防止跨日新数据下用旧聚合） */
+      var useAgg = !!(IRAGG && !custom && IRAGG.asof === asof());
+      if (useAgg) {
+        rows = IRAGG.etf.map(function (x) {
+          var cells = cs.map(function (c) {
+            var i = AGG_KEY[c.key], a = (i == null) ? null : (x.a || [])[i];
+            return { n: a ? a[0] : null, r: a ? a[1] : null, s: (a && c.sh) ? a[2] : null };
+          });
+          return { nm: x.n, code: x.c, cells: cells, color: IDXCOLOR[x.i] || '#94a3b8' };
         });
-        return { nm: x.n, code: x.c, cells: cells, color: IDXCOLOR[x.i] || '#94a3b8' };
-      });
+      } else {
+        rows = (IRETF.etf || []).map(function (x) {
+          var arr = x.px || [], cells = [];
+          cs.forEach(function (c) {
+            cells.push({ n: sumRange(x.net, c.s, c.e), r: retAt(arr, c.s, c.e), s: c.sh ? sharpeAt(arr, c.s, c.e) : null });
+          });
+          return { nm: x.n, code: x.c, cells: cells, color: IDXCOLOR[x.i] || '#94a3b8' };
+        });
+      }
     } else {
       rows = IDX.map(function (nm) {
         var arr = C[nm] || [], cells = [];
