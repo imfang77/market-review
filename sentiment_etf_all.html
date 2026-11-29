@@ -566,14 +566,23 @@ function drillDateHtml(i,p,keys){
   return h+'</div></td></tr>';
 }
 function drillIdxHtml(name,net,k,fromDate,p){
-  const st2=fromDate?'e':(subTab[k+'|'+name]||'e');
+  /* 成分 ETF 明细目前只做了 23 个宽基指数（IDX13.etf）；行业主题/策略还没有归属表，
+     所以不给「按ETF」空标签，直接出按日期 + 一句说明，避免用户以为数据丢了。 */
+  const E0=(IDX13&&IDX13.etf)||{};
+  const hasEtfList=Object.keys(E0).some(c=>E0[c]&&E0[c].i===name);
+  const _st2=fromDate?(hasEtfList?'e':'d'):(subTab[k+'|'+name]||(hasEtfList?'e':'d'));
+  const st2=_st2;
   let h='<tr class="subrow"><td colspan="6"><div class="subin">';
   if(fromDate)h+='<div class="subhint" data-fromdate="1" style="text-align:left">'+name+' · 按 ETF 明细</div>';
+  else if(!hasEtfList)h+='<div class="subhint" style="text-align:left">'+name+' · <span style="color:#b45309">该分类成分 ETF 明细与逐日份额尚未生成（目前仅 23 个宽基指数有），下表为按日期明细</span></div>';
   else h+='<div class="subtabs">'+
     '<button data-sub="e" class="'+(st2==='e'?'on':'')+'" data-name="'+k+'|'+name+'">按ETF</button>'+
     '<button data-sub="d" class="'+(st2==='d'?'on':'')+'" data-name="'+k+'|'+name+'">按日期</button></div>';
   const plabel=gran==='day'?'日期':gran==='week'?'周':'月';
-  if(st2==='d')h+='<div class="subhint" style="text-align:left">'+rangeName()+' · '+granName()+'粒度（'+plabel+'净申购为区间求和，份额类取周期末）</div>';
+  if(st2==='d'){
+    h+='<div class="subhint" style="text-align:left">'+rangeName()+' · '+granName()+'粒度（'+plabel+'净申购为区间求和，份额类取周期末）</div>';
+    if(IDXD2&&IDXD2.d&&!IDXD2.d[name])h+='<div class="subhint" style="text-align:left;color:#b45309">份额增减 / 份额存量暂缺：该分类逐日份额序列尚未生成（当前只有 23 个宽基指数有），净申购不受影响</div>';
+  }
   h+='<table><thead><tr>'+(st2==='d'?[plabel,'净申购(亿元)','份额增减(亿份)','份额存量(亿份)']:
       ['ETF','当日净申购(亿元)','当日份额增减(亿份)','份额存量(亿份)','所属'+SHORT[k],'类别']).map(x=>'<th data-sk="1">'+x+'</th>').join('')+'</tr></thead><tbody>';
   if(st2==='d'){
@@ -681,9 +690,28 @@ function etfRankDrillHtml(x){
 function renderEtf(){
   const keys=activeKeys();
   const head=['ETF（名称/代码）','当日净申购(亿元)','当日份额增减(亿份)','份额存量(亿份)','当日','5日','10日','20日','60日','120日','250日','当日成交(亿)','ETF规模·市值(亿)','所属指数'];
-  let h='<thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>';
+  let h='<thead><tr>'+head.map((x,i)=>'<th>'+(sort&&sort.k===i?(sort.dir<0?' ↓':' ↑'):x)+'</th>').join('')+'</tr></thead><tbody>';
   const pool=(typeof RANK!=='undefined'?RANK.etf:[]).filter(x=>keys.indexOf(x.cat)>=0&&x.net!==null);
-  pool.sort((a,b)=>b.net-a.net);
+  /* 排序作用于【全部 1401 只】，再取前 etfShowN 只显示（升/降序都按全量排名） */
+  const val=(x,i)=>{
+    if(i===0)return x.n;
+    if(i===1)return x.net;
+    if(i===2)return x.dsh;
+    if(i===3)return x.sh;
+    if(i>=4&&i<=10)return (x.chg&&x.chg[i-4]!=null)?x.chg[i-4]:null;
+    if(i===11)return null;
+    if(i===12)return x.mcap;
+    return x.idx||'';
+  };
+  const sk=(sort&&sort.k>=1)?sort.k:1, sdir=(sort&&sort.k>=1)?sort.dir:-1;
+  pool.sort((a,b)=>{
+    const x=val(a,sk), y=val(b,sk);
+    if(x==null&&y==null)return 0;
+    if(x==null)return 1;
+    if(y==null)return -1;
+    if(typeof x==='string'||typeof y==='string')return String(x).localeCompare(String(y),'zh-CN')*sdir;
+    return (x-y)*sdir;
+  });
   const shown=Math.min(etfShowN,pool.length);
   const pct=v=>v===null||v===undefined?'—':(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'%';
   for(let i=0;i<shown;i++){
@@ -1027,7 +1055,7 @@ function chart(){
     '<div class="nl"><b>④ 份额增减（亿份）</b>＝基金总份额差分，剔除拆分；<b>负值＝净赎回</b>。</div>',
     '<div class="nl"><b>⑤ 份额存量（亿份）</b>＝该时点基金总份额。<b>以末日真实总份额为锚、按逐日净申购反推</b>的连续序列（已剔除份额拆分跳变，<b>末端值＝真实总份额</b>）。份额只由一级市场申赎改变，曲线涨跌即申赎行为。</div>',
     '<div class="nl"><b>⑥ 周期与时间段</b>：跟随「统计粒度」与「时间段」——日＝当日、周＝本周累计（周一起）、月＝本月累计；净申购与份额增减取<b>周期累加</b>，份额存量取<b>周期末快照</b>。<b>蓝线恒为全市场，不随选择变化</b>。</div>',
-    '<div class="nl"><b>⑦ 覆盖范围</b>：全部股票型 ETF <b>1,401 只</b>＝宽基 385（对应 <b>23 个宽基指数</b>）＋行业主题 862＋策略 154（互斥相加）；宽基页 384 只口径与此处宽基口径同源。</div>',
+    '<div class="nl"><b>⑦ 覆盖范围</b>：全部股票型 ETF <b>1,401 只</b>＝宽基 385（对应 <b>23 个宽基指数</b>）＋行业主题 862＋策略 154（互斥相加）；宽基页 384 只口径与此处宽基口径同源。<b>逐日份额（份额增减 / 份额存量）与成分 ETF 明细目前只做了 23 个宽基指数</b>，行业主题 / 策略分类的净申购（金额）是全的、份额类暂缺。</div>',
     '<div class="nl"><b>⑧ 数值标注</b>：周期多时仅标红柱最高、绿柱最低各一根，其余悬浮查看，避免重叠。</div>',
     '<div class="nl"><b>⑨ 与宽基 ETF 净申购页同源</b>：本页宽基口径与「宽基 ETF 净申购」页共用同一份份额/净申购数据，11-27 当日净申购 <b>573.50 亿元</b>、份额存量 <b>9178.09 亿份</b>；11-19 当日净申购 <b>479.67 亿元</b>。</div>',
     '<div class="nl"><b>⑩ 与「国家队持仓」为何不等价</b>：本图为<b>一级市场申赎口径</b>，不含二级市场买卖——国家队经二级市场受让份额不产生净申购数据，故蓝线/柱平坦不能推出「国家队没持有」。</div>',
