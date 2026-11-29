@@ -1230,7 +1230,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     + '.othhint{display:block;font-size:10.5px;color:#94a3b8;font-weight:400;margin-top:2px;white-space:nowrap}'
     + '.etf-sub tr.othRow{cursor:pointer}.etf-sub tr.othRow:hover{background:#f3f7ff}'
     + '.etf-sub tr.othRow td:first-child{color:#0f766e;font-weight:600}'
-    + '.etf-sub .subhd{font-size:12px;color:#66708a;margin:4px 2px 6px;text-align:left}'
+    + '.etf-sub .subhd{font-size:12.5px;font-weight:400;color:#475569;margin:4px 2px 6px;text-align:left}'
     + '.etf-note2 .nl{display:block;padding:5px 0;border-top:1px dashed #eef1f6;line-height:1.7}'
     + '.etf-note2 .nl:first-child{border-top:none;padding-top:2px}'
     + '@media(max-width:620px){.etf-dim{flex-wrap:wrap}.etf-dim .dimnote{width:100%;margin:2px 0 0}.etf-note2 .nl{line-height:1.75}}';
@@ -1249,7 +1249,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     NOTE2.push('<div class="nl"><b>份额存量(亿份)</b>：该时点基金总份额。<b>以末日真实总份额为锚、按逐日净申购反推</b>的连续序列（已剔除份额拆分跳变，末端值 = 真实总份额）。</div>');
     NOTE2.push('<div class="nl"><b>周期口径</b>：跟随上方 ETF 图的「统计粒度」与「时间段」——日 = 当日、周 = 本周累计（周一起）、月 = 本月累计；净申购与份额增减取周期累加，份额存量取周期末快照。</div>');
   }
-  NOTE2.push('<div class="nl"><b>下钻（按日期 / 按宽基指数）</b>：日期行 → <b>23 个宽基指数</b>（全部直接列出）→ 「按日期 / 按ETF」两个子标签 → 成分 ETF → 该 ETF 逐日明细；不再有「其他宽基」汇总层。</div>');
+  NOTE2.push('<div class="nl"><b>下钻层级</b>：<b>按日期</b> → 日期行 → 23 个宽基指数 → <b>直接列成分 ETF（到此为止）</b>；<b>按宽基指数</b> → 23 个指数 → 「按日期 / 按ETF」两个子标签 → 按ETF列成分 ETF（到此为止）、按日期列该指数逐日；<b>按ETF</b> → 384 只统一排序 → 点 ETF 看逐日明细（终点）。不再有「其他宽基」汇总层。</div>');
   NOTE2.push('<div class="nl"><b>按ETF维度</b>：384 只<b>不分指数、放在同一张表里按净申购统一排序</b>（可直接点表头改排序列）；「其他 ETF」（不含 13 个指数的 54 只）作为<b>一行参与排名</b>，位置由自身净申购合计决定，点开才列出成分（先前 10，按「加载更多」每次 +10 直至列完）。</div>');
   NOTE2.push('<div class="nl"><b>涨幅列</b>：当日／5日／10日／20日／60日／120日 用 2026 年内净值序列回溯（当日 = 相对上一交易日，N 日 = 相对 N 个交易日前）；250 日需更长序列，取长历史净值，上市不足显示「—」。</div>');
   NOTE2.push('<div class="nl"><b>当日成交(亿)／ETF规模·市值(亿)</b>：腾讯行情快照（规模 = 总市值；收盘后为全日额），仅头部样本有快照，其余显示「—」。</div>');
@@ -1436,8 +1436,9 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
         var p=sub.previousElementSibling, nm=p.dataset.name;
         var sl=slices(), k=sl.length-1, pk=nearestK(p);
         if(pk!=null) k=pk;
+        var showTabs=p.classList&&p.classList.contains('idxMain'); /* 仅按宽基指数维度顶层保留子标签 */
         killSub(p);
-        addSub(p,'etf',etfRowsHtml(nm,sl,k,gtxt(gran())));
+        addSub(p,'etf',etfRowsHtml(nm,sl,k,gtxt(gran()),showTabs));
       } else {
         renderTable();
       }
@@ -1634,7 +1635,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
       rows.push({n:n, net:agg(o.net,sl,true)[k], ds:agg(o.dsh,sl,true)[k], ss:agg(o.sh,sl,false)[k], c:o.cnt||0});
     });
     rows.sort(function(a,b){ return (b.net==null?-Infinity:b.net)-(a.net==null?-Infinity:a.net); });
-    var h='<div class="subhd">23 个宽基指数（13 主指数 + 其余 10 个，全部直接列出）· 点指数进入「按日期 / 按ETF」</div>'
+    var h='<div class="subhd">23 个宽基指数（13 主指数 + 其余 10 个，全部直接列出）· 点指数直接看成分 ETF</div>'
       + '<table><thead><tr><th>宽基指数</th><th>'+gt+'净申购(亿元)</th><th>'+gt+'份额增减(亿份)</th><th>份额存量(亿份)</th><th>ETF数</th></tr></thead><tbody>';
     rows.forEach(function(r){
       h+='<tr class="idxRow" data-name="'+r.n+'"><td>'+r.n+'</td>'
@@ -1669,18 +1670,22 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     }
     return h+'</tbody></table>';
   }
-  function etfRowsHtml(name, sl, k, gt){
+  /* showTabs=true（整理维度=按宽基指数）：显示「按日期 / 按ETF」两个子标签；
+     showTabs=false（从按日期下钻进来）：直接出成分 ETF，不再给子标签。
+     从指数下钻进入的成分 ETF 行标记 data-nodays=1 —— 日期/指数路径到此为止，不再向下钻逐日。 */
+  function etfRowsHtml(name, sl, k, gt, showTabs){
+    if(showTabs===undefined) showTabs=true;
     var st=idxSub[name]||'e';
-    var tabs='<div class="etf-subtabs"><button type="button" data-isub="d" data-name="'+name+'" class="'+(st==='d'?'on':'')+'">按日期</button>'
-            +'<button type="button" data-isub="e" data-name="'+name+'" class="'+(st==='e'?'on':'')+'">按ETF</button></div>';
-    if(st==='d') return tabs+idxDaysHtml(name,gt);
+    var tabs=showTabs?('<div class="etf-subtabs"><button type="button" data-isub="d" data-name="'+name+'" class="'+(st==='d'?'on':'')+'">按日期</button>'
+            +'<button type="button" data-isub="e" data-name="'+name+'" class="'+(st==='e'?'on':'')+'">按ETF</button></div>'):'';
+    if(showTabs&&st==='d') return tabs+idxDaysHtml(name,gt);
     if(!BE.length){ ensureEtf(); return tabs+'<div class="etf-msg">成分 ETF 明细加载中…</div>'; }
     var list=BE.filter(function(x){ return (x.i||'')===name; });
     list.sort(function(a,b){ var an=agg(a.net,sl,true)[k], bn=agg(b.net,sl,true)[k]; return (bn==null?-Infinity:bn)-(an==null?-Infinity:an); });
     var h='<table class="etfmini"><thead><tr><th>ETF（名称 / 代码）</th><th>'+gt+'净申购(亿元)</th><th>'+gt+'份额增减(亿份)</th><th>份额存量(亿份)</th><th>当日成交(亿)</th><th>规模·市值(亿)</th></tr></thead><tbody>';
     list.forEach(function(x){
       var net=agg(x.net,sl,true)[k], ds=agg(dshOf(x),sl,true)[k], ss=agg(x.sh,sl,false)[k];
-      h+='<tr class="etfRow" data-code="'+x.c+'"><td class="nm"><span class="nmt">'+x.n+'</span><span class="subcode">'+x.c+'</span></td>'
+      h+='<tr class="etfRow" data-nodays="1" data-code="'+x.c+'"><td class="nm"><span class="nmt">'+x.n+'</span><span class="subcode">'+x.c+'</span></td>'
         +'<td class="'+cls2(net)+'">'+sign2(net)+'</td><td class="'+cls2(ds)+'">'+sign2(ds)+'</td><td>'+fmtSh(ss)+'</td>'
         +'<td class="st-amt" data-code="'+x.c+'">'+amt2(statOf(x.c,'amt'))+'</td><td class="st-mcap" data-code="'+x.c+'">'+amt2(statOf(x.c,'mcap'))+'</td></tr>';
     });
@@ -1817,23 +1822,24 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
       }
       return;
     }
-    /* 23 个指数行 → 直接进入「按日期 / 按ETF」子标签（不再有「其他宽基」汇总层） */
+    /* 日期下钻内的 23 指数行 → 直接按 ETF（无子标签、ETF 不再钻逐日） */
     if((tr=e.target.closest('tr.idxRow'))){
       var name=tr.dataset.name;
       if(tr.nextElementSibling && tr.nextElementSibling.dataset.lv==='etf'){ killSub(tr); return; }
       var sl2=slices(), k2=sl2.length-1, gt2=gtxt(gran());
-      /* 取该行所在的日期周期（若在日期下钻内，按该日期；否则按最新周期） */
+      /* 取该行所在的日期周期（锁定该日期） */
       var pk=nearestK(tr); if(pk!=null) k2=pk;
       killSub(tr);
-      addSub(tr,'etf',etfRowsHtml(name,sl2,k2,gt2));
+      addSub(tr,'etf',etfRowsHtml(name,sl2,k2,gt2,false));
       return;
     }
+    /* 整理维度=按宽基指数 的顶层指数行 → 保留「按日期 / 按ETF」两个子标签 */
     if((tr=e.target.closest('tr.idxMain'))){
       var nm=tr.dataset.name;
       if(tr.nextElementSibling && tr.nextElementSibling.dataset.lv==='etf'){ killSub(tr); return; }
       var sl3=slices(), k3=sl3.length-1, gt3=gtxt(gran());
       killSub(tr);
-      addSub(tr,'etf',etfRowsHtml(nm,sl3,k3,gt3));
+      addSub(tr,'etf',etfRowsHtml(nm,sl3,k3,gt3,true));
       return;
     }
     if((tr=e.target.closest('tr.othRow'))){
@@ -1842,11 +1848,12 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
       var sl4=slices(), k4=sl4.length-1, gt4=gtxt(gran());
       var pk4=nearestK(tr); if(pk4!=null) k4=pk4;
       killSub(tr);
-      addSub(tr,'etf',etfRowsHtml(nm2,sl4,k4,gt4));
+      addSub(tr,'etf',etfRowsHtml(nm2,sl4,k4,gt4,false));
       return;
     }
-    /* ETF 行 → 逐日明细 */
+    /* ETF 行 → 逐日明细（仅「按ETF」维度主表的 ETF 行可钻；从指数下钻进入的标记 data-nodays 到此为止） */
     if((tr=e.target.closest('tr.etfRow'))){
+      if(tr.getAttribute('data-nodays')==='1') return;
       var code=tr.dataset.code, x=EMAP[code];
       if(!x) return;
       if(tr.nextElementSibling && tr.nextElementSibling.dataset.lv==='days'){ killSub(tr); return; }
