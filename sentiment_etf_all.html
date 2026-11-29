@@ -644,7 +644,7 @@ function drillIdxHtml(name,net,k,fromDate,p){
       const E=(IDX13&&IDX13.etf)||{};
       const all=Object.keys(E).filter(c=>E[c].i===name).sort((a,b)=>(E[b].v||0)-(E[a].v||0));
       const shown=Math.min(idxEtfN[name]||10, all.length);
-      const codeHtml=c=>E[c].n+' <span class="subcode" style="display:inline;margin-left:4px">'+c+'</span>';
+      const codeHtml=c=>E[c].n+' <span class="subcode">'+c+'</span>';
       const rowHtml=c=>'<tr><td class="l">'+codeHtml(c)+'</td><td class="'+cls(E[c].v)+'">'+f(E[c].v)+'</td><td class="'+cls(E[c].d)+'">'+f(E[c].d)+'</td><td>'+(E[c].s===null||E[c].s===undefined?'—':E[c].s.toFixed(2))+'</td><td>'+name+'</td><td>'+pill(k)+'</td></tr>';
       if(!all.length)h+='<tr><td colspan="6" class="l" style="color:#9aa4b2">该指数暂无成分 ETF 明细</td></tr>';
       else all.slice(0,shown).forEach(c=>{h+=rowHtml(c);});
@@ -697,7 +697,7 @@ function othIdxDrillHtml(nm,k){
     const shown=Math.min(idxEtfN['oth|'+nm]||10, all.length);
     h+='<table><thead><tr><th>ETF</th><th>当日净申购(亿元)</th><th>份额增减(亿份)</th><th>份额存量(亿份)</th><th>所属指数</th><th>类别</th></tr></thead><tbody>';
     if(!all.length)h+='<tr><td colspan="6" class="l" style="color:#9aa4b2">该指数暂无成分 ETF 明细</td></tr>';
-    else all.slice(0,shown).forEach(c=>{const x=E[c];h+='<tr><td class="l">'+x.n+' <span class="subcode" style="display:inline;margin-left:4px">'+c+'</span></td><td class="'+cls(x.v)+'">'+f(x.v)+'</td><td class="'+cls(x.d)+'">'+f(x.d)+'</td><td>'+(x.s==null?'—':x.s.toFixed(2))+'</td><td>'+nm+'</td><td>'+pill(k)+'</td></tr>';});
+    else all.slice(0,shown).forEach(c=>{const x=E[c];h+='<tr><td class="l">'+x.n+' <span class="subcode">'+c+'</span></td><td class="'+cls(x.v)+'">'+f(x.v)+'</td><td class="'+cls(x.d)+'">'+f(x.d)+'</td><td>'+(x.s==null?'—':x.s.toFixed(2))+'</td><td>'+nm+'</td><td>'+pill(k)+'</td></tr>';});
     if(shown<all.length)h+='<tr class="idxetf-more" data-more-idx="oth|'+nm+'"><td colspan="6" class="l" style="text-align:left"><button type="button" class="morebtn" style="font-size:11.5px;padding:4px 12px">显示更多（已列 '+shown+' / '+all.length+'，再列 '+Math.min(10,all.length-shown)+'）</button></td></tr>';
     h+='</tbody></table>';
   }
