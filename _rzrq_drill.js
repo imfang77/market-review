@@ -1989,6 +1989,9 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     + '.ir-cur{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 2px 8px;font-size:12px;color:#64748b}'
     + '.ir-cur label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none;white-space:nowrap}'
     + '.ir-cur input[type=checkbox]{width:13px;height:13px;margin:0;accent-color:#2f6bff;cursor:pointer}'
+    + '.ir-kindsw{display:inline-flex;align-items:center;gap:8px;padding:2px 9px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:6px}'
+    + '.ir-kindsw label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:600;color:#334155}'
+    + '.ir-kindsw input[type=radio]{width:13px;height:13px;margin:0;accent-color:#2f6bff;cursor:pointer}'
     + '.ir-nmh{display:block;text-align:center}'
     + '.ir-rknote{font-size:11.5px;color:#8592a6;line-height:1.55;margin:6px 2px 2px}'
     + '.ir-rknote b{color:#64748b;font-weight:600}'
@@ -2049,7 +2052,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
   var subnav = document.createElement('div');
   subnav.className = 'ir-subtabs'; subnav.id = 'irSubtabs';
   subnav.innerHTML = '<button type="button" data-v="flow" class="on">净申购明细</button>'
-                   + '<button type="button" data-v="ret">宽基指数涨跌汇总</button>';
+                   + '<button type="button" data-v="ret">指数/ETF 涨跌的汇总</button>';
   panelE.insertBefore(subnav, panelE.firstChild);
   /* 既有内容（整理维度/表体/说明）打标记，切到涨跌汇总时整组隐藏 */
   Array.prototype.slice.call(panelE.children).forEach(function (el) {
@@ -2075,11 +2078,29 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     { m: 's', label: '夏普',   title: '年化夏普',         w: 40 }
   ];
   var sortKey = 'r20', sortMetric = 'n'; /* 默认按 20 日净申购降序 */
+  /* 指数 / ETF 单选（默认指数）：ETF 视图用 384 只宽基 ETF 逐日数据，与指数共用日期轴与列结构 */
+  var irKind = 'idx', IRETF = null, IRFETCH = null;
+  function loadIrEtf(){
+    if (IRETF) return Promise.resolve(IRETF);
+    if (IRFETCH) return IRFETCH;
+    IRFETCH = fetch('_etf_broad14_etf.json', { cache: 'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(j){ IRETF = j; return j; })
+      .catch(function(e){ IRFETCH = null; throw e; });
+    return IRFETCH;
+  }
+  function sumRange(arr, s, e){
+    if (!arr || s < 0 || e < 0 || s >= e) return null;
+    var t = 0, any = false;
+    for (var i = s + 1; i <= e && i < arr.length; i++) { if (arr[i] != null) { t += arr[i]; any = true; } }
+    return any ? t : null;
+  }
 
   var panel = document.createElement('div');
   panel.id = 'irPane';
   panel.innerHTML =
       '<div class="ir-cur" id="irCur">'
+    +   '<span class="ir-kindsw"><label><input type="radio" name="irKind" value="idx" checked>选择指数</label><label><input type="radio" name="irKind" value="etf">选择 ETF</label></span>'
     +   '<label><input type="checkbox" data-m="n" checked>净申购</label>'
     +   '<label><input type="checkbox" data-m="r" checked>涨跌</label>'
     +   '<label><input type="checkbox" data-m="s">夏普</label>'
@@ -2223,15 +2244,22 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
 
   function render(){
     var cs = cols();
-    asofEl.textContent = IDX.length ? ASOF_TXT : '';
-    if (!D.length || !IDX.length) {
+    var isEtf = (irKind === 'etf');
+    if (isEtf && !IRETF) {
+      asofEl.textContent = ''; head.innerHTML = '';
+      body.innerHTML = '<tr><td class="ir-msg">宽基 ETF 明细加载中…</td></tr>';
+      loadIrEtf().then(function(){ render(); }).catch(function(){ body.innerHTML = '<tr><td class="ir-msg">宽基 ETF 明细加载失败</td></tr>'; });
+      return;
+    }
+    asofEl.textContent = (IDX.length || isEtf) ? ASOF_TXT : '';
+    if (!isEtf && (!D.length || !IDX.length)) {
       head.innerHTML = ''; body.innerHTML = '<tr><td class="ir-msg">指数数据未加载</td></tr>'; return;
     }
     /* 表头：第一行区间名（跨度＝当前勾选的指标列数）；第二行 净申购 / 涨跌 / 夏普 */
     var vm = METRICS.filter(function (x) { return showCol[x.m]; });
     if (!vm.length) vm = [{ m: 'r', label: '涨跌', title: '区间涨跌幅（%）', w: 50 }];
     LAST_CS = cs; LAST_VM = vm;
-    var h1 = '<tr><th class="ir-nm" rowspan="2"><span class="ir-nmh">指数</span></th>';
+    var h1 = '<tr><th class="ir-nm" rowspan="2"><span class="ir-nmh">' + (isEtf ? 'ETF' : '指数') + '</span></th>';
     cs.forEach(function (c) { h1 += '<th colspan="' + vm.length + '">' + c.label + '</th>'; });
     h1 += '</tr>';
     var h2 = '<tr>';
@@ -2243,19 +2271,30 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     h2 += '</tr>';
     head.innerHTML = h1 + h2;
 
-    /* 数值矩阵 */
-    var rows = IDX.map(function (nm) {
-      var arr = C[nm] || [], cells = [];
-      cs.forEach(function (c) {
-        var d0 = (c.s >= 0) ? D[c.s] : null, d1 = (c.e >= 0) ? D[c.e] : null;
-        cells.push({
-          n: netAt(nm, d0, d1),
-          r: retAt(arr, c.s, c.e),
-          s: c.sh ? sharpeAt(arr, c.s, c.e) : null
+    /* 数值矩阵：指数视图 23 指数；ETF 视图 384 只宽基 ETF（同列结构、同排序） */
+    var rows;
+    if (isEtf) {
+      rows = (IRETF.etf || []).map(function (x) {
+        var arr = x.px || [], cells = [];
+        cs.forEach(function (c) {
+          cells.push({ n: sumRange(x.net, c.s, c.e), r: retAt(arr, c.s, c.e), s: c.sh ? sharpeAt(arr, c.s, c.e) : null });
         });
+        return { nm: x.n + ' ' + x.c, cells: cells, color: IDXCOLOR[x.i] || '#94a3b8' };
       });
-      return { nm: nm, cells: cells };
-    });
+    } else {
+      rows = IDX.map(function (nm) {
+        var arr = C[nm] || [], cells = [];
+        cs.forEach(function (c) {
+          var d0 = (c.s >= 0) ? D[c.s] : null, d1 = (c.e >= 0) ? D[c.e] : null;
+          cells.push({
+            n: netAt(nm, d0, d1),
+            r: retAt(arr, c.s, c.e),
+            s: c.sh ? sharpeAt(arr, c.s, c.e) : null
+          });
+        });
+        return { nm: nm, cells: cells };
+      });
+    }
     /* 排名徽章：在行序确定前按原始数值算（与排序无关） */
     var bmap = showCol.n ? buildBadges(cs, rows) : {};
     /* 排序 */
@@ -2289,7 +2328,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
       var bd = bmap[row.nm] || [];
       var isOth = (row.nm === OTHN2);
       html += '<tr' + (isOth ? ' class="ir-rowoth" data-nm="' + OTHN2 + '" title="点击展开 10 个指数"' : '') + '><td class="ir-nm"><span class="ir-nmwrap">'
-            + '<span class="ir-nmt"><span class="ir-dot" style="background:' + (IDXCOLOR[row.nm] || '#94a3b8') + '"></span>' + row.nm + '</span>'
+            + '<span class="ir-nmt"><span class="ir-dot" style="background:' + (row.color || IDXCOLOR[row.nm] || '#94a3b8') + '"></span>' + row.nm + '</span>'
             + (isOth ? '<span class="ir-bdg">10 个指数 ▸</span>' : '')
             + bd.map(function (b) {
                 return '<span class="ir-bdg r' + b.rk + '" title="' + b.tip + ' · ' + b.v.toFixed(0) + ' 亿元">' + b.txt + '</span>';
@@ -2305,11 +2344,17 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
       if (sci >= 0 && c === sci && m === sortMetric) th.classList.add(sortAsc ? 'sk-asc' : 'sk-desc');
     });
     /* 表格最小宽度：首列 + 已勾选指标列 */
-    var w = 132;
+    var w = isEtf ? 168 : 132;
     cs.forEach(function () { vm.forEach(function (mt) { w += mt.w; }); });
     panel.querySelector('table.ir-table').style.minWidth = Math.max(320, w) + 'px';
   }
   var sortAsc = false;
+
+  /* ---------- 指数 / ETF 单选 ---------- */
+  panel.addEventListener('change', function (ev) {
+    var r = ev.target;
+    if (r && r.name === 'irKind' && r.checked) { irKind = r.value; render(); }
+  });
 
   /* ---------- 列开关（净申购 / 涨跌 / 夏普） ---------- */
   var curEl = panel.querySelector('#irCur');
