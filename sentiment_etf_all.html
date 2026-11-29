@@ -3,6 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}
+/* 关掉移动端字体自动放大（Chrome/Android font boosting）：宽表格里的文字会被自动放大，
+   改 font-size 无效，必须锁 text-size-adjust */
+html,body{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
 /* 对齐宽基 ETF 净申购页：外层灰底留 22px、内容白底卡片，手机端留 10px */
 body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;padding:22px}
 /* 对齐宽基页：wrap 无左右内边距，图 14px、其余块 28px，使图区左右撑满与宽基页一致 */
@@ -191,7 +194,7 @@ details.etf-desc2 b{color:#1e293b}
   .subsec h4{text-align:left!important}
   #csvg text.axttl{font-size:12px!important}
   .subrow .subin{margin-left:0;padding:7px 8px}
-  .subin table{display:block;width:100%!important;overflow:auto}
+  .subin table{display:block;width:auto!important;max-width:100%;overflow:auto}
   #csvg text{font-size:12px!important}
 }
 </style></head><body><div class="wrap">
