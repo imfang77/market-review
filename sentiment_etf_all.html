@@ -139,7 +139,7 @@ td.ctr,th.ctr{text-align:center}
 #tbl>tbody>tr:not(.subrow):hover>td:first-child{background:#fafbfd}
 #ctbl>tbody>tr.totrow>td:first-child{background:#f8fafc}
 tbody tr:hover{background:#fafbfd}
-.nmwrap{display:inline-flex;align-items:center;gap:6px}
+.nmwrap{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
 /* 按ETF 表：名称与代码分行、居左（与宽基页一致）；其它明细里显式 inline 的写法不受影响 */
 .subcode{display:block;font-size:9.5px;color:#9aa4b2;margin-left:0;margin-top:1px;line-height:1.2;text-align:left;letter-spacing:0}
 /* 名称字号全页统一 12.5px（手机 12px）；名称与代码同行时一律换行：名称在上、代码在下（更小更灰） */
@@ -161,7 +161,7 @@ tr.h10row>td{padding:0!important;background:#fbfcfe}
 .h10tb td.l{text-align:left;color:#334155}
 .h10tb td.cd{font-family:"SF Mono",Consolas,Menlo,monospace;color:#9aa3b5;font-size:10.5px}
 .h10tb tbody tr:last-child td{border-bottom:none}
-@media(max-width:720px){.lk,.nmc .nmt{font-size:12px}.subcode{font-size:9px}.h10{font-size:11px;max-width:96px}}
+@media(max-width:720px){.lk,.nmwrap,.nmc .nmt{font-size:12px}.subcode{font-size:9px}.h10{font-size:11px;max-width:96px}}
 .lk{color:#2563eb!important;cursor:pointer;text-decoration:none}
 .lk:hover{text-decoration:underline}
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
