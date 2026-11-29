@@ -1229,10 +1229,18 @@ function chart(){
     if(!multi){const v=netOf(keys[0],p);return [v!==undefined?v:(idx===ps.length-1?TOTAL[keys[0]]:0)];}
     return keys.map(k=>{const v=netOf(k,p);return v!==undefined?v:(idx===ps.length-1?TOTAL[k]:0);});
   });
+  /* 兜底：_idx_daily_stock.json 尚未到位时 benchParts 返回 null/空数组，直接画会把
+     坐标轴和柱高算成 NaN（线上偶发：细分按钮来自内联名称、点得比数据包快）。
+     这里统一补成 0，保证任何时序下都不出现 NaN。 */
+  for(let i=0;i<vals.length;i++){
+    const row=vals[i];
+    if(!row||!row.length){ vals[i]=(ORDER&&ORDER.length)?ORDER.map(()=>0):[0]; }
+    else for(let j=0;j<row.length;j++){ if(typeof row[j]!=='number'||!isFinite(row[j])) row[j]=0; }
+  }
   /* 折线：未选细项＝全市场份额存量；选中细项＝该细项区间累计净申购 */
   const stocks=ps.map(p=>{const v=(SHARE.stock||{})[p.latest];return typeof v==='number'?v:null;});
   let cum=null;
-  if(bs){cum=[];let c=0;ps.forEach((p,i)=>{c+=vals[i][0];cum.push(c);});}
+  if(bs){cum=[];let c=0;ps.forEach((p,i)=>{const v=vals[i]&&vals[i][0];c+=(typeof v==='number'&&isFinite(v))?v:0;cum.push(c);});}
   const lineV=cum||stocks;
   let maxv=1;
   vals.forEach(x=>{let p=0,ng=0;x.forEach(v=>{v>=0?p+=v:ng+=v;});maxv=Math.max(maxv,p,Math.abs(ng));});
