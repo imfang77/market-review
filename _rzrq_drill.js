@@ -1335,19 +1335,21 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
   }
 
   /* ===== ETF 当日成交额 / 总市值(规模) 快照：_etf_stats.json（腾讯行情，几KB，仅 30 只头部有值） ===== */
-  var STATS=null, STATSING=false;
+  var STATS=null, STATSING=null;
   function ensureStats(){
-    if(STATS || STATSING) return;
-    STATSING=true;
-    RZQ.load('_etf_stats.json').then(function(d){ STATS=(d&&d.data)||{}; })
-      .catch(function(){ STATS={}; })
-      .then(function(){
+    if(STATS) return Promise.resolve(STATS);
+    if(STATSING) return STATSING;
+    STATSING=RZQ.load('_etf_stats.json').then(function(d){ STATS=(d&&d.data)||{}; return STATS; })
+      .catch(function(){ STATS={}; return STATS; })
+      .then(function(st){
         panel.querySelectorAll('td.st-amt,td.st-mcap').forEach(function(td){
           var k=td.classList.contains('st-amt')?'amt':'mcap';
           var v=statOf(td.getAttribute('data-code'),k);
           td.textContent=(v==null||isNaN(v))?'—':Number(v).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
         });
+        return st;
       });
+    return STATSING;
   }
   function statOf(code,k){ var x=STATS&&STATS[code]; return (x&&x[k]!=null)?x[k]:null; }
   /* 供本文件后面「指数/ETF 涨跌汇总」面板复用（不同 IIFE，用全局桥接） */
@@ -2352,7 +2354,18 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
   function fmtSc(v){ return (v == null || isNaN(v)) ? '—' : Number(v).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   /* _etf_stats.json 的加载与取数在另一个 IIFE 里，用 window.__ETFSTATS 桥接 */
   function statOf(code, k){ var s = window.__ETFSTATS; return s ? s.of(code, k) : null; }
-  function ensureStats(){ var s = window.__ETFSTATS; if (s) s.ensure(); }
+  function ensureStats(){
+    var s = window.__ETFSTATS; if (!s) return;
+    s.ensure().then(function(){ repaintSc(); });
+  }
+  /* 规模 / 当日成交：数据包晚到时补填（只补本面板，不影响「净申购明细」） */
+  function repaintSc(){
+    if (!body) return;
+    body.querySelectorAll('td.st-amt,td.st-mcap').forEach(function(td){
+      var k = td.classList.contains('st-amt') ? 'amt' : 'mcap';
+      td.textContent = fmtSc(statOf(td.getAttribute('data-code'), k));
+    });
+  }
 
   /* ---------- 「N日净申购一/二/三」排名徽章 ----------
      只对 5/10/20/60/120 日做排名（今年以来不参与），每周期按净申购额降序取前 3，
