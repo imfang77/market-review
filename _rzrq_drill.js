@@ -1344,11 +1344,14 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
       .then(function(){
         panel.querySelectorAll('td.st-amt,td.st-mcap').forEach(function(td){
           var k=td.classList.contains('st-amt')?'amt':'mcap';
-          td.textContent=amt2(statOf(td.getAttribute('data-code'),k));
+          var v=statOf(td.getAttribute('data-code'),k);
+          td.textContent=(v==null||isNaN(v))?'—':Number(v).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
         });
       });
   }
   function statOf(code,k){ var x=STATS&&STATS[code]; return (x&&x[k]!=null)?x[k]:null; }
+  /* 供本文件后面「指数/ETF 涨跌汇总」面板复用（不同 IIFE，用全局桥接） */
+  window.__ETFSTATS = { of: statOf, ensure: ensureStats };
 
   /* ===== 长历史收盘（_etf_close_2012.json）：仅用于 250 日涨幅（2026 年内 218 天不够 250 个交易日） ===== */
   var CHG=null, CLOSING=false;
@@ -2078,6 +2081,9 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     + '#irPane thead th[data-sk].sk-asc::after{content:" ↑";color:#2f6bff}'
     + '#irPane thead th[data-sk].sk-desc::after{content:" ↓";color:#2f6bff}'
     + '.h10{text-align:left;white-space:nowrap;font-size:11.5px;color:#b6bfcc;max-width:116px;overflow:hidden;text-overflow:ellipsis}'
+    + 'table.ir-table th.ir-sc,table.ir-table td.ir-sc{white-space:nowrap;text-align:right;font-size:11.5px;color:#475569}'
+    + 'table.ir-table thead th.ir-sc{text-align:right;font-size:11px;color:#64748b;line-height:1.25}'
+    + 'table.ir-table thead th.ir-sc .un{display:block;font-size:9.5px;color:#9aa3b5;font-weight:400}'
     + '.h10.on{color:#2f6bff;cursor:pointer}'
     + '.h10.on:hover{text-decoration:underline}'
     + 'tr.h10row>td{padding:0!important;background:#fbfcfe}'
@@ -2247,6 +2253,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     +   '<b>精度</b>：净申购取整数（元→亿元四舍五入到个位，带千分位）、涨跌保留 1 位小数、夏普保留 2 位小数。'
     +   '<b>列开关</b>：表格上方的「净申购 / 涨跌 / 夏普」复选框控制对应列是否显示（<b>夏普默认不勾选</b>）；默认按 20 日净申购降序排列，点表头可改排序。'
     +   '<b>今年以来</b>＝末收盘 ÷ 上年最后一个交易日收盘 − 1，净申购同步取上年末以来累计。'
+    +   '<b>按ETF 视图多两列</b>：<b>规模</b>＝最新真实总份额 × 最新收盘（亿元，即当下总市值）；<b>当日成交</b>＝通达信日线成交额（亿元，已与东财逐只核对一致）。<b>按ETF 的周期与按指数完全一致</b>（当日 / 5 / 10 / 20 / 60 / 120 日 / 今年以来），只列出宽基 384 只，默认前 30 只、点「显示更多」每次 +30。'
     +   '<b>自定义</b>区间按输入的起止日期取「首个 ≥ 起始日」与「最后 ≤ 截止日」两个交易日，追加一组三列。'
     +   '三个表头（净申购/涨跌/夏普）均可点排序，首次降序、再点升序，空值恒排末尾。指数名前的色点与上方图表同色。'
     +   '<b>数据</b>：指数日线取自腾讯 fqkline（中证2000 走通达信），最新交易日见上方图表；'
@@ -2341,6 +2348,11 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
   function fmtNet(v){ if (v == null) return '<span class="ir-na">—</span>';
     var r = Math.round(v), s = Math.abs(r).toLocaleString('zh-CN');
     return '<span class="' + (r >= 0 ? 'ir-up' : 'ir-dn') + '">' + (r >= 0 ? '+' : '-') + s + '</span>'; }
+  /* 规模 / 当日成交（亿元，两位小数；缺失给 —） */
+  function fmtSc(v){ return (v == null || isNaN(v)) ? '—' : Number(v).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  /* _etf_stats.json 的加载与取数在另一个 IIFE 里，用 window.__ETFSTATS 桥接 */
+  function statOf(code, k){ var s = window.__ETFSTATS; return s ? s.of(code, k) : null; }
+  function ensureStats(){ var s = window.__ETFSTATS; if (s) s.ensure(); }
 
   /* ---------- 「N日净申购一/二/三」排名徽章 ----------
      只对 5/10/20/60/120 日做排名（今年以来不参与），每周期按净申购额降序取前 3，
@@ -2369,7 +2381,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     if (isEtf && !IRETF) {
       asofEl.textContent = ''; head.innerHTML = '';
       body.innerHTML = '<tr><td class="ir-msg">宽基 ETF 明细加载中…</td></tr>';
-      loadIrEtf().then(function(){ render(); }).catch(function(){ body.innerHTML = '<tr><td class="ir-msg">宽基 ETF 明细加载失败</td></tr>'; });
+      loadIrEtf().then(function(){ render(); }).catch(function(e){ if (window.console) console.error('IRETF render fail', e); body.innerHTML = '<tr><td class="ir-msg">宽基 ETF 明细加载失败</td></tr>'; });
       return;
     }
     asofEl.textContent = (IDX.length || isEtf) ? ASOF_TXT : '';
@@ -2381,6 +2393,8 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     if (!vm.length) vm = [{ m: 'r', label: '涨跌', title: '区间涨跌幅（%）', w: 50 }];
     LAST_CS = cs; LAST_VM = vm;
     var h1 = '<tr><th class="ir-nm" rowspan="2"><span class="ir-nmh">' + (isEtf ? 'ETF' : '指数') + '</span></th>';
+    if (isEtf) h1 += '<th rowspan="2" class="ir-sc">规模<span class="un">(亿元)</span></th>'
+                   + '<th rowspan="2" class="ir-sc">当日成交<span class="un">(亿元)</span></th>';
     cs.forEach(function (c) { h1 += '<th colspan="' + vm.length + '">' + c.label + '</th>'; });
     if (isEtf) h1 += '<th rowspan="2" class="ir-h10h">十大持仓</th>';
     h1 += '</tr>';
@@ -2459,12 +2473,14 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
                 return '<span class="ir-bdg r' + b.rk + '" title="' + b.tip + ' · ' + b.v.toFixed(0) + ' 亿元">' + b.txt + '</span>';
               }).join('')
             + '</span></td>'
+            + (isEtf ? '<td class="st-mcap ir-sc" data-code="' + row.code + '">' + fmtSc(statOf(row.code, 'mcap')) + '</td>'
+                     + '<td class="st-amt ir-sc" data-code="' + row.code + '">' + fmtSc(statOf(row.code, 'amt')) + '</td>' : '')
             + cellsHtml(row.cells)
             + (isEtf ? h10Cell(row.code || '') : '')
             + '</tr>';
     });
     if (isEtf && rows.length > showRows.length) {
-      html += '<tr class="ir-more"><td colspan="' + (1 + cs.length * vm.length + 1) + '">'
+      html += '<tr class="ir-more"><td colspan="' + (1 + cs.length * vm.length + 3) + '">'
             + '<button type="button" class="ir-morebtn" data-irmore="1">显示更多（已列 ' + showRows.length + ' / ' + rows.length
             + '，再列 ' + Math.min(30, rows.length - showRows.length) + '）</button></td></tr>';
     }
@@ -2477,9 +2493,11 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     });
     /* 表格最小宽度：首列 + 已勾选指标列 */
     var w = isEtf ? 168 : 132;
+    if (isEtf) w += 132;
     cs.forEach(function () { vm.forEach(function (mt) { w += mt.w; }); });
     if (isEtf) w += 116;
     panel.querySelector('table.ir-table').style.minWidth = Math.max(320, w) + 'px';
+    if (isEtf) ensureStats();
   }
   var sortAsc = false;
 
