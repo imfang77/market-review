@@ -797,7 +797,7 @@ function etfRankDrillHtml(x){
 function renderEtf(){
   const keys=activeKeys();
   const head=['ETF（名称/代码）','当日净申购(亿元)','当日份额增减(亿份)','份额存量(亿份)','当日','5日','10日','20日','60日','120日','250日','当日成交(亿)','ETF规模·市值(亿)','所属指数','十大持仓'];
-  let h='<thead><tr>'+head.map((x,i)=>'<th>'+(sort&&sort.k===i?(sort.dir<0?' ↓':' ↑'):x)+'</th>').join('')+'</tr></thead><tbody>';
+  let h='<thead><tr>'+head.map((x,i)=>'<th>'+x+(sort&&sort.k===i?(sort.dir<0?' ↓':' ↑'):'')+'</th>').join('')+'</tr></thead><tbody>';
   const pool=(typeof RANK!=='undefined'?RANK.etf:[]).filter(x=>keys.indexOf(x.cat)>=0&&x.net!==null);
   /* 排序作用于【全部 1401 只】，再取前 etfShowN 只显示（升/降序都按全量排名） */
   const val=(x,i)=>{
@@ -1423,14 +1423,22 @@ function renderAll(){
   $('#tbl').innerHTML=dim==='date'?renderDate():dim==='etf'?renderEtf():dim==='idx'?renderIdx():renderGroup();
   if(sort.k>=0){
     const tb=$('#tbl tbody');
-    const tops=[...tb.children].filter(tr=>!tr.classList.contains('subrow'));
-    tops.sort((a,b)=>{
+    /* 数据行与其下钻明细行(.subrow)绑定成组：排序时整组移动，
+       否则 appendChild 只搬数据行，明细行会被留在 tbody 顶部 */
+    const groups=[], group=[];
+    [...tb.children].forEach(tr=>{
+      if(tr.classList.contains('subrow')){ if(group.length)group.push(tr); }
+      else{ if(group.length){groups.push(group.slice());group.length=0;} group.push(tr); }
+    });
+    if(group.length)groups.push(group.slice());
+    groups.sort((ga,gb)=>{
+      const a=ga[0], b=gb[0];
       const x=[...a.children].find(td=>td.cellIndex===sort.k)?.innerText||'', y=[...b.children].find(td=>td.cellIndex===sort.k)?.innerText||'';
       const nx=Number(String(x).replace(/[+−,]/g,m=>m==='−'?'-':'')),ny=Number(String(y).replace(/[+−,]/g,m=>m==='−'?'-':''));
       if(!isNaN(nx)&&!isNaN(ny))return (nx-ny)*sort.dir;
       return x.localeCompare(y,'zh')*sort.dir;
     });
-    tops.forEach(tr=>tb.appendChild(tr));
+    groups.forEach(g=>g.forEach(tr=>tb.appendChild(tr)));
   }
   if(tab==='chg')renderChg();
 }
