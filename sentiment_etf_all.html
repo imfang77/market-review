@@ -70,15 +70,27 @@ body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacS
 .cr-act button{border:1px solid #dbe3ef;background:#fff;border-radius:7px;padding:5px 14px;font-size:12.5px;color:#475569;cursor:pointer}
 .cr-act button#crApply{background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:600}
 @media(max-width:720px){.rngbar{gap:4px;padding:4px 10px 6px}.rngrow{gap:5px;flex-wrap:wrap}.rngrow2{flex-wrap:nowrap;gap:4px}.rngrow2 .rng-btn,.rngrow2 .cr-btn{flex:1 1 0;min-width:0;padding:6px 2px;font-size:11px;border-radius:8px;text-align:center}.rng-btn,.cr-btn{padding:6px 9px;font-size:11.5px;letter-spacing:0}.rng-lbl{font-size:11.5px;margin-right:0}.cr-panel{width:min(272px,calc(100vw - 40px))}}
-/* 对标细分：单个分类时柱子按子类深浅红/绿拆分，多选时只显示各类总额 */
+/* 对标分类（第一层）+ 对标细分（第二层）：单选某类时柱子按该分类子类拆分 */
 .benchrow{display:flex;align-items:center;gap:8px;padding:5px 28px 6px;background:#fff;border-bottom:1px solid #eef2f7;flex-wrap:wrap;font-size:13px;color:#64748b}
-.benchrow .lbl{font-size:13px;color:#64748b}
+.benchrow2{padding-top:0;border-bottom:1px solid #eef2f7;align-items:flex-start}
+.benchrow .lbl{font-size:13px;color:#64748b;flex:none}
 .bench-btn{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:12px;padding:4px 12px;border-radius:6px;cursor:pointer}
 .bench-btn:hover:not(:disabled){border-color:#2f6bff;color:#2f6bff}
 .bench-btn.on{background:#eef4ff;border-color:#2f6bff;color:#2f6bff;font-weight:600}
 .bench-btn:disabled{opacity:.42;cursor:not-allowed;background:#f5f6f8}
 .bench-hint{font-size:11px;color:#94a3b8}
-@media(max-width:720px){.benchrow{padding:4px 10px;gap:5px}.bench-btn{font-size:11px;padding:3px 8px}.bench-hint{font-size:10px}}
+/* 第二层细分 chips */
+.bsubs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-width:0}
+.bsub{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:12px;padding:3px 10px;border-radius:14px;cursor:pointer;white-space:nowrap;font-family:inherit;line-height:1.5}
+.bsub:hover{border-color:#2f6bff;color:#2f6bff}
+.bsub.on{background:#2f6bff;border-color:#2f6bff;color:#fff;font-weight:600}
+.bsub.all{background:#f1f5f9;border-color:#dbe3ef;color:#475569}
+.bsub.all.on{background:#1f2937;border-color:#1f2937;color:#fff}
+@media(max-width:720px){.benchrow{padding:4px 10px;gap:5px}.bench-btn{font-size:11px;padding:3px 8px}.bench-hint{font-size:10px}
+.benchrow2{display:block;padding:2px 10px 6px}
+.benchrow2 .lbl{display:block;margin-bottom:4px}
+.bsubs{gap:4px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:3px}
+.bsub{font-size:11px;padding:2px 8px;flex:0 0 auto}}
 /* 图 */
 .chartbox{background:#fff;border:0;padding:6px 14px 8px;margin-bottom:0}
 .chartcard{background:#fff;border:0;border-radius:0;overflow:hidden;margin-bottom:14px}
@@ -108,9 +120,12 @@ body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacS
   .catrow .lbl{font-size:11.5px}
   .catrow .cats{gap:10px}
 }
-.tabs{display:flex;gap:0;border-bottom:1px solid #dfe5ee}
-.tabs button{border:0;background:#fff;padding:8px 18px;font-size:12.5px;color:#64748b;cursor:pointer;border-bottom:2px solid transparent}
-.tabs button.on{color:#2563eb;border-bottom-color:#2563eb;font-weight:600}
+/* 二级标签：与「每日融资余额 / 每日涨跌家数」同款（圆角上沿 + 选中深色底） */
+.tabs{display:flex;gap:8px;padding:14px 28px 0;flex-wrap:wrap;border-bottom:0;background:#fff}
+.tabs button{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:13px;padding:8px 16px;border-radius:10px 10px 0 0;cursor:pointer;transition:.15s;font-family:inherit;line-height:1.4}
+.tabs button:hover{border-color:#2f6bff;color:#2f6bff}
+.tabs button.on{background:#1f2937;border-color:#1f2937;color:#fff;font-weight:600}
+@media(max-width:720px){.tabs{padding:10px 10px 0;gap:6px}.tabs button{font-size:12px;padding:7px 12px}}
 .toolbar{display:flex;align-items:center;justify-content:space-between;padding:9px 0;gap:10px;flex-wrap:wrap}
 .dims{display:flex;gap:6px}
 .dims button{border:1px solid #dfe5ee;background:#fff;border-radius:4px;padding:4px 12px;font-size:11.5px;color:#64748b;cursor:pointer}
@@ -131,12 +146,12 @@ td.ctr,th.ctr{text-align:center}
 /* 首列冻结：仅主表，不影响下钻子表；thead 首列 z-index 更高 */
 #tbl>thead th:first-child,#ctbl>thead th:first-child{position:sticky;left:0;z-index:5;background:#f7f9fc;box-shadow:1px 0 0 #e6ebf2}
 #tbl>tbody>tr:not(.subrow)>td:first-child,#ctbl>tbody>tr>td:first-child{position:sticky;left:0;z-index:3;background:#fff;box-shadow:1px 0 0 #e6ebf2}
-/* ETF 名称一行排不满时自动换行，不再截断/挤压 */
-#tbl td.l .lk,#tbl td.l .nmt,#tbl td.l{white-space:normal;overflow-wrap:anywhere}
+/* 名称一律单行（不换行、不竖排），代码另起一行；列宽随最长名称自适应，表格横向滚动 */
+#tbl td.l .lk,#tbl td.l .nmt,#tbl td.l{white-space:nowrap}
 #tbl>thead>tr>th:first-child{min-width:96px;width:1%;text-align:left!important}
-/* 按ETF 汇总表：名称列给足宽度，名称按词换行（不逐字竖排），代码单独一行 */
-#ctbl>thead>tr>th:first-child{min-width:140px}
-#ctbl>tbody>tr>td:first-child{min-width:140px;white-space:normal}
+/* 按ETF 汇总表：名称单行，代码独立一行 */
+#ctbl>thead>tr>th:first-child{min-width:132px}
+#ctbl>tbody>tr>td:first-child{min-width:132px;white-space:nowrap}
 /* 按ETF 汇总表：名称后紧跟「规模 / 当日成交」两列（亿元） */
 #ctbl>thead>tr>th.sc,#ctbl>tbody>tr>td.sc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 #ctbl>thead>tr>th.sc{line-height:1.25;font-size:11.5px;color:#64748b}
@@ -153,23 +168,26 @@ tbody tr:hover{background:#fafbfd}
 /* 名称字号全页统一 12.5px（手机 12px）；名称与代码同行时一律换行：名称在上、代码在下（更小更灰） */
 .lk{font-size:12.5px}
 .nmc{display:inline-block;text-align:left;line-height:1.25;max-width:100%}
-.nmc .nmt{display:block;font-size:12.5px;white-space:normal;overflow-wrap:anywhere}
+.nmc .nmt{display:block;font-size:12.5px;white-space:nowrap}
 .nmc .dot{margin-right:5px}
-/* 十大持仓列（所有 ETF 为一行的表末列） */
+/* 十大持仓列（所有 ETF 为一行的表末列）：改为悬浮/点击弹层，不再下钻插行 */
 .h10{text-align:left;white-space:nowrap;font-size:11.5px;color:#b6bfcc;max-width:118px;overflow:hidden;text-overflow:ellipsis}
 .h10.on{color:#2f6bff;cursor:pointer}
 .h10.on:hover{text-decoration:underline}
-tr.h10row>td{padding:0!important;background:#fbfcfe}
-.h10box{padding:9px 12px 11px;text-align:left}
-.h10hd{font-size:11.5px;color:#64748b;margin-bottom:5px;font-weight:400}
-.h10tb{border-collapse:collapse;font-size:11.5px;background:#fff;border:1px solid #eef1f6;border-radius:6px;white-space:nowrap}
+.h10pop{display:none;position:fixed;z-index:99999;background:#fff;border:1px solid #dbe3ee;border-radius:12px;box-shadow:0 14px 40px rgba(15,23,42,.22);padding:12px 14px 10px;max-width:min(430px,92vw);max-height:76vh;overflow:auto}
+.h10pop .h10x{position:absolute;top:6px;right:8px;border:0;background:transparent;color:#94a3b8;font-size:15px;line-height:1;cursor:pointer;padding:2px 4px}
+.h10pop .h10x:hover{color:#d81e3f}
+.h10box{padding:0;text-align:left}
+.h10hd{font-size:11.5px;color:#64748b;margin-bottom:6px;font-weight:400;padding-right:18px}
+.h10tb{border-collapse:collapse;font-size:11.5px;background:#fff;border:1px solid #eef1f6;border-radius:6px;white-space:nowrap;width:100%}
 .h10tb th,.h10tb td{padding:3px 10px;border-bottom:1px solid #f2f5f9;text-align:right}
 .h10tb th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px}
 .h10tb th:nth-child(1),.h10tb td:nth-child(1){text-align:center;color:#94a3b8}
 .h10tb td.l{text-align:left;color:#334155}
 .h10tb td.cd{font-family:"SF Mono",Consolas,Menlo,monospace;color:#9aa3b5;font-size:10.5px}
 .h10tb tbody tr:last-child td{border-bottom:none}
-@media(max-width:720px){.lk,.nmwrap,.nmc .nmt{font-size:12px}.subcode{font-size:9px}.h10{font-size:11px;max-width:96px}}
+@media(max-width:720px){.lk,.nmwrap,.nmc .nmt{font-size:12px}.subcode{font-size:9px}.h10{font-size:11px;max-width:96px}
+.h10pop{max-width:94vw;padding:12px 12px 10px}.h10tb th,.h10tb td{padding:4px 8px;font-size:11.5px}}
 .lk{color:#2563eb!important;cursor:pointer;text-decoration:none}
 .lk:hover{text-decoration:underline}
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
@@ -245,7 +263,8 @@ details.etf-desc2 b{color:#1e293b}
 <div class="chartcard">
 <div class="panel"><div class="eqbar" id="selbar"></div></div>
 <div class="rngbar" id="rngbar"><div class="rngrow rngrow2"><span class="rng-lbl">时间段：</span><button class="rng-btn" data-range="m1">1个月</button><button class="rng-btn active" data-range="m3">3个月</button><button class="rng-btn" data-range="m6">半年</button><button class="rng-btn" data-range="ytd">今年以来</button><button class="rng-btn" data-range="all">全部</button><button class="cr-btn" id="crBtn" type="button">指定时间段</button></div><div class="cr-dd" id="crDD"><div class="cr-panel"><div class="cr-hd">指定时间段（图表与表格同步）</div><label class="cr-row">开始<input type="date" id="crStart"></label><label class="cr-row">结束<input type="date" id="crEnd"></label><div class="cr-msg" id="crMsg"></div><div class="cr-act"><button type="button" id="crApply">应用</button><button type="button" id="crReset">重置</button></div></div></div></div>
-<div class="benchrow" id="benchrow"><span class="lbl" style="margin-right:0">对标细分：</span><button class="bench-btn" type="button" data-bench="idx">对标指数</button><button class="bench-btn" type="button" data-bench="theme">对标行业</button><button class="bench-btn" type="button" data-bench="strat">对标策略</button><span class="bench-hint" id="benchHint"></span></div>
+<div class="benchrow" id="benchrow"><span class="lbl" style="margin-right:0">对标分类：</span><button class="bench-btn" type="button" data-bench="idx">对标指数</button><button class="bench-btn" type="button" data-bench="theme">对标行业</button><button class="bench-btn" type="button" data-bench="strat">对标策略</button><span class="bench-hint" id="benchHint"></span></div>
+<div class="benchrow benchrow2" id="benchrow2" hidden><span class="lbl" style="margin-right:0">对标细分：</span><span class="bsubs" id="benchSubs"></span></div>
 <div class="chartbox"><svg id="csvg" viewBox="0 0 1000 330"></svg><div class="ctip" id="ctip"></div></div>
 <div class="legend" id="eleg"></div>
 <div class="lsrow-out" style="display:flex;justify-content:flex-end;padding:0 28px 8px;background:#fff"><button class="ls-btn" id="lsBtn" type="button" style="font-size:12px;color:#475569;background:#fff;border:1px solid #dbe2ec;border-radius:8px;padding:5px 12px;cursor:pointer">⛶ 横屏</button></div>
@@ -307,8 +326,9 @@ let cusFrom=null,cusTo=null,cusOn=false;
 let crOn=false,crFrom=null,crTo=null;
 /* 指数 ETF 明细里「其他 N 只」的展开状态（存指数名） */
 let restOpen=null;
-let bench=null;                       /* 对标细分：idx / theme / strat；null=按各类总额 */
-const PARTMAX={bidx:13,theme:10,strat:1};
+let bench=null;        /* 对标分类：bidx / theme / strat；null=按各类总额 */
+let benchSub=null;     /* 对标细分：该类下的某一个指数 / 行业 / 策略子类；null=该类全部细项 */
+const PARTMAX={bidx:12,theme:12,strat:8};
 let chgKind='idx';                    /* 涨跌汇总：指数 / ETF 单选，默认指数 */
 let chgSort={ci:0,m:'net',asc:false};  /* 涨跌汇总表头排序：默认按「当日」净申购降序 */
 let chgShow={n:true,r:true,s:false};   /* 涨跌汇总列开关：净申购 / 涨跌 / 夏普（夏普默认关） */
@@ -360,56 +380,108 @@ function cls(v){const n=Number(String(v).replace(/[+−,]/g,m=>m==='−'?'-':'')
 function pill(k){return '<span class="tag '+k+'">'+SHORT[k]+'</span>'}
 function isAll(){return sel.has('all')||(sel.has('bidx')&&sel.has('theme')&&sel.has('strat'))}
 function activeKeys(){return isAll()?['bidx','theme','strat']:[...sel].filter(k=>k!=='all')}
-/* 对标细分：全部股票型 ETF 时可点按钮细拆任一类；单选某类时自动细拆该类；多选两项及以上只显示各类总额 */
+/* 对标分类（第一层）：全选时可点按钮细拆某一类；单选某类时自动进该类；多选两项及以上只显示各类总额
+   对标细分（第二层）：进入某一类后列出该类全部细项（23 指数 / 23 行业 / 8 策略子类），
+                     可点其中任一项只看它（柱子+累计净申购走势）。 */
 function benchKey(){
-  if(sel.has('all'))return bench;
+  if(isAll())return bench;
   const ks=activeKeys();
   return ks.length===1?ks[0]:null;
 }
+/* 各类下的细项名单（优先用逐日包里真实存在的名称，保证可取值） */
+const STRAT_FALLBACK=['红利低波','红利','自由现金流','价值','质量','成长','央企国企','其他策略'];
+function subNames(k){
+  const pool=IDXD2&&IDXD2.d?Object.keys(IDXD2.d):[];
+  if(k==='bidx'){
+    const a=pool.filter(n=>BNAMES.has(n));
+    return a.length>=13?a:[...BNAMES];
+  }
+  if(k==='theme'){
+    const th=new Set((typeof TH!=='undefined'&&TH?TH:[]).map(x=>x[0]));
+    const a=pool.filter(n=>th.has(n));
+    return a.length?a:[...th];
+  }
+  if(k==='strat'){
+    const a=MEM&&MEM.grp?Object.keys(MEM.grp).filter(g=>MEM.grp[g].k==='strat'):[];
+    return a.length?a:STRAT_FALLBACK;
+  }
+  return [];
+}
+function subDayNet(n){
+  const m=IDXD2_BY[n]; if(!m)return null;
+  const ds=(IDXD2&&IDXD2.dates)||[];
+  for(let i=ds.length-1;i>=0;i--){const r=m[ds[i]];if(r&&r[0]!=null)return r[0];}
+  return null;
+}
+/* 第二个「全部细项」chip：清空细分 */
+function setBenchSub(n){ benchSub=(benchSub===n)?null:n; renderAll(); }
 function renderBench(){
-  const ks=activeKeys(), bk=benchKey(), B2K={idx:'bidx',theme:'theme',strat:'strat'};
+  const ks=activeKeys();
+  /* 只选了一个分类时，自动把「对标分类」落在这个分类上（这样第二层细分直接可用） */
+  if(!isAll()&&ks.length===1)bench=ks[0];
+  const bk=benchKey(), B2K={idx:'bidx',theme:'theme',strat:'strat'};
   $$('#benchrow .bench-btn').forEach(b=>{
     const k=B2K[b.dataset.bench];
-    b.disabled=sel.has('all')?false:(ks.length===1?k!==ks[0]:true);
+    b.disabled=isAll()?false:(ks.length===1?k!==ks[0]:true);
     b.classList.toggle('on',!!bk&&k===bk);
   });
   const hint=$('#benchHint');
-  if(hint)hint.textContent=(!sel.has('all')&&ks.length>1)?'选中两个及以上分类时仅显示各类总额':(bk?('按 '+SHORT[bk]+' 细拆（前 '+PARTMAX[bk]+' 项 + 其他）'):'默认按三类总额，点按钮可按单类细拆');
+  if(hint)hint.textContent=(!isAll()&&ks.length>1)?'选中两个及以上分类时仅显示各类总额':(bk?'':(isAll()?'默认按三类总额，点上面按钮进入某一分类的细分':''));
+  /* 第二层：只在进入某一分类时出现 */
+  const row2=$('#benchrow2'), box=$('#benchSubs');
+  if(!row2||!box)return;
+  if(!bk){row2.hidden=true;box.innerHTML='';return;}
+  row2.hidden=false;
+  if(benchSub&&subNames(bk).indexOf(benchSub)<0)benchSub=null;
+  const names=subNames(bk).slice().sort((a,b)=>{
+    const x=subDayNet(a),y=subDayNet(b);
+    if(x==null&&y==null)return 0; if(x==null)return 1; if(y==null)return -1;
+    return y-x;                                   /* 按当日净申购降序 */
+  });
+  box.innerHTML='<button type="button" class="bsub all'+(benchSub?'':' on')+'" data-sub="">全部细项</button>'
+    + names.map(n=>'<button type="button" class="bsub'+(benchSub===n?' on':'')+'" data-sub="'+n+'">'+n+'</button>').join('');
+  $$('#benchSubs .bsub').forEach(b=>b.onclick=()=>setBenchSub(b.dataset.sub||null));
 }
-/* 当前周期内该分类的子类净申购明细：[{name,val}]；数据未到时返回 null 退回总额柱 */
+/* 当前周期内该分类（或该细分项）的净申购明细：[{name,val}]，val 单位亿元；数据未到时返回 null */
 function benchParts(k,p){
   if(!k||!p||!p.dates)return null;
-  if(k==='bidx'){
-    const out=[];
-    Object.keys(IDXD2_BY).forEach(n=>{
-      if(!BNAMES.has(n))return;
-      let s=null;
-      p.dates.forEach(d=>{const r=IDXD2_BY[n][d];if(r){s=(s===null?0:s)+(r[1]||0);}});
-      if(s!==null&&Math.abs(s)>0.0001)out.push({name:n,val:s});
-    });
-    return out.length?out:null;
+  const names=subNames(k);
+  const out=[];
+  names.forEach(n=>{
+    const m=IDXD2_BY[n]; if(!m)return;
+    let s=null;
+    p.dates.forEach(d=>{const r=m[d];if(r&&r[0]!=null)s=(s===null?0:s)+r[0];});
+    if(s!==null&&Math.abs(s)>0.0001)out.push({name:n,val:s});
+  });
+  if(!out.length)return null;
+  /* 用「全部细项净值」补齐与分类总额的差额，保证堆叠总高 = 分类合计（不虚增不丢数） */
+  const tot=netOf(k,p);
+  if(tot!=null){
+    const sum=out.reduce((a,o)=>a+o.val,0), gap=tot-sum;
+    if(Math.abs(gap)>0.05)out.push({name:'其他',val:gap});
   }
-  if(k==='theme'){
-    const agg={};
-    Object.keys(ETFD_BY).forEach(c=>{
-      const th=IND_MAP[c];if(!th)return;
-      p.dates.forEach(d=>{const r=ETFD_BY[c][d];if(r)agg[th]=(agg[th]||0)+(r[1]||0);});
-    });
-    const out=Object.keys(agg).map(n=>({name:n,val:agg[n]})).filter(x=>Math.abs(x.val)>0.0001);
-    return out.length?out:null;
+  if(benchSub){
+    const hit=out.filter(o=>o.name===benchSub);
+    return hit.length?hit:[{name:benchSub,val:0}];
   }
-  if(k==='strat'){const v=netOf('strat',p);return v==null?null:[{name:'策略分类',val:v}];}
-  return null;
+  return out;
+}
+/* 某一细分项在该周期的净申购（亿元） */
+function subPeriodNet(n,p){
+  const m=IDXD2_BY[n]; if(!m||!p)return null;
+  let s=null;
+  p.dates.forEach(d=>{const r=m[d];if(r&&r[0]!=null)s=(s===null?0:s)+r[0];});
+  return s;
 }
 $$('#benchrow .bench-btn').forEach(b=>b.onclick=()=>{
   if(b.disabled)return;
   const k=({idx:'bidx',theme:'theme',strat:'strat'})[b.dataset.bench];
-  bench=(bench===k)?null:k;renderAll();
+  bench=(bench===k)?null:k; benchSub=null; renderAll();
 });
 function setSel(k,checked){
   if(k==='all')sel=checked?new Set(['all']):new Set(['bidx']);
   else{if(sel.has('all'))sel=new Set([k]);else{checked?sel.add(k):sel.delete(k);if(!sel.size)sel=new Set(['bidx']);}}
-  expanded=null;expandedIdx=null;renderAll();
+  expanded=null;expandedIdx=null;benchSub=null;renderAll();
 }
 /* 顶部等式：总在等号左；= + 为独立元素放框外中间 */
 function renderSel(){
@@ -473,7 +545,7 @@ function renderDims(){
   $('#dims').innerHTML=ds.map(d=>'<button data-dim="'+d[0]+'" class="'+(d[0]===dim?'on':'')+'">'+d[1]+'</button>').join('');
   $$('#dims button').forEach(b=>b.onclick=()=>{dim=b.dataset.dim;expanded=null;expandedIdx=null;sort={k:-1,dir:-1};renderAll();});
   $('#hint').innerHTML=['bidx','theme','strat'].map(k=>'<label class="ck"><input type="checkbox" data-c="'+k+'" '+(activeKeys().includes(k)?'checked':'')+'>'+SHORT[k]+'</label>').join('');
-  $$('#hint input').forEach(x=>x.onchange=()=>{const k=x.dataset.c;if(sel.has('all'))sel=new Set(['bidx','theme','strat']);x.checked?sel.add(k):sel.delete(k);if(!sel.size)sel=new Set(['bidx']);expanded=null;renderAll();});
+  $$('#hint input').forEach(x=>x.onchange=()=>{const k=x.dataset.c;if(sel.has('all'))sel=new Set(['bidx','theme','strat']);x.checked?sel.add(k):sel.delete(k);if(!sel.size)sel=new Set(['bidx']);expanded=null;benchSub=null;renderAll();});
   $('#chgTab').textContent=chgTitle();
 }
 function chgTitle(){return '指数/ETF 涨跌汇总';}
@@ -829,17 +901,58 @@ function h10Box(c){const x=TOP10&&TOP10[c];if(!x)return '';
 function paintH10(){document.querySelectorAll('td.h10[data-h10]').forEach(td=>{
   const c=td.getAttribute('data-h10'),ok=!!(TOP10&&TOP10[c]&&TOP10[c].h&&TOP10[c].h.length);
   td.textContent=h10Text(c);td.classList.toggle('on',ok);});}
+/* 十大持仓：悬浮/点击弹层（桌面悬停、手机点按，居中不横向翻页；不再插入表格行） */
+let h10Pop=null,h10T=null,h10In=false;
+function hideH10(){if(h10Pop)h10Pop.style.display='none';}
+function ensureH10Pop(){
+  if(h10Pop)return h10Pop;
+  h10Pop=document.createElement('div');h10Pop.className='h10pop';h10Pop.id='h10pop';
+  document.body.appendChild(h10Pop);
+  h10Pop.addEventListener('mouseenter',()=>{h10In=true;});
+  h10Pop.addEventListener('mouseleave',()=>{h10In=false;hideH10();});
+  document.addEventListener('click',e=>{
+    if(h10Pop.style.display!=='block')return;
+    if(h10Pop.contains(e.target))return;
+    if(e.target.closest&&e.target.closest('td.h10'))return;
+    hideH10();
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideH10();});
+  window.addEventListener('scroll',()=>hideH10(),true);
+  window.addEventListener('resize',()=>hideH10());
+  return h10Pop;
+}
+function showH10(code,anchor){
+  const x=TOP10&&TOP10[code];if(!x||!anchor)return;
+  const p=ensureH10Pop();
+  p.innerHTML='<button type="button" class="h10x" aria-label="关闭">✕</button>'+h10Box(code);
+  p.style.display='block';
+  const r=anchor.getBoundingClientRect();
+  const w=p.offsetWidth||280,h=p.offsetHeight||220;
+  let left=Math.min(Math.max(8,r.left-24),Math.max(8,window.innerWidth-w-8));
+  let top=r.bottom+8;
+  if(top+h>window.innerHeight-8)top=Math.max(8,r.top-h-8);
+  p.style.left=left+'px';p.style.top=top+'px';
+  const bx=p.querySelector('.h10x');if(bx)bx.onclick=hideH10;
+}
 document.addEventListener('click',e=>{
   const td=e.target&&e.target.closest?e.target.closest('td.h10'):null;
   if(!td)return;
   e.stopPropagation();e.preventDefault();
-  const tr=td.parentNode,host=tr.parentNode,nx=tr.nextElementSibling;
-  if(nx&&nx.classList&&nx.classList.contains('h10row')){nx.remove();return;}
-  host.querySelectorAll('tr.h10row').forEach(x=>x.remove());
   const code=td.getAttribute('data-h10');
-  const put=()=>{if(!TOP10||!TOP10[code])return;tr.insertAdjacentHTML('afterend','<tr class="h10row"><td colspan="'+tr.cells.length+'">'+h10Box(code)+'</td></tr>');};
-  if(TOP10)put();else loadTop10().then(put,()=>{});
+  if(TOP10)showH10(code,td);else loadTop10().then(()=>showH10(code,td),()=>{});
 },true);
+if(window.matchMedia&&window.matchMedia('(hover:hover)').matches){
+  document.addEventListener('mouseover',e=>{
+    const td=e.target&&e.target.closest?e.target.closest('td.h10'):null;
+    if(!td||!td.classList.contains('on'))return;
+    clearTimeout(h10T);h10T=setTimeout(()=>showH10(td.getAttribute('data-h10'),td),130);
+  });
+  document.addEventListener('mouseout',e=>{
+    const td=e.target&&e.target.closest?e.target.closest('td.h10'):null;
+    if(!td)return;
+    clearTimeout(h10T);h10T=setTimeout(()=>{if(!h10In)hideH10();},240);
+  });
+}
 
 /* ---------- 行业主题 / 策略子类 成分归属（_etf_member.json）---------- */
 let MEM=null,MEMP=null;
@@ -1025,7 +1138,7 @@ $$('input[name=chgKind]').forEach(x=>x.onchange=()=>{if(x.checked){chgKind=x.val
 /* 图表周期：与统计粒度严格一致（日=逐日、周=逐周、月=逐月），不再抽样缩水 */
 function chartPeriods(){return periods().slice().reverse();}
 /* 图表：多类别按类别配色，净流入深浅红、净流出深浅绿 */
-const RED=['#d81e3f','#e8637a','#f4a3b0'], GREEN=['#0f9d58','#5fbf8a','#a4ddb9'];
+const RED=['#d81e3f','#dc4a63','#e6778b','#f0a4b2','#f7cdd6'], GREEN=['#0f9d58','#3aa872','#6cbe96','#9fd3bb','#cce9dc'];
 let CHART_PTS=[];
 let lgLock=null;
 /* 所选细分项（如「沪深300」）的逐日份额存量：仅 23 个宽基指数有该序列 */
@@ -1067,46 +1180,70 @@ function legendFocus(key){
   svg.querySelectorAll('[data-lg],[data-part]').forEach(el=>{
     let hit;
     if(!key)hit=true;
-    else if(part)hit=el.getAttribute('data-part')===part||el.getAttribute('data-lg')==='acc';  /* 全市场蓝线始终保留 */
+    else if(part)hit=el.getAttribute('data-part')===part;
     else hit=el.getAttribute('data-lg')===key;
     el.style.opacity=key?(hit?'1':'0.16'):'';
-    if(el.tagName==='polyline'&&!el.closest('#partShareG'))el.style.strokeWidth=(key&&hit)?'4':'';
+    if(el.tagName==='polyline')el.style.strokeWidth=(key&&hit)?'4':'';
   });
   const lg=$('#eleg'); if(lg)lg.querySelectorAll('.lg').forEach(el=>el.classList.toggle('locked',el.getAttribute('data-lg')===key));
-  if(part){ loadPartShare().then(()=>drawPartShare(part)).catch(()=>drawPartShare(null)); }
-  else drawPartShare(null);
 }
 function bindLegend(){
   const lg=$('#eleg'); if(!lg||lg._bound)return; lg._bound=true;
   lg.addEventListener('mouseover',e=>{const s=e.target.closest('.lg');if(s)legendFocus(s.getAttribute('data-lg'));});
-  lg.addEventListener('mouseout',()=>legendFocus(lgLock));
-  lg.addEventListener('click',e=>{const s=e.target.closest('.lg');if(!s)return;const k=s.getAttribute('data-lg');if(lgLock===k){lgLock=null;legendFocus(null);}else{lgLock=k;legendFocus(k);}});
+  lg.addEventListener('mouseout',()=>legendFocus(null));
+  lg.addEventListener('click',e=>{
+    const s=e.target.closest('.lg'); if(!s)return;
+    const k=s.getAttribute('data-lg')||'';
+    /* 点某一细分项＝选中它（柱子＋累计净申购走势）；点「返回」＝回到该类全部细项 */
+    if(k.indexOf('p:')===0){setBenchSub(k.slice(2));return;}
+    if(k==='all'){benchSub=null;renderAll();return;}
+    lgLock=(lgLock===k)?null:k; legendFocus(lgLock);
+  });
 }
 function chart(){
-  const keys=activeKeys(),all=isAll(),W=1000,H=330,L=68,R=76,T=58,B=48;
-  const bk=benchKey();
-  const catTxt=bk?SHORT[bk]:keys.map(k=>({bidx:'宽基',theme:'行业',strat:'策略'})[k]).join('+');
+  const keys=activeKeys(),W=1000,H=330,L=68,R=76,T=58,B=48;
+  const bk=benchKey(), bs=(bk&&benchSub)?benchSub:null;
+  const catTxt=bk?(bs||SHORT[bk]):keys.map(k=>({bidx:'宽基',theme:'行业',strat:'策略'})[k]).join('+');
   const zero=T+(H-T-B)/2, plotB=H-B;
   const ps=chartPeriods();
   const CDATE=ps.map(p=>gran==='day'?p.label.slice(5):p.label);
   const multi=keys.length>1;
-  /* 对标细分：单个分类时柱子按子类分段（深浅红/绿），保持与总额柱同源 */
+  const n=ps.length, gap=(W-L-R)/Math.max(n,1), bw=Math.max(1.5,Math.min(56,gap*0.66));
+  const cxOf=i=>L+i*gap+gap/2, bxOf=i=>L+i*gap+(gap-bw)/2;
+  /* 对标细分：单选某一分类时按该分类子类分段；点某个细项则只看它（柱＋累计净申购走势） */
   const pvals=bk?ps.map(p=>benchParts(bk,p)):null;
-  const vals=pvals?pvals.map(arr=>arr?arr.map(o=>o.val):[]):ps.map((p,idx)=>{
+  let ORDER=null;
+  if(pvals){
+    /* 分段顺序＝当日（最新周期）净申购降序；「其他」或仅个别周期才出现的项排在末尾
+       注意：ORDER 必须取【全部周期的名称并集】，否则末周期没有的项（如差额「其他」）会被丢掉 */
+    const lastN=(pvals[n-1]||[]).slice().sort((a,b)=>b.val-a.val).map(o=>o.name);
+    const extra=[];
+    for(let i=0;i<pvals.length;i++){(pvals[i]||[]).forEach(o=>{if(lastN.indexOf(o.name)<0&&extra.indexOf(o.name)<0)extra.push(o.name);});}
+    ORDER=lastN.concat(extra);
+    for(let i=0;i<pvals.length;i++){
+      const map={};(pvals[i]||[]).forEach(o=>map[o.name]=o.val);
+      pvals[i]=ORDER.map(nm=>({name:nm,val:map[nm]||0}));
+    }
+  }
+  const vals=pvals?pvals.map(arr=>arr.map(o=>o.val)):ps.map((p,idx)=>{
     if(!multi){const v=netOf(keys[0],p);return [v!==undefined?v:(idx===ps.length-1?TOTAL[keys[0]]:0)];}
     return keys.map(k=>{const v=netOf(k,p);return v!==undefined?v:(idx===ps.length-1?TOTAL[k]:0);});
   });
+  /* 折线：未选细项＝全市场份额存量；选中细项＝该细项区间累计净申购 */
   const stocks=ps.map(p=>{const v=(SHARE.stock||{})[p.latest];return typeof v==='number'?v:null;});
+  let cum=null;
+  if(bs){cum=[];let c=0;ps.forEach((p,i)=>{c+=vals[i][0];cum.push(c);});}
+  const lineV=cum||stocks;
   let maxv=1;
-  vals.forEach(x=>{let p=0,n=0;x.forEach(v=>{v>=0?p+=v:n+=v;});maxv=Math.max(maxv,p,Math.abs(n));});
-  const sv=stocks.filter(v=>v!==null);
-  let smin=sv.length?Math.min(...sv):0,smax=sv.length?Math.max(...sv):1;
-  if(smax-smin<1){smax=smin+1;}
-  const n=ps.length, gap=(W-L-R)/Math.max(n,1), bw=Math.max(1.5,Math.min(56,gap*0.66));
-  const sc=(H-T-B)/2/maxv;
-  const sy=v=>plotB-(v-smin)/(smax-smin)*(plotB-T);
-  const cxOf=i=>L+i*gap+gap/2, bxOf=i=>L+i*gap+(gap-bw)/2;
+  vals.forEach(x=>{let p=0,ng=0;x.forEach(v=>{v>=0?p+=v:ng+=v;});maxv=Math.max(maxv,p,Math.abs(ng));});
+  const lv2=lineV.filter(v=>v!==null&&v!==undefined);
+  let lmin=lv2.length?Math.min(...lv2):0, lmax=lv2.length?Math.max(...lv2):1;
+  if(cum){lmin=Math.min(0,lmin);lmax=Math.max(0,lmax);}
+  if(lmax-lmin<1)lmax=lmin+1;
+  const sc2=(H-T-B)/2/maxv;
+  const sy=v=>plotB-(v-lmin)/(lmax-lmin)*(plotB-T);
   const tots=ps.map((p,i)=>{
+    if(bs)return vals[i][0];
     if(!bk)return vals[i].reduce((a,b)=>a+b,0);
     const v=netOf(bk,p);return v==null?0:v;
   });
@@ -1122,33 +1259,36 @@ function chart(){
   const numFs=n<=14?12.5:n<=24?10.5:n<=40?8.5:9.5;
   const xStep=n<=12?1:Math.ceil(n/9);
   let g='';
-  // 网格 + 左轴（份额存量）+ 右轴（净申购）
+  const LCOL=bs?'#7c3aed':'#2f6bff';
   for(let i=0;i<=4;i++){
     const y=T+(plotB-T)*i/4;
-    g+='<line x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+(W-R)+'" y2="'+y.toFixed(1)+'" stroke="'+(i===2?'#cbd5e1':'#eef2f7')+'" stroke-dasharray="'+(i===2?'0':'3 3')+'"/>';
-    const lv=smax-(smax-smin)*i/4, rv=maxv-maxv*i/2;
-    g+='<text x="'+(L-8)+'" y="'+(y+4.5).toFixed(1)+'" text-anchor="end" font-size="12.5" fill="#2f6bff">'+Math.round(lv).toLocaleString()+'</text>';
+    g+='<line x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+(W-R)+'" y2="'+y.toFixed(1)+'" stroke="'+((i===2&&!bs)?'#cbd5e1':'#eef2f7')+'" stroke-dasharray="'+((i===2&&!bs)?'0':'3 3')+'"/>';
+    const lv=lmax-(lmax-lmin)*i/4, rv=maxv-maxv*i/2;
+    g+='<text x="'+(L-8)+'" y="'+(y+4.5).toFixed(1)+'" text-anchor="end" font-size="12.5" fill="'+LCOL+'">'+Math.round(lv).toLocaleString()+'</text>';
     g+='<text x="'+(W-R+8)+'" y="'+(y+4.5).toFixed(1)+'" text-anchor="start" font-size="12.5" fill="#94a3b8">'+Math.round(rv).toLocaleString()+'</text>';
   }
   const axisY=18;
-  g+='<text class="axttl" x="8" y="'+axisY+'" dominant-baseline="middle" font-size="12.5" font-weight="600" fill="#2f6bff">全市场份额存量（亿份·'+catTxt+'）</text>';
-  g+='<text class="axttl" x="'+(W-2)+'" y="'+axisY+'" dominant-baseline="middle" text-anchor="end" font-size="12.5" font-weight="600" fill="#64748b">净申购（亿元·'+catTxt+'）</text>';
-  // 蓝线：全市场份额存量（所有 ETF 汇总，与是否选中类别无关）
+  g+='<text class="axttl" x="8" y="'+axisY+'" dominant-baseline="middle" font-size="12.5" font-weight="600" fill="'+LCOL+'">'+(bs?('累计净申购（亿元·'+catTxt+'）'):('全市场份额存量（亿份·'+catTxt+'）'))+'</text>';
+  g+='<text class="axttl" x="'+(W-2)+'" y="'+axisY+'" dominant-baseline="middle" text-anchor="end" font-size="12.5" font-weight="600" fill="#64748b">'+(bs?'当期净申购':('净申购'))+'（亿元·'+catTxt+'）</text>';
+  /* 折线 */
   const pts=[];
-  stocks.forEach((v,i)=>{if(v!==null)pts.push([cxOf(i),sy(v)]);});
-  if(pts.length>1)g+='<polyline data-lg="acc" points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="none" stroke="#2f6bff" stroke-width="2.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
-  pts.forEach(p=>{g+='<circle data-lg="acc" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.4" fill="#2f6bff" stroke="#fff" stroke-width="1.2"/>';});
+  lineV.forEach((v,i)=>{if(v!==null&&v!==undefined)pts.push([cxOf(i),sy(v)]);});
+  const LK=bs?'cum':'acc';
+  if(pts.length>1)g+='<polyline data-lg="'+LK+'" points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="none" stroke="'+LCOL+'" stroke-width="2.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"'+(bs?' stroke-dasharray="0"':'')+'/>';
+  pts.forEach(p=>{g+='<circle data-lg="'+LK+'" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(bs?3:'3.4')+'" fill="'+LCOL+'" stroke="#fff" stroke-width="1.2"/>';});
   CHART_PTS=[];
   vals.forEach((x,i)=>{
     const bx=bxOf(i), cx=cxOf(i);
     const bt=bk?netOf(bk,ps[i]):null;
-    CHART_PTS.push({cx:cx,date:ps[i].label,vals:x,total:bk?(bt==null?0:bt):totalOf(ps[i]),visTotal:tots[i],stock:stocks[i],label:CDATE[i],per:ps[i],parts:pvals?pvals[i]:null,bk:bk});
+    CHART_PTS.push({cx:cx,date:ps[i].label,vals:x,total:bk?(bt==null?0:bt):totalOf(ps[i]),visTotal:tots[i],
+      stock:stocks[i],cum:cum?cum[i]:null,label:CDATE[i],per:ps[i],parts:pvals?pvals[i]:null,bk:bk,bs:bs});
     let pos=0,neg=0;
     x.forEach((v,j)=>{
       if(!v)return;
-      const h=Math.abs(v)*sc;
+      const h=Math.abs(v)*sc2;
       const pn=(pvals&&pvals[i]&&pvals[i][j])?pvals[i][j].name:null;
-      g+='<rect data-lg="bars"'+(pn?' data-part="'+pn+'"':'')+' x="'+bx.toFixed(1)+'" y="'+(v>=0?zero-pos-h:zero+neg).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(v>=0?RED[j%3]:GREEN[j%3])+'" opacity=".85"/>';
+      const col=(pn==='其他')?'#94a3b8':(v>=0?RED[j%5]:GREEN[j%5]);
+      g+='<rect data-lg="bars"'+(pn?' data-part="'+pn+'"':'')+' x="'+bx.toFixed(1)+'" y="'+(v>=0?zero-pos-h:zero+neg).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+col+'" opacity=".88"/>';
       v>=0?pos+=h:neg+=h;
     });
     const tot=tots[i];
@@ -1156,25 +1296,30 @@ function chart(){
     if(i%xStep===0||i===n-1)g+='<text x="'+cx.toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle" font-size="12.5" fill="#64748b">'+CDATE[i]+'</text>';
   });
   $('#csvg').innerHTML=g;
-  if(lgLock&&lgLock.indexOf('p:')===0)drawPartShare(lgLock.slice(2));
-  let lg='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
-  if(bk){
-    const agg={};
-    pvals.forEach(arr=>{if(arr)arr.forEach(o=>{agg[o.name]=(agg[o.name]||0)+o.val;});});
-    const sorted=Object.keys(agg).map(n=>({name:n,val:agg[n]})).sort((a,b)=>Math.abs(b.val)-Math.abs(a.val));
-    sorted.slice(0,PARTMAX[bk]).forEach((o,j)=>{
-      lg+='<span class="lg" data-lg="p:'+o.name+'" title="只看 '+o.name+'（宽基指数会同时叠加它的份额存量曲线）"><span class="lgsw" style="background:'+(o.val>=0?RED[j%3]:GREEN[j%3])+'"></span>'+o.name+'</span>';
+  /* 图例 */
+  let lg='';
+  if(bs){
+    lg+='<span class="lg" data-lg="cum" title="该细项的区间累计净申购曲线（左轴）"><span class="lgsw" style="background:#7c3aed"></span>累计净申购（左轴·亿元）</span>';
+    lg+='<span class="lg" data-lg="bars"><span class="lgsw dual"></span>当期净申购（右轴·亿元）</span>';
+    lg+='<span class="lg" data-lg="all" title="退回该类全部细项"><span class="lgsw" style="background:#94a3b8"></span>↩ 返回「'+SHORT[bk]+'」全部细项</span>';
+  }else if(bk){
+    lg+='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
+    const arr=(pvals[n-1]||[]).slice();
+    const pm=(window.innerWidth<=720)?Math.min(6,PARTMAX[bk]):PARTMAX[bk];
+    arr.slice(0,pm).forEach((o,j)=>{
+      lg+='<span class="lg" data-lg="p:'+o.name+'" title="点它只看 '+o.name+'（出该细项的累计净申购走势）"><span class="lgsw" style="background:'+(o.val>=0?RED[j%5]:GREEN[j%5])+'"></span>'+o.name+'</span>';
     });
-    if(sorted.length>PARTMAX[bk])lg+='<span class="lg" data-lg="bars"><span class="lgsw" style="background:#94a3b8"></span>其他 '+(sorted.length-PARTMAX[bk])+' 项</span>';
-    lg+='<span class="lg" data-lg="bars"><span class="lgsw dual"></span>净申购（右轴·亿元·'+SHORT[bk]+'细分）</span>';
+    if(arr.length>pm)lg+='<span class="lg" data-lg="bars"><span class="lgsw" style="background:#94a3b8"></span>其余 '+(arr.length-pm)+' 项（见上方细分按钮）</span>';
+    lg+='<span class="lg" data-lg="bars"><span class="lgsw dual"></span>净申购（右轴·亿元·'+SHORT[bk]+'分段）</span>';
   }else{
+    lg+='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
     lg+='<span class="lg" data-lg="bars" title="悬停/点击高亮净申购柱"><span class="lgsw dual"></span>净申购（右轴·亿元·红涨绿跌·'+catTxt+'）</span>';
   }
   $('#eleg').innerHTML=lg; bindLegend();
   /* 口径文案/格式/字体与「宽基 ETF 净申购」页一致：十条、每条一行、默认折叠、放在表格下方 */
   $('#etfDescBody').innerHTML=[
-    '<div class="nl"><b>① 图例对应关系</b>：<b>蓝线</b>＝全市场份额存量（<b>左轴·亿份</b>）；<b>红绿柱</b>＝当日净申购（<b>右轴·亿元</b>，<b>红涨绿跌</b>，按类别分段堆叠）。图例条目<b>悬停高亮、点击锁定</b>对应图形，再点一次取消。</div>',
-    '<div class="nl"><b>② 对标细分</b>：单选某一分类时，柱子按该分类子类细分（<b>宽基前 13 个指数</b> / <b>行业前 10 个主题</b> / 策略整体，其余并为「其他」，深浅红绿区分子项）；全选时可点「对标指数 / 对标行业 / 对标策略」细拆对应分类；<b>选中两项及以上只显示各类总额</b>。悬浮与图例同步明细。<b>点图例里的某一个指数/主题</b>即只高亮该项，并<b>额外叠加该指数的份额存量虚线（琥珀色，自带纵向标尺、末端标数值）</b>——全市场蓝线保留不动；该曲线目前覆盖 <b>23 个宽基指数</b>，行业主题/策略暂无逐日份额序列。细拆明细依赖近 20 个交易日逐日数据包，更早日期仅显示分类总额。</div>',
+    '<div class="nl"><b>① 图例对应关系</b>：<b>蓝线</b>＝全市场份额存量（<b>左轴·亿份</b>）；<b>红绿柱</b>＝净申购（<b>右轴·亿元</b>，<b>红涨绿跌</b>，按类别/细分分段堆叠）。图例条目<b>悬停高亮</b>对应图形。</div>',
+    '<div class="nl"><b>② 对标分类 → 对标细分（两层联动）</b>：第一行<b>对标分类</b>＝宽基指数 / 行业主题 / 策略分类。进去任一类后第二行出现<b>对标细分</b>，列出该类<b>全部</b>细项（<b>23 个宽基指数</b> / <b>23 个行业主题</b> / <b>8 个策略子类</b>），柱子即按这些细项<b>分段堆叠</b>，<b>分段顺序按当日净申购由多到少降序</b>（颜色位置各周期一致）。<b>点某一个细项</b>（或点图例里的名字）＝只看它：柱子只画它的当期净申购，并叠加<b>它的区间累计净申购走势线（左轴·紫色）</b>，图例额外给出「返回全部细项」。<b>选中两个及以上分类时只显示各类总额</b>；细项逐日序列覆盖全部 218 个交易日，任何时间段都能细分。</div>',
     '<div class="nl"><b>③ 净申购（亿元）</b>＝（当日份额 − 前日份额）× 当日净值，<b>份额法一级市场申赎净额</b>，已剔除份额拆分影响。<b>不含二级市场买卖</b>，故≠国家队持仓变化，也非汇金独占。</div>',
     '<div class="nl"><b>④ 份额增减（亿份）</b>＝基金总份额差分，剔除拆分；<b>负值＝净赎回</b>。</div>',
     '<div class="nl"><b>⑤ 份额存量（亿份）</b>＝该时点基金总份额。<b>以末日真实总份额为锚、按逐日净申购反推</b>的连续序列（已剔除份额拆分跳变，<b>末端值＝真实总份额</b>）。份额只由一级市场申赎改变，曲线涨跌即申赎行为。</div>',
@@ -1205,23 +1350,28 @@ $('#csvg').addEventListener('mousemove',e=>{
   CHART_PTS.forEach(p=>{const d=Math.abs(p.cx-x);if(d<bd){bd=d;best=p;}});
   const ks=['bidx','theme','strat'];
   let detail='';
-  if(best.bk){
-    const arr=(best.parts||[]).slice().sort((a,b)=>Math.abs(b.val)-Math.abs(a.val));
+  if(best.bs){
+    /* 选中某个细项：当期净申购 + 区间累计 + 该细项份额存量 */
+    const v0=best.vals&&best.vals.length?best.vals[0]:null;
+    detail='<div class="r"><span><i style="background:'+((v0||0)>=0?RED[0]:GREEN[0])+'"></i>'+best.bs+' 当期净申购</span><b class="'+cls(v0)+'">'+f(v0)+' 亿</b></div>'
+      +'<div class="r"><span><i style="background:#7c3aed"></i>累计净申购</span><b class="'+cls(best.cum)+'">'+f(best.cum)+' 亿</b></div>';
+  }else if(best.bk){
+    const arr=(best.parts||[]).slice();
     const top=arr.slice(0,PARTMAX[best.bk]),rest=arr.slice(PARTMAX[best.bk]);
-    detail=top.map((o,j)=>'<div class="r"><span><i style="background:'+(o.val>=0?RED[j%3]:GREEN[j%3])+'"></i>'+o.name+'</span><b class="'+cls(o.val)+'">'+f(o.val)+' 亿</b></div>').join('');
-    if(rest.length){const rv=rest.reduce((a,b)=>a+b.val,0);detail+='<div class="r"><span><i style="background:#94a3b8"></i>其他 '+rest.length+' 项</span><b class="'+cls(rv)+'">'+f(rv)+' 亿</b></div>';}
+    detail=top.map((o,j)=>'<div class="r"><span><i style="background:'+(o.val>=0?RED[j%5]:GREEN[j%5])+'"></i>'+o.name+'</span><b class="'+cls(o.val)+'">'+f(o.val)+' 亿</b></div>').join('');
+    if(rest.length){const rv=rest.reduce((a,b)=>a+b.val,0);detail+='<div class="r"><span><i style="background:#94a3b8"></i>其余 '+rest.length+' 项</span><b class="'+cls(rv)+'">'+f(rv)+' 亿</b></div>';}
     detail+='<div class="r tot"><span>'+SHORT[best.bk]+'合计</span><b class="'+cls(best.total)+'">'+f(best.total)+' 亿</b></div>';
   }else{
-    detail=ks.map((k,i)=>{const v=netOf(k,best.per);return '<div class="r"><span><i style="background:'+(v>=0?RED[i%3]:GREEN[i%3])+'"></i>'+SHORT[k]+'</span><b class="'+cls(v)+'">'+f(v)+' 亿</b></div>';}).join('')
+    detail=ks.map((k,i)=>{const v=netOf(k,best.per);return '<div class="r"><span><i style="background:'+(v>=0?RED[i%5]:GREEN[i%5])+'"></i>'+SHORT[k]+'</span><b class="'+cls(v)+'">'+f(v)+' 亿</b></div>';}).join('')
       +'<div class="r tot"><span>合计</span><b class="'+cls(best.total)+'">'+f(best.total)+' 亿</b></div>';
   }
   let html='<div class="hd">'+best.date+'</div>'+detail+
     '<div class="r"><span>全市场份额存量</span><b style="color:#2f6bff">'+(best.stock===null||best.stock===undefined?'—':Number(best.stock).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}))+' 亿份</b></div>';
-  /* 锁定某个细分项时，追加该项自己的份额存量（目前仅 23 个宽基指数有逐日份额序列） */
-  if(lgLock&&lgLock.indexOf('p:')===0){
-    const pn=lgLock.slice(2);
-    const pv=(PART_SH&&PART_SH[pn])?PART_SH[pn][best.per&&best.per.latest]:null;
-    html+='<div class="r"><span style="color:#b45309">'+pn+' 份额存量</span><b style="color:#b45309">'+(pv==null?'—':Number(pv).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})+' 亿份')+'</b></div>';
+  /* 选中某个细项时，追加它自己的份额存量（逐日序列覆盖 23 宽基 + 23 行业 + 8 策略子类） */
+  if(best.bs){
+    const m=IDXD2_BY[best.bs], d=best.per&&best.per.latest, r=m?m[d]:null;
+    const pv=r&&r[2]!=null?r[2]:null;
+    html+='<div class="r"><span style="color:#b45309">'+best.bs+' 份额存量</span><b style="color:#b45309">'+(pv==null?'—':Number(pv).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})+' 亿份')+'</b></div>';
   }
   const t=$('#ctip');t.innerHTML=html;t.style.display='block';
   const w=t.offsetWidth||200,h=t.offsetHeight||120;
