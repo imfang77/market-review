@@ -1147,10 +1147,11 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     + '.etf-tblwrap{max-height:520px;overflow:auto;border:1px solid #eef1f6;border-radius:10px}'
     + 'table.etf-table{border-collapse:collapse;width:100%;font-size:14px}'
     + 'table.etf-table.dim-etf{min-width:1160px}'
-    + 'table.etf-table.dim-etf th,table.etf-table.dim-etf td{padding:9px 7px}'
-    + 'table.etf-table.dim-etf td.nm{white-space:nowrap;line-height:1.25}'
-    + 'table.etf-table.dim-etf td.nm .nmt{display:inline;font-weight:600;color:#2f6bff}'
-    + 'table.etf-table.dim-etf td.nm .subcode{display:inline;margin-left:5px;margin-top:0;font-size:10px;vertical-align:1px}'
+    + 'table.etf-table.dim-etf th,table.etf-table.dim-etf td{padding:7px 5px}'
+    + 'table.etf-table.dim-etf td.nm{white-space:nowrap;line-height:1.3}'
+    /* 名称与代码分行、居左；中文名收小到 12.5px（参照汇总页），代码 10px */
+    + 'table.etf-table.dim-etf td.nm .nmt{display:block;font-size:12.5px;font-weight:600;color:#2f6bff;text-align:left}'
+    + 'table.etf-table.dim-etf td.nm .subcode{display:block;margin-left:0;margin-top:2px;font-size:10px;text-align:left}'
     + 'table.etf-table.dim-etf td.chg{font-variant-numeric:tabular-nums}'
     + 'table.etf-table th,table.etf-table td{padding:9px 14px;border-bottom:1px solid #eef1f5;white-space:nowrap;text-align:right}'
     + 'table.etf-table th{background:#f8fafc;color:#64748b;font-weight:600;text-align:center;position:sticky;top:0;cursor:default}'
@@ -1193,9 +1194,18 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     + '.etf-subtabs{display:flex;gap:6px;margin:4px 2px 6px}'
     + '.etf-subtabs button{font-size:11.5px;padding:3px 10px;border:1px solid #cbd5e1;background:#fff;color:#64748b;border-radius:5px;cursor:pointer}'
     + '.etf-subtabs button.on{background:#0f766e;color:#fff;border-color:#0f766e}'
-    + '@media(max-width:620px){table.etf-table{table-layout:auto}table.etf-table th:first-child,table.etf-table td:first-child{min-width:88px}table.etf-table.dim-etf th:first-child,table.etf-table.dim-etf td:first-child{min-width:clamp(112px,34vw,148px)}table.etf-table.dim-etf td.nm{white-space:nowrap;line-height:1.3}table.etf-table.dim-etf td.nm .nmt{display:inline}table.etf-table th,table.etf-table td{padding:8px 4px;font-size:13.5px}.etf-sub table th,.etf-sub table td{padding:8px 4px;font-size:13.5px}.eth-full{display:inline}.eth-mini{display:none}.etf-tblwrap{max-height:440px}#tpanel-e .tblbox{padding:6px 8px 8px}}'
-    + '@media(max-width:360px){table.etf-table th,table.etf-table td{padding:8px 1px}#tpanel-e .tblbox{padding:6px 0 8px}}'
-    + '@media(max-width:620px){table.etf-table.dim-etf{min-width:1560px}table.etf-table.dim-etf td.chg{font-size:13px}.etfdays-in table{table-layout:fixed}.etfdays-in th,.etfdays-in td{padding:7px 3px;font-size:12.5px}.etf-sub .etfmini{table-layout:fixed}.etf-sub .etfmini th,.etf-sub .etfmini td{padding:6px 2px;font-size:11.5px}}'
+    + '@media(max-width:620px){table.etf-table{table-layout:auto}table.etf-table th:first-child,table.etf-table td:first-child{min-width:88px}table.etf-table.dim-etf th:first-child,table.etf-table.dim-etf td:first-child{min-width:clamp(104px,30vw,132px)}table.etf-table.dim-etf td.nm{white-space:nowrap;line-height:1.3}table.etf-table.dim-etf td.nm .nmt{display:block;font-size:12px}table.etf-table th,table.etf-table td{padding:7px 3px;font-size:12.5px}.etf-sub table th,.etf-sub table td{padding:8px 4px;font-size:13.5px}.eth-full{display:inline}.eth-mini{display:none}.etf-tblwrap{max-height:440px}#tpanel-e .tblbox{padding:6px 8px 8px}}'
+    + '@media(max-width:360px){table.etf-table th,table.etf-table td{padding:7px 1px}#tpanel-e .tblbox{padding:6px 0 8px}}'
+    /* 列紧凑后手机上可一眼多看到几列：1560px → 1180px */
+    + '@media(max-width:620px){table.etf-table.dim-etf{min-width:1180px}table.etf-table.dim-etf td.chg{font-size:12px}.etfdays-in table{table-layout:fixed}.etfdays-in th,.etfdays-in td{padding:7px 3px;font-size:12.5px}.etf-sub .etfmini{table-layout:fixed}.etf-sub .etfmini th,.etf-sub .etfmini td{padding:6px 2px;font-size:11.5px}}'
+    /* ETF 逐日下钻表：首列日期冻结、其余列左靠、宽度自适应手机 */
+    + '.etf-sub table.etfdaymini{table-layout:fixed;width:100%;min-width:0}'
+    + '.etf-sub table.etfdaymini th,.etf-sub table.etfdaymini td{padding:6px 5px;font-size:12px;white-space:nowrap}'
+    /* 用与 tr.etf-sub 同款高特异性选择器，避免被 position:static 的旧规则覆盖 */
+    + 'table.etf-table tbody tr.etf-sub table.etfdaymini td:first-child,table.etf-table tbody tr.etf-sub table.etfdaymini th:first-child{position:sticky;left:0;width:104px;min-width:104px;text-align:left;background:#fff;z-index:2;box-shadow:1px 0 0 #eef1f5}'
+    + 'table.etf-table tbody tr.etf-sub table.etfdaymini th{position:sticky;top:0;background:#f1f5fb;z-index:3}'
+    + 'table.etf-table tbody tr.etf-sub table.etfdaymini th:first-child{z-index:5;background:#f1f5fb}'
+    + '.etf-sub table.etfdaymini tbody tr:hover td:first-child{background:#f3f7ff}'
     /* ===== 14 组 / 分组行 / 其他宽基 ===== */
     + '.etf-dim .dimnote{font-size:11px;color:#94a3b8;margin-left:4px;white-space:nowrap}'
     + 'table.etf-table tbody tr.grp td{background:#f1f5fb;font-weight:700;color:#334155;text-align:left;padding:8px 10px}'
@@ -1211,7 +1221,8 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     + 'table.etf-table tbody tr.grp .grpnote{font-weight:400;color:#94a3b8;font-size:11.5px;margin-left:8px}'
     + 'table.etf-table tbody tr.grp.grpoth{cursor:pointer}'
     + 'table.etf-table tbody tr.grp.grpoth:hover td{background:#e6efff}'
-    + 'table.etf-table tbody tr.moreRow td{text-align:center;padding:10px}'
+    /* 「显示更多」行居左：手机上按钮靠左才能看见 */
+    + 'table.etf-table tbody tr.moreRow td{text-align:left;padding:9px 6px}'
     + 'table.etf-table tbody tr.moreRow td:first-child{position:static;box-shadow:none}'
     + '.morebtn{font-size:12px;padding:6px 18px;border:1px solid #cbd5e1;background:#fff;color:#2f6bff;border-radius:8px;cursor:pointer;font-family:inherit}'
     + '.morebtn:hover{background:#eef4ff;border-color:#2f6bff}'
@@ -1231,14 +1242,14 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
   var _sawDesc = !!document.querySelector('details.etf-desc');
   var NOTE2 = ['<details class="etf-note2"><summary>表格口径与数据说明（默认折叠，点击展开）</summary><div>'];
   if (!_sawDesc) {
-    NOTE2.push('<div class="nl"><b>覆盖范围</b>：14 组 = 13 个宽基指数（沪深300、中证A500、上证50、中证500、中证1000、科创50、创业板指、中证2000、科创100、创业板50、上证指数、深证成指、<b>科创综指</b>）+ <b>其他宽基</b>（其余 54 只，可再拆 10 个指数）。共 384 只宽基 ETF。</div>');
+    NOTE2.push('<div class="nl"><b>覆盖范围</b>：<b>23 个宽基指数</b> = 13 个主指数（沪深300、中证A500、上证50、中证500、中证1000、科创50、创业板指、中证2000、科创100、创业板50、上证指数、深证成指、<b>科创综指</b>）+ 其余 10 个指数（科创200、中证800、上证180、深证100、双创50、国证2000、富时A50、中证A100、上证380、中证A50），全部直接列出、不再汇总为「其他宽基」。共 384 只宽基 ETF。</div>');
     NOTE2.push('<div class="nl"><b>与汇总页同源</b>：本页 14 组合计 = 「全部股票型 ETF 净申购」页的宽基口径（11-27 当日净申购 573.50 亿元、份额存量 9178.09 亿份），两处数字逐步对齐。</div>');
     NOTE2.push('<div class="nl"><b>净申购(亿元)</b>：iFinD 份额法净流入金额 =（当日份额 − 前日份额）× 当日净值，已剔除份额拆分影响。全市场申赎净额，非汇金独占。</div>');
     NOTE2.push('<div class="nl"><b>份额增减(亿份)</b>：基金总份额差分，剔除拆分（真实一级市场申赎，负 = 净赎回）。</div>');
     NOTE2.push('<div class="nl"><b>份额存量(亿份)</b>：该时点基金总份额。<b>以末日真实总份额为锚、按逐日净申购反推</b>的连续序列（已剔除份额拆分跳变，末端值 = 真实总份额）。</div>');
     NOTE2.push('<div class="nl"><b>周期口径</b>：跟随上方 ETF 图的「统计粒度」与「时间段」——日 = 当日、周 = 本周累计（周一起）、月 = 本月累计；净申购与份额增减取周期累加，份额存量取周期末快照。</div>');
   }
-  NOTE2.push('<div class="nl"><b>四层下钻（按日期 / 按宽基指数）</b>：日期行 → 14 组指数 → 「其他宽基」行 → 10 个指数 → 成分 ETF → 该 ETF 逐日明细；13 个主指数直接到 ETF 一层。</div>');
+  NOTE2.push('<div class="nl"><b>下钻（按日期 / 按宽基指数）</b>：日期行 → <b>23 个宽基指数</b>（全部直接列出）→ 「按日期 / 按ETF」两个子标签 → 成分 ETF → 该 ETF 逐日明细；不再有「其他宽基」汇总层。</div>');
   NOTE2.push('<div class="nl"><b>按ETF维度</b>：384 只<b>不分指数、放在同一张表里按净申购统一排序</b>（可直接点表头改排序列）；「其他 ETF」（不含 13 个指数的 54 只）作为<b>一行参与排名</b>，位置由自身净申购合计决定，点开才列出成分（先前 10，按「加载更多」每次 +10 直至列完）。</div>');
   NOTE2.push('<div class="nl"><b>涨幅列</b>：当日／5日／10日／20日／60日／120日 用 2026 年内净值序列回溯（当日 = 相对上一交易日，N 日 = 相对 N 个交易日前）；250 日需更长序列，取长历史净值，上市不足显示「—」。</div>');
   NOTE2.push('<div class="nl"><b>当日成交(亿)／ETF规模·市值(亿)</b>：腾讯行情快照（规模 = 总市值；收盘后为全日额），仅头部样本有快照，其余显示「—」。</div>');
@@ -1252,7 +1263,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
   var panel = document.createElement('div');
   panel.className='tpanel'; panel.id='tpanel-e'; panel.style.display='none';
   panel.innerHTML =
-    '<div class="etf-dim"><span class="lbl">整理维度：</span><button data-dim="d" class="on">按日期</button><button data-dim="e">按ETF</button><button data-dim="i">按宽基指数</button><span class="dimnote">14 组 = 13 指数（含科创综指）+ 其他宽基</span></div>'
+    '<div class="etf-dim"><span class="lbl">整理维度：</span><button data-dim="d" class="on">按日期</button><button data-dim="e">按ETF</button><button data-dim="i">按宽基指数</button><span class="dimnote">23 个宽基指数（13 主指数 + 10 个其余指数，全部直接列出）</span></div>'
     + '<div class="tblbox"><div class="etf-tblwrap"><table class="etf-table"><thead><tr id="etfHead">'
     +   '<th>日期</th><th><span class="eth-full">当日净申购(亿元)</span><span class="eth-mini">当日(亿元)</span></th><th><span class="eth-full">当日份额增减(亿份)</span><span class="eth-mini">份额(亿份)</span></th><th><span class="eth-full">份额存量(亿份)</span><span class="eth-mini">存量(亿份)</span></th><th><span class="eth-full">纳入指数</span><span class="eth-mini">指数</span></th>'
     + '</tr></thead><tbody id="etfTbody"></tbody></table></div></div>'
@@ -1496,20 +1507,20 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     resetSort();
   }
 
-  /* ② 按宽基指数：14 组（13 + 其他宽基），取最新周期 */
+  /* ② 按宽基指数：23 个指数全部直接列出（13 主指数 + 其余 10 个），不再汇总为「其他宽基」 */
+  function allIdxNames(){ return K13.concat(OTHNAMES); }
+  function idxData(n){ return BIDX[n] || BOTH[n] || null; }
   function renderIdxDim(){
     var sl=slices(), k=sl.length-1, g=gran(), gt=gtxt(g);
     headOf('<th>宽基指数</th><th><span class="eth-full">'+gt+'净申购(亿元)</span><span class="eth-mini">'+gt+'(亿元)</span></th><th><span class="eth-full">'+gt+'份额增减(亿份)</span><span class="eth-mini">份额(亿份)</span></th><th><span class="eth-full">份额存量(亿份)</span><span class="eth-mini">存量(亿份)</span></th><th><span class="eth-full">ETF数</span><span class="eth-mini">只数</span></th>');
     var rows=[];
-    K13.concat([OTHN]).forEach(function(n){
-      var o=BIDX[n]; if(!o) return;
+    allIdxNames().forEach(function(n){
+      var o=idxData(n); if(!o) return;
       rows.push({n:n, net:agg(o.net,sl,true)[k], ds:agg(o.dsh,sl,true)[k], ss:agg(o.sh,sl,false)[k], c:o.cnt||0});
     });
     rows.sort(function(a,b){ return (b.net==null?-Infinity:b.net)-(a.net==null?-Infinity:a.net); });
     tbody.innerHTML=rows.map(function(r){
-      var oth=(r.n===OTHN);
-      var nm=oth?('其他宽基<span class="othhint">其余 '+r.c+' 只 · 10 个指数</span>'):r.n;
-      return '<tr class="idxMain'+(oth?' isoth':'')+'" data-name="'+r.n+'"><td>'+nm+'</td>'
+      return '<tr class="idxMain" data-name="'+r.n+'"><td>'+r.n+'</td>'
         +'<td class="'+cls2(r.net)+'">'+sign2(r.net)+'</td><td class="'+cls2(r.ds)+'">'+sign2(r.ds)+'</td><td>'+fmtSh(r.ss)+'</td><td>'+r.c+'</td></tr>';
     }).join('');
     resetSort();
@@ -1580,7 +1591,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
       rows.push({oth:true, net:agg(rs,sl,true)[k], ds:agg(rd,sl,true)[k], ss:agg(rh,sl,false)[k], cnt:rest.length});
     }
     rows.sort(function(a,b){ return (b.net==null?-Infinity:b.net)-(a.net==null?-Infinity:a.net); });
-    var TOTAL=rows.length, shownN=moreN.e||50; if(shownN>TOTAL) shownN=TOTAL;
+    var TOTAL=rows.length, shownN=moreN.e||30; if(shownN>TOTAL) shownN=TOTAL;
     var out=rows.slice(0,shownN).map(function(r){
       if(r.oth){
         return '<tr class="othEtfRow" data-oth="1"><td class="nm"><span class="nmt">其他 ETF</span><span class="subcode">'+r.cnt+' 只 · 点开看成分</span></td>'
@@ -1598,7 +1609,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
         + '<td>'+(x.i||'—')+'</td></tr>';
     });
     if(shownN<TOTAL){
-      out.push('<tr class="moreRow"><td colspan="14"><button type="button" class="morebtn" data-more="1">显示更多（已列 '+shownN+' / '+TOTAL+'，再列 '+Math.min(50,TOTAL-shownN)+'）</button></td></tr>');
+      out.push('<tr class="moreRow"><td colspan="14"><button type="button" class="morebtn" data-more="1">显示更多（已列 '+shownN+' / '+TOTAL+'，再列 '+Math.min(30,TOTAL-shownN)+'）</button></td></tr>');
     }
     tbody.innerHTML=out.join('');
     tableSortable(true);
@@ -1618,14 +1629,15 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
   }
   function idxRowsHtml(sl, k, gt){
     var rows=[];
-    K13.concat([OTHN]).forEach(function(n){
-      var o=BIDX[n]; if(!o) return;
+    allIdxNames().forEach(function(n){
+      var o=idxData(n); if(!o) return;
       rows.push({n:n, net:agg(o.net,sl,true)[k], ds:agg(o.dsh,sl,true)[k], ss:agg(o.sh,sl,false)[k], c:o.cnt||0});
     });
     rows.sort(function(a,b){ return (b.net==null?-Infinity:b.net)-(a.net==null?-Infinity:a.net); });
-    var h='<table><thead><tr><th>宽基指数</th><th>'+gt+'净申购(亿元)</th><th>'+gt+'份额增减(亿份)</th><th>份额存量(亿份)</th><th>ETF数</th></tr></thead><tbody>';
+    var h='<div class="subhd">23 个宽基指数（13 主指数 + 其余 10 个，全部直接列出）· 点指数进入「按日期 / 按ETF」</div>'
+      + '<table><thead><tr><th>宽基指数</th><th>'+gt+'净申购(亿元)</th><th>'+gt+'份额增减(亿份)</th><th>份额存量(亿份)</th><th>ETF数</th></tr></thead><tbody>';
     rows.forEach(function(r){
-      h+='<tr class="idxRow'+(r.n===OTHN?' isoth':'')+'" data-name="'+r.n+'"><td>'+r.n+(r.n===OTHN?'<span class="othhint">点击看 10 个指数</span>':'')+'</td>'
+      h+='<tr class="idxRow" data-name="'+r.n+'"><td>'+r.n+'</td>'
         +'<td class="'+cls2(r.net)+'">'+sign2(r.net)+'</td><td class="'+cls2(r.ds)+'">'+sign2(r.ds)+'</td><td>'+fmtSh(r.ss)+'</td><td>'+r.c+'</td></tr>';
     });
     return h+'</tbody></table>';
@@ -1643,8 +1655,26 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     });
     return h+'</tbody></table>';
   }
+  /* 点指数后的两个子标签：按日期（该指数逐日）/ 按ETF（成分 ETF） */
+  var idxSub={};
+  function idxDaysHtml(name, gt){
+    var o=idxData(name);
+    if(!o) return '<div class="etf-msg">暂无该指数逐日数据</div>';
+    var w=rangeWin(), dn=(o.dsh||[]), sn=(o.sh||[]);
+    var h='<div class="subhd">'+name+' · 逐日明细（视窗内，固定按日）</div>'
+      + '<table class="etfdaymini"><thead><tr><th>日期</th><th>当日净申购(亿元)</th><th>当日份额增减(亿份)</th><th>份额存量(亿份)</th></tr></thead><tbody>';
+    for(var i=BD.length-1;i>=0;i--){
+      var d=BD[i]; if(d<w.from||d>w.to) continue;
+      h+='<tr><td>'+d+'</td><td class="'+cls2(o.net[i])+'">'+sign2(o.net[i])+'</td><td class="'+cls2(dn[i])+'">'+sign2(dn[i])+'</td><td>'+fmtSh(sn[i])+'</td></tr>';
+    }
+    return h+'</tbody></table>';
+  }
   function etfRowsHtml(name, sl, k, gt){
-    if(!BE.length){ ensureEtf(); return '<div class="etf-msg">成分 ETF 明细加载中…</div>'; }
+    var st=idxSub[name]||'e';
+    var tabs='<div class="etf-subtabs"><button type="button" data-isub="d" data-name="'+name+'" class="'+(st==='d'?'on':'')+'">按日期</button>'
+            +'<button type="button" data-isub="e" data-name="'+name+'" class="'+(st==='e'?'on':'')+'">按ETF</button></div>';
+    if(st==='d') return tabs+idxDaysHtml(name,gt);
+    if(!BE.length){ ensureEtf(); return tabs+'<div class="etf-msg">成分 ETF 明细加载中…</div>'; }
     var list=BE.filter(function(x){ return (x.i||'')===name; });
     list.sort(function(a,b){ var an=agg(a.net,sl,true)[k], bn=agg(b.net,sl,true)[k]; return (bn==null?-Infinity:bn)-(an==null?-Infinity:an); });
     var h='<table class="etfmini"><thead><tr><th>ETF（名称 / 代码）</th><th>'+gt+'净申购(亿元)</th><th>'+gt+'份额增减(亿份)</th><th>份额存量(亿份)</th><th>当日成交(亿)</th><th>规模·市值(亿)</th></tr></thead><tbody>';
@@ -1654,14 +1684,14 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
         +'<td class="'+cls2(net)+'">'+sign2(net)+'</td><td class="'+cls2(ds)+'">'+sign2(ds)+'</td><td>'+fmtSh(ss)+'</td>'
         +'<td class="st-amt" data-code="'+x.c+'">'+amt2(statOf(x.c,'amt'))+'</td><td class="st-mcap" data-code="'+x.c+'">'+amt2(statOf(x.c,'mcap'))+'</td></tr>';
     });
-    return h+'</tbody></table>';
+    return tabs+h+'</tbody></table>';
   }
   function daysRowsHtml(x){
     var w=rangeWin(), days=[];
     for(var i=0;i<BD.length;i++){ if(BD[i]>=w.from && BD[i]<=w.to) days.push(i); }
     var dd=dshOf(x);
     var h='<div class="subhd">'+x.n+'（'+x.c+'） · '+(x.i||'—')+' · 逐日明细（视窗内，固定按日）</div>'
-      + '<table><thead><tr><th>日期</th><th>当日净申购(亿元)</th><th>当日份额增减(亿份)</th><th>份额存量(亿份)</th></tr></thead><tbody>';
+      + '<table class="etfdaymini"><thead><tr><th>日期</th><th>当日净申购(亿元)</th><th>当日份额增减(亿份)</th><th>份额存量(亿份)</th></tr></thead><tbody>';
     for(var j=days.length-1;j>=0;j--){
       var d=days[j];
       h+='<tr><td>'+BD[d]+'</td><td class="'+cls2(x.net[d])+'">'+sign2(x.net[d])+'</td><td class="'+cls2(dd[d])+'">'+sign2(dd[d])+'</td><td>'+fmtSh(x.sh[d])+'</td></tr>';
@@ -1759,8 +1789,8 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     var b=e.target.closest('button.morebtn');
     if(b){
       var more=parseInt(b.dataset.more,10);
-      var step=(dim==='e')?50:20;
-      moreN[dim]=(more===0)?0:((moreN[dim]||50)+step);
+      var step=(dim==='e')?30:20;
+      moreN[dim]=(more===0)?0:((moreN[dim]||30)+step);
       renderTable();
       return;
     }
@@ -1771,28 +1801,39 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
       if(tr.nextElementSibling && tr.nextElementSibling.dataset.lv==='idx'){ killSub(tr); return; }
       killSub(tr);
       var gt=gtxt(gran());
-      addSub(tr,'idx','<div class="subhd">截至 '+BD[s.gi]+' · 14 组宽基指数净申购与份额（'+gt+' / 存量）</div>'+idxRowsHtml(sl,k,gt));
+      addSub(tr,'idx','<div class="subhd">截至 '+BD[s.gi]+' · 23 个宽基指数净申购与份额（'+gt+' / 存量）</div>'+idxRowsHtml(sl,k,gt));
       return;
     }
-    /* 14 组中的「其他宽基」行 → 10 个指数；其他指数行 → 成分 ETF */
+    /* 指数下钻内的「按日期 / 按ETF」两个子标签 */
+    var sb=e.target.closest('button[data-isub]');
+    if(sb){
+      var nms=sb.dataset.name;
+      idxSub[nms]=sb.dataset.isub;
+      var hostS=sb.closest('tr.etf-sub'), parS=hostS&&hostS.previousElementSibling;
+      if(parS){
+        var sls=slices(), ks=sls.length-1, pks=nearestK(parS); if(pks!=null) ks=pks;
+        killSub(parS);
+        addSub(parS,'etf',etfRowsHtml(nms,sls,ks,gtxt(gran())));
+      }
+      return;
+    }
+    /* 23 个指数行 → 直接进入「按日期 / 按ETF」子标签（不再有「其他宽基」汇总层） */
     if((tr=e.target.closest('tr.idxRow'))){
       var name=tr.dataset.name;
-      if(tr.nextElementSibling && (tr.nextElementSibling.dataset.lv==='oth'||tr.nextElementSibling.dataset.lv==='etf')){ killSub(tr); return; }
+      if(tr.nextElementSibling && tr.nextElementSibling.dataset.lv==='etf'){ killSub(tr); return; }
       var sl2=slices(), k2=sl2.length-1, gt2=gtxt(gran());
       /* 取该行所在的日期周期（若在日期下钻内，按该日期；否则按最新周期） */
       var pk=nearestK(tr); if(pk!=null) k2=pk;
       killSub(tr);
-      if(name===OTHN) addSub(tr,'oth',othRowsHtml(sl2,k2,gt2));
-      else addSub(tr,'etf',etfRowsHtml(name,sl2,k2,gt2));
+      addSub(tr,'etf',etfRowsHtml(name,sl2,k2,gt2));
       return;
     }
     if((tr=e.target.closest('tr.idxMain'))){
       var nm=tr.dataset.name;
-      if(tr.nextElementSibling && (tr.nextElementSibling.dataset.lv==='oth'||tr.nextElementSibling.dataset.lv==='etf')){ killSub(tr); return; }
+      if(tr.nextElementSibling && tr.nextElementSibling.dataset.lv==='etf'){ killSub(tr); return; }
       var sl3=slices(), k3=sl3.length-1, gt3=gtxt(gran());
       killSub(tr);
-      if(nm===OTHN) addSub(tr,'oth',othRowsHtml(sl3,k3,gt3));
-      else addSub(tr,'etf',etfRowsHtml(nm,sl3,k3,gt3));
+      addSub(tr,'etf',etfRowsHtml(nm,sl3,k3,gt3));
       return;
     }
     if((tr=e.target.closest('tr.othRow'))){
@@ -1872,7 +1913,10 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
   var IDXCOLOR = {'沪深300':'#0d9488','中证A500':'#be123c','上证50':'#7c3aed','中证500':'#c2410c',
     '中证1000':'#059669','科创50':'#db2777','创业板指':'#4f46e5','中证2000':'#b45309',
     '科创100':'#0284c7','创业板50':'#9333ea','上证指数':'#a16207','深证成指':'#334155',
-    '科创综指':'#0891b2','其他宽基':'#64748b'};
+    '科创综指':'#0891b2','其他宽基':'#64748b',
+    /* 其余 10 个宽基指数（原先藏在「其他宽基」里，现在直接列出） */
+    '科创200':'#0e7490','中证800':'#7e22ce','上证180':'#be123c','深证100':'#c2410c','双创50':'#4f46e5',
+    '国证2000':'#b45309','富时A50':'#15803d','中证A100':'#0369a1','上证380':'#a21caf','中证A50':'#0f766e'};
 
   /* ---------- 数据 ---------- */
   var D   = (typeof IDXR_D  !== 'undefined' && IDXR_D)  ? IDXR_D.slice() : [];
@@ -1893,9 +1937,10 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
       .then(function(j){
         if (!j || !j.dates || !j.idx) throw new Error('bad json');
         B14 = j; D = j.dates.slice(); C = {}; CC = {}; NETSRC = {};
-        (j.names || []).forEach(function(n){ var o = j.idx[n] || {}; C[n] = o.px || []; NETSRC[n] = o.net || []; });
-        Object.keys(j.oth || {}).forEach(function(n){ var o = j.oth[n]; CC[n] = o.px || []; NETSRC[n] = o.net || []; });
-        IDX = (j.names || []).slice();
+        /* 23 个指数全部直接列出：13 主指数 + 其余 10 个，不再显示「其他宽基」汇总行 */
+        (j.names || []).forEach(function(n){ var o = j.idx[n] || {}; if(n!==OTHN2) C[n] = o.px || []; NETSRC[n] = o.net || []; });
+        Object.keys(j.oth || {}).forEach(function(n){ var o = j.oth[n]; C[n] = o.px || []; CC[n] = o.px || []; NETSRC[n] = o.net || []; });
+        IDX = (j.names || []).filter(function(n){ return n!==OTHN2; }).concat(Object.keys(j.oth || {}));
         return B14;
       });
   }

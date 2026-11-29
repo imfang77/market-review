@@ -15,7 +15,8 @@ body{background:#eef1f6;font-family:-apple-system,"PingFang SC","Microsoft YaHei
 .rngbar{display:flex;flex-direction:column;gap:8px;padding:14px 28px 4px}
 .rngbar.gran{padding:6px 28px 2px}
 .unigran{border-top:1px solid #eef1f6;margin-top:8px}
-.gran-hint{font-size:12px;color:#94a3b8;margin-left:12px}
+/* 紧跟在「日/周/月」右侧：不换行、往左靠，避免手机上折成两行 */
+.gran-hint{font-size:12px;color:#94a3b8;margin-left:6px;white-space:nowrap;flex:none}
 .rngrow{display:flex;align-items:center;gap:8px}
 .rngrow2{flex-wrap:nowrap}
 .asof{font-size:12.5px;font-weight:700;color:#2f6bff;background:#eaf1ff;border-radius:20px;padding:5px 14px;display:inline-block;margin-bottom:10px}
@@ -220,7 +221,7 @@ body.sb-etf #sbEtfHd{padding:8px 28px 2px}
 <div id="sbViewEtf" class="sb-hidden"><div class="etfchart-sec">
 <div class="etfchart-hd">
 <div class="etfchart-title">宽基 ETF 净申购（全市场净申购）</div>
-<div class="etfchart-sub">全市场 <b>384 只</b>宽基 ETF · <b>14 组</b>宽基指数（13 指数 + 其他宽基）· 逐日净申购（图表与下方表格、「全部股票型 ETF 净申购」页<b>同源同口径</b>）</div>
+<div class="etfchart-sub">全市场 <b>384 只</b>宽基 ETF · <b>23 个</b>宽基指数（13 主指数 + 其余 10 个，全部直接列出）· 逐日净申购（图表与下方表格、「全部股票型 ETF 净申购」页<b>同源同口径</b>）</div>
 </div>
 <div class="rngbar" id="eRng"><div class="rngrow rngrow2"><span class="lbl rng-lbl">时间段：</span>
 <button class="rng-btn" data-range="m1">1个月</button>
@@ -272,13 +273,13 @@ body.sb-etf #sbEtfHd{padding:8px 28px 2px}
 <div class="lsrow-out"><button class="ls-btn" data-ls="etf" type="button">⛶ 横屏</button></div>
 <details class="descfold etf-desc"><summary>口径与数据说明（默认折叠，点击展开）</summary>
 <div class="sub">
-<div class="nl"><b>① 图例对应关系</b>：<b>蓝线</b>＝全市场份额存量（<b>左轴·亿份</b>）；<b>红绿柱</b>＝当日净申购（<b>右轴·亿元</b>，<b>红涨绿跌</b>，柱按 14 组宽基指数分段堆叠，色深区分指数，悬停看构成明细）。图例条目<b>悬停高亮、点击锁定</b>对应图形，再点一次取消。</div>
+<div class="nl"><b>① 图例对应关系</b>：<b>蓝线</b>＝全市场份额存量（<b>左轴·亿份</b>）；<b>红绿柱</b>＝当日净申购（<b>右轴·亿元</b>，<b>红涨绿跌</b>，柱按 <b>13 主指数 + 其他宽基共 14 组</b>分段堆叠、色深区分，悬停看构成明细）。<b>下方表格下钻则为 23 个宽基指数全部直接列出</b>，不再把其余 10 个汇总进「其他宽基」。图例条目<b>悬停高亮、点击锁定</b>对应图形，再点一次取消。</div>
 <div class="nl"><b>② 净申购（亿元）</b>＝（当日份额 − 前日份额）× 当日净值，<b>份额法一级市场申赎净额</b>，已剔除份额拆分影响。<b>不含二级市场买卖</b>，故≠国家队持仓变化，也非汇金独占。</div>
 <div class="nl"><b>③ 份额增减（亿份）</b>＝基金总份额差分，剔除拆分；<b>负值＝净赎回</b>。</div>
 <div class="nl"><b>④ 份额存量（亿份）</b>＝该时点基金总份额。<b>以末日真实总份额为锚、按逐日净申购反推</b>的连续序列（已剔除份额拆分跳变，<b>末端值＝真实总份额</b>）。份额只由一级市场申赎改变，曲线涨跌即申赎行为。</div>
 <div class="nl"><b>⑤ 周期与时间段</b>：跟随上方「统计粒度」与「时间段」——日＝当日、周＝本周累计（周一起）、月＝本月累计；净申购与份额增减取<b>周期累加</b>，份额存量取<b>周期末快照</b>。<b>蓝线恒为全市场，不随选择变化</b>。</div>
-<div class="nl"><b>⑥ 覆盖范围</b>：<b>384 只宽基 ETF</b>＝13 个宽基指数（沪深300、中证A500、上证50、中证500、中证1000、科创50、创业板指、中证2000、科创100、创业板50、上证指数、深证成指、<b>科创综指</b>）＋<b>其他宽基</b>（其余 54 只，可再拆 10 个指数）。</div>
-<div class="nl"><b>⑦ 与本页表格、汇总页同源</b>：图表、下方「净申购明细」表格、「全部股票型 ETF 净申购」页的宽基口径<b>共用同一份数据</b>，14 组合计=宽基合计（11-27 当日净申购 <b>573.50 亿元</b>、份额存量 <b>9178.09 亿份</b>），三处逐步对齐。</div>
+<div class="nl"><b>⑥ 覆盖范围</b>：<b>384 只宽基 ETF</b>＝<b>23 个宽基指数</b>直接列出（13 个主指数：沪深300、中证A500、上证50、中证500、中证1000、科创50、创业板指、中证2000、科创100、创业板50、上证指数、深证成指、<b>科创综指</b>；＋其余 10 个：科创200、中证800、上证180、深证100、双创50、国证2000、富时A50、中证A100、上证380、中证A50），不再汇总为「其他宽基」。</div>
+<div class="nl"><b>⑦ 与本页表格、汇总页同源</b>：图表、下方「净申购明细」表格、「全部股票型 ETF 净申购」页的宽基口径<b>共用同一份数据</b>，23 个指数合计=宽基合计（11-27 当日净申购 <b>573.50 亿元</b>、份额存量 <b>9178.09 亿份</b>），三处逐步对齐。</div>
 <div class="nl"><b>⑧ 与「国家队持仓」为何不等价</b>：本图为<b>一级市场申赎口径</b>，不含二级市场买卖——国家队经二级市场受让份额不产生净申购数据，故蓝线/柱平坦不能推出「国家队没持有」。</div>
 <div class="nl"><b>⑨ 关键事件</b>：2024-02-06 汇金公告增持四大行及多只 ETF（2024 年一级净申购 +8,349 亿）；2026-01-14 沪指冲高 4190 点、汇金启动大规模减持（2026 上半年 −16,946 亿）；2026-06-08 汇金重启增持，宽基 ETF 转净流入（7–11 月 +7,121 亿）。汇金减持的是波段仓位，六大行等永久底仓约 3.37 万亿未动。</div>
 <div class="nl"><b>⑩ 数据来源</b>：份额与净申购＝交易所单只基金份额（沪市 SCALE÷东财单位净值、深市 current_size 万份÷1e4）×东财单位净值，<b>逐只单基金接口</b>取数（批量接口当晚为未定稿初值，已弃用），当晚定稿；指数点位＝通达信本地日线（中证2000 走通达信 932000/setcode=62、科创综指 000680）。</div>
@@ -1391,7 +1392,7 @@ function lsRect(el){var r=el.getBoundingClientRect(),k=lsK(),SW=window.innerWidt
   drawE(cur);
 })();
 </script>
-<script src="_rzrq_drill.js?v=bb77f2d14fdc"></script>
+<script src="_rzrq_drill.js?v=4b1f0fc95dee"></script>
 
 <script>
 /* 详情页只展示一种视图；隐藏视图保持可测量宽度（不用 display:none），

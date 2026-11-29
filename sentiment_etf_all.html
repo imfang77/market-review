@@ -3,8 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f7fa;color:#1e2533;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
-.wrap{max-width:1280px;margin:0 auto;padding:16px 18px 40px}
+/* 对齐宽基 ETF 净申购页：外层灰底留 22px、内容白底卡片，手机端留 10px */
+body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;padding:22px}
+.wrap{max-width:1180px;margin:0 auto;background:#fff;border-radius:16px;box-shadow:0 6px 28px rgba(31,41,55,.08);overflow:hidden;padding:16px 18px 40px}
 .hd{text-align:center;margin-bottom:12px}
 .hd h1{font-size:17px;margin:0 0 3px;font-weight:650}
 .hd .sub{display:block;font-size:11.5px;color:#8a94a6}
@@ -27,6 +28,7 @@ body{margin:0;background:#f5f7fa;color:#1e2533;font:13px -apple-system,BlinkMacS
 .hovercard b{color:#1e293b}
 .hovercard .r{display:flex;justify-content:space-between;gap:18px}
 @media(max-width:720px){
+  body{padding:10px}
   .eqbar{display:grid;grid-template-columns:13px minmax(0,1fr) 13px minmax(0,1fr) 13px minmax(0,1fr);gap:3px;align-items:stretch}
   .eqbar .sum{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;text-align:center}
   .eqbar .sum .nm{font-size:11.5px}
@@ -66,18 +68,22 @@ body{margin:0;background:#f5f7fa;color:#1e2533;font:13px -apple-system,BlinkMacS
 .ctitle{font-size:13px;font-weight:600;margin-bottom:4px}
 #csvg{width:100%;height:auto;display:block}
 .cdesc{font-size:11.5px;color:#7b8798;line-height:1.6;padding:6px 2px 4px}
-.grans{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:9px 12px 7px;font-size:11.5px;color:#8a94a6;background:#fff;border-top:1px solid #eef2f7;margin-bottom:0;flex-wrap:wrap}
+/* 统计粒度 + 「上方图表与下方表格统一跟随」+ 显示类别三个复选框：同一行，不换行（对齐宽基页） */
+.grans{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:9px 12px 7px;font-size:11.5px;color:#8a94a6;background:#fff;border-top:1px solid #eef2f7;margin-bottom:0;flex-wrap:nowrap;white-space:nowrap}
 .grans button{border:1px solid #dfe5ee;background:#fff;border-radius:4px;padding:2px 12px;font-size:11.5px;color:#64748b;cursor:pointer}
 .grans button.on{background:#2563eb;color:#fff;border-color:#2563eb}
-.grans .catsep{width:1px;height:14px;background:#e6ebf2;margin:0 4px}
-.grans .cats{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.grans .gran-hint{color:#94a3b8;flex:none;white-space:nowrap}
+.grans .catsep{width:1px;height:14px;background:#e6ebf2;margin:0 4px;flex:none}
+.grans .catgrp{display:inline-flex;align-items:center;gap:7px;flex:none;white-space:nowrap}
+.grans .cats{display:flex;align-items:center;gap:10px;flex:none;white-space:nowrap}
 .grans .ck{font-size:11.5px}
 @media(max-width:720px){
-  .grans{gap:6px 8px;padding:8px 11px}
-  .grans>span:first-child{flex:1 1 100%;font-size:11px}
+  .grans{gap:5px 6px;padding:7px 8px;font-size:10.5px;overflow-x:auto;flex-wrap:nowrap}
+  .grans .lbl{font-size:10.5px;margin-right:0}
   .grans .catsep{display:none}
-  .grans .lbl{flex:0 0 auto;font-size:11px}
-  .grans .cats{flex:1 1 100%;justify-content:flex-start;gap:12px}
+  .grans .cats{gap:7px;flex:none}
+  .grans button{padding:2px 8px;font-size:10.5px}
+  .grans .gran-hint{font-size:10px}
 }
 .tabs{display:flex;gap:0;border-bottom:1px solid #dfe5ee}
 .tabs button{border:0;background:#fff;padding:8px 18px;font-size:12.5px;color:#64748b;cursor:pointer;border-bottom:2px solid transparent}
@@ -92,12 +98,14 @@ body{margin:0;background:#f5f7fa;color:#1e2533;font:13px -apple-system,BlinkMacS
 table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
 th{background:#f7f9fc;color:#5b6678;font-weight:600;padding:6px 8px;text-align:center;border-bottom:1px solid #e6ebf2;cursor:pointer;user-select:none}
 th:hover{background:#eef3fb}
-td{padding:10.5px 8px;border-bottom:1px solid #f0f3f7;text-align:right;font-variant-numeric:tabular-nums}
+/* 列宽适中：手机上尽量多看到几列 */
+td{padding:8px 6px;border-bottom:1px solid #f0f3f7;text-align:right;font-variant-numeric:tabular-nums}
 td.l,th.l{text-align:left}
 td.ctr,th.ctr{text-align:center}
 tbody tr:hover{background:#fafbfd}
 .nmwrap{display:inline-flex;align-items:center;gap:6px}
-.subcode{display:inline;font-size:10.5px;color:#9aa4b2;margin-left:5px;line-height:1.2}
+/* 按ETF 表：名称与代码分行、居左（与宽基页一致）；其它明细里显式 inline 的写法不受影响 */
+.subcode{display:block;font-size:10.5px;color:#9aa4b2;margin-left:0;margin-top:2px;line-height:1.2;text-align:left}
 .lk{color:#2563eb!important;cursor:pointer;text-decoration:none}
 .lk:hover{text-decoration:underline}
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
@@ -135,7 +143,7 @@ details.etf-desc2 summary{cursor:pointer;font-weight:600;color:#334155;padding:6
 details.etf-desc2 summary::-webkit-details-marker{display:none}
 details.etf-desc2 summary::before{content:"▸ ";color:#64748b}
 details.etf-desc2[open] summary::before{content:"▾ "}
-details.etf-desc2 .nl{display:block;padding:5px 0;border-top:1px dashed #eef1f6;line-height:1.7}
+details.etf-desc2 .nl{display:block;padding:5px 0;border-top:1px dashed #eef1f6;line-height:1.6}
 details.etf-desc2 .nl:first-child{border-top:none}
 details.etf-desc2 b{color:#1e293b}
 /* v12 新增 */
@@ -166,18 +174,18 @@ details.etf-desc2 b{color:#1e293b}
 <div class="chartcard">
 <div class="panel"><div class="eqbar" id="selbar"></div></div>
 <div class="rngbar" id="rngbar"><div class="rngrow"><span class="rng-lbl">时间段：</span><button class="rng-btn" data-range="m1">1个月</button><button class="rng-btn active" data-range="m3">3个月</button><button class="rng-btn" data-range="m6">半年</button><button class="rng-btn" data-range="ytd">今年以来</button><button class="rng-btn" data-range="all">全部</button><button class="cr-btn" id="crBtn" type="button">指定时间段</button></div><div class="cr-dd" id="crDD"><div class="cr-panel"><div class="cr-hd">指定时间段（图表与表格同步）</div><label class="cr-row">开始<input type="date" id="crStart"></label><label class="cr-row">结束<input type="date" id="crEnd"></label><div class="cr-msg" id="crMsg"></div><div class="cr-act"><button type="button" id="crApply">应用</button><button type="button" id="crReset">重置</button></div></div></div></div>
-<div class="chartbox"><svg id="csvg" viewBox="0 0 1000 330"></svg><div class="cdesc" id="cdesc"></div></div>
+<div class="chartbox"><svg id="csvg" viewBox="0 0 1000 330"></svg></div>
 <div class="ctip" id="ctip"></div>
 <div class="legend" id="eleg"></div>
-<details class="etf-desc2" id="etfDesc"><summary>口径与数据说明（默认折叠，点击展开）</summary><div id="etfDescBody"></div></details>
-<div class="grans"><span>统计粒度（同时作用于上方图表与下方表格）：</span><span id="grans"></span><span class="catsep"></span><span class="lbl" style="margin-right:0">显示类别</span><span class="cats" id="hint"></span></div>
 <div class="lsrow-out" style="display:flex;justify-content:flex-end;padding:0 16px 8px;background:#fff"><button class="ls-btn" id="lsBtn" type="button" style="font-size:12px;color:#475569;background:#fff;border:1px solid #dbe2ec;border-radius:8px;padding:5px 12px;cursor:pointer">⛶ 横屏</button></div>
+<div class="grans"><span class="lbl">统计粒度：</span><span id="grans"></span><span class="gran-hint">上方图表与下方表格统一跟随</span><span class="catsep"></span><span class="catgrp"><span class="lbl" style="margin-right:0">显示类别</span><span class="cats" id="hint"></span></span></div>
 </div>
 <div class="tabs"><button data-tab="flow" class="on">净申购明细</button><button data-tab="chg" id="chgTab">指数涨跌汇总</button></div>
 <div id="flowpane">
   <div class="toolbar"><div class="dims" id="dims"></div></div>
   <div class="tw"><table id="tbl"></table></div>
-  <div class="note" id="flowNote"></div>
+  <!-- 口径统一放在表格下方：图表口径由 etfDescBody 写入，表格口径由 flowNote 动态写入 -->
+  <details class="etf-desc2" id="etfDesc" style="margin:12px 16px 0"><summary>口径与数据说明（默认折叠，点击展开）</summary><div id="etfDescBody"></div><div class="nl" id="flowNote"></div></details>
 </div>
 <div id="chgpane" style="display:none">
   <div class="ircur">
@@ -742,22 +750,31 @@ function chart(){
   const lg='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>'
     +'<span class="lg" data-lg="bars" title="悬停/点击高亮净申购柱"><span class="lgsw dual"></span>当日净申购（右轴·亿元·红涨绿跌·'+catTxt+'）</span>';
   $('#eleg').innerHTML=lg; bindLegend();
+  /* 口径文案/格式/字体与「宽基 ETF 净申购」页一致：十条、每条一行、默认折叠、放在表格下方 */
   $('#etfDescBody').innerHTML=[
-    '<div class="nl"><b>① 图例对应关系</b>：<b>蓝线</b>＝全市场份额存量（<b>左轴·亿份</b>）；<b>红绿柱</b>＝净申购（<b>右轴·亿元</b>，红涨绿跌，按类别分段堆叠）。图例条目<b>悬停高亮、点击锁定</b>对应图形，再点一次取消。</div>',
-    '<div class="nl"><b>② 净申购（亿元）</b>＝(当日份额−前日份额)×当日净值，份额法一级市场申赎净额，已剔除份额拆分；不含二级市场买卖。</div>',
-    '<div class="nl"><b>③ 份额存量（亿份）</b>＝该时点基金总份额，以末日真实总份额为锚、按逐日净申购反推的连续序列（末端值＝真实总份额）。</div>',
-    '<div class="nl"><b>④ 覆盖范围</b>：全部股票型 ETF <b>1,401 只</b>＝宽基 385 + 行业主题 862 + 策略 154（互斥相加）；宽基 385 中 13 指数＋其他宽基 54。</div>',
-    '<div class="nl"><b>⑤ 周期与时间段</b>：跟随「统计粒度」与「时间段」——日＝当日、周＝本周累计、月＝本月累计；净申购取周期累加，份额存量取周期末快照。蓝线恒为全市场，不随类别选择变化。</div>',
-    '<div class="nl"><b>⑥ 数值标注</b>：周期多时仅标红柱最高、绿柱最低各一根，其余悬浮查看，避免重叠。</div>',
-    '<div class="nl"><b>⑦ 数据来源</b>：份额与净申购＝交易所单只基金份额×东财单位净值（逐只单接口、当晚定稿）；价格＝通达信本地日线；末日 2026-11-27 与定稿口径一致。</div>'
+    '<div class="nl"><b>① 图例对应关系</b>：<b>蓝线</b>＝全市场份额存量（<b>左轴·亿份</b>）；<b>红绿柱</b>＝当日净申购（<b>右轴·亿元</b>，<b>红涨绿跌</b>，按类别分段堆叠）。图例条目<b>悬停高亮、点击锁定</b>对应图形，再点一次取消。</div>',
+    '<div class="nl"><b>② 净申购（亿元）</b>＝（当日份额 − 前日份额）× 当日净值，<b>份额法一级市场申赎净额</b>，已剔除份额拆分影响。<b>不含二级市场买卖</b>，故≠国家队持仓变化，也非汇金独占。</div>',
+    '<div class="nl"><b>③ 份额增减（亿份）</b>＝基金总份额差分，剔除拆分；<b>负值＝净赎回</b>。</div>',
+    '<div class="nl"><b>④ 份额存量（亿份）</b>＝该时点基金总份额。<b>以末日真实总份额为锚、按逐日净申购反推</b>的连续序列（已剔除份额拆分跳变，<b>末端值＝真实总份额</b>）。份额只由一级市场申赎改变，曲线涨跌即申赎行为。</div>',
+    '<div class="nl"><b>⑤ 周期与时间段</b>：跟随「统计粒度」与「时间段」——日＝当日、周＝本周累计（周一起）、月＝本月累计；净申购与份额增减取<b>周期累加</b>，份额存量取<b>周期末快照</b>。<b>蓝线恒为全市场，不随选择变化</b>。</div>',
+    '<div class="nl"><b>⑥ 覆盖范围</b>：全部股票型 ETF <b>1,401 只</b>＝宽基 385（对应 <b>23 个宽基指数</b>）＋行业主题 862＋策略 154（互斥相加）；宽基页 384 只口径与此处宽基口径同源。</div>',
+    '<div class="nl"><b>⑦ 数值标注</b>：周期多时仅标红柱最高、绿柱最低各一根，其余悬浮查看，避免重叠。</div>',
+    '<div class="nl"><b>⑧ 与宽基 ETF 净申购页同源</b>：本页宽基口径与「宽基 ETF 净申购」页共用同一份份额/净申购数据，11-27 当日净申购 <b>573.50 亿元</b>、份额存量 <b>9178.09 亿份</b>；11-19 当日净申购 <b>479.67 亿元</b>。</div>',
+    '<div class="nl"><b>⑨ 与「国家队持仓」为何不等价</b>：本图为<b>一级市场申赎口径</b>，不含二级市场买卖——国家队经二级市场受让份额不产生净申购数据，故蓝线/柱平坦不能推出「国家队没持有」。</div>',
+    '<div class="nl"><b>⑩ 数据来源</b>：份额与净申购＝交易所单只基金份额（沪市 SCALE÷东财单位净值、深市 current_size 万份÷1e4）×东财单位净值，<b>逐只单基金接口</b>取数（批量接口当晚为未定稿初值，已弃用），当晚定稿；价格＝通达信本地日线；末日 2026-11-27 与定稿口径一致。</div>',
+    '<div class="nl"><b>图表时间段</b>：'+rangeName()+' · '+granName()+'粒度，图表共 '+n+' 个'+granName()+'周期（与统计粒度严格一致）。周/月净申购为区间求和、蓝线取周期末。</div>'
   ].join('');
-  $('#cdesc').innerHTML='时间段 '+rangeName()+' · '+granName()+'粒度，图表共 '+n+' 个'+granName()+'周期（与统计粒度严格一致）。周/月净申购为区间求和、蓝线取周期末。';
 }
 /* 悬浮框跟随鼠标 */
 $('#csvg').addEventListener('mousemove',e=>{
   if(!CHART_PTS.length)return;
   const rect=$('#csvg').getBoundingClientRect();
-  const x=(e.clientX-rect.left)*(1000/rect.width);
+  let x;
+  if(window._lsActive&&window._lsActive()){
+    /* 横屏旋转 90° 后 getBoundingClientRect 是投影框，改用布局坐标逆映射 */
+    const rr=window._lsRect($('#csvg')), p=window._lsPoint(e.clientX,e.clientY);
+    x=(p.x-rr.l)*(1000/rr.w);
+  }else x=(e.clientX-rect.left)*(1000/rect.width);
   let best=CHART_PTS[0],bd=1e9;
   CHART_PTS.forEach(p=>{const d=Math.abs(p.cx-x);if(d<bd){bd=d;best=p;}});
   const ks=['bidx','theme','strat'];
@@ -823,16 +840,46 @@ document.addEventListener('click',function(e){
 renderAll();renderChg();
 
 </script>
-<div id="lsOv" style="display:none;position:fixed;inset:0;z-index:200;background:#0f172a;align-items:center;justify-content:center">
-<div id="lsWrap" style="transform:rotate(90deg);width:100vh;height:100vw;max-width:none;background:#fff;border-radius:10px;padding:14px;overflow:auto"></div>
-<button id="lsClose" type="button" style="position:fixed;right:16px;top:16px;z-index:210;background:#fff;border:0;border-radius:20px;padding:8px 16px;font-size:14px;cursor:pointer">✕ 退出横屏</button>
+<div id="lsOv" style="display:none;position:fixed;inset:0;background:#f6f8fb;z-index:99998">
+<div id="lsWrap" style="position:absolute;top:0;left:0;transform-origin:top left;transform:rotate(90deg) translateY(-100%)"></div>
+<button id="lsClose" type="button" style="position:fixed;top:10px;right:10px;z-index:99999;font-size:13px;font-weight:700;color:#e24b4a;background:#fff;border:1px solid #f3c1c1;border-radius:10px;padding:8px 14px;cursor:pointer">✕ 退出横屏</button>
 </div>
 <script>
 (function(){
-  const btn=document.getElementById('lsBtn'),ov=document.getElementById('lsOv'),wrap=document.getElementById('lsWrap'),cl=document.getElementById('lsClose');
-  if(!btn||!ov)return;
-  const card=document.querySelector('.chartcard'),host=card?card.parentNode:null;let anchor=null;
-  btn.addEventListener('click',()=>{if(!card)return;anchor=document.createComment('ls-anchor');host.insertBefore(anchor,card);wrap.appendChild(card);ov.style.display='flex';});
-  cl.addEventListener('click',()=>{if(anchor&&host){host.insertBefore(card,anchor);host.removeChild(anchor);}ov.style.display='none';});
+  /* 只把「时间段 + 图 + 图例标识」移入横屏；标题、顶部等式、统计粒度、口径与表格留在原位 */
+  var btn=document.getElementById('lsBtn'),ov=document.getElementById('lsOv'),wrap=document.getElementById('lsWrap'),cl=document.getElementById('lsClose');
+  if(!btn||!ov||!wrap||!cl)return;
+  var groups=[document.getElementById('rngbar'),document.querySelector('.chartbox'),document.getElementById('eleg')];
+  function lsK(){var c=wrap.firstElementChild;if(!c)return 1;var m=c.style.transform.match(/scale\(([\d.]+)\)/);return m?parseFloat(m[1]):1;}
+  window._lsActive=function(){return ov.style.display!=='none';};
+  window._lsPoint=function(cx,cy){var k=lsK();return {x:cy/k,y:(window.innerWidth-cx)/k,k:k};};
+  window._lsRect=function(el){var r=el.getBoundingClientRect(),k=lsK(),SW=window.innerWidth;return {l:r.y/k,t:(SW-r.right)/k,w:r.height/k,h:r.width/k};};
+  function layout(){
+    var SH=window.innerHeight,SW=window.innerWidth;
+    wrap.style.width=SH+'px';wrap.style.height=SW+'px';
+    var card=wrap.firstElementChild;if(!card)return;
+    card.style.width=SH+'px';card.style.transform='none';
+    var k=Math.min(1,SW/(card.offsetHeight||1));
+    for(var it=0;it<2&&k<1;it++){card.style.width=(SH/k)+'px';k=Math.min(1,SW/(card.offsetHeight||1));}
+    card.style.transformOrigin='top left';card.style.transform='scale('+k+')';
+  }
+  var moved=[],phs=[];
+  function enter(){
+    moved=groups.filter(Boolean);if(!moved.length)return;
+    phs=moved.map(function(n){var p=document.createComment('lsph');n.parentNode.insertBefore(p,n);return p;});
+    var card=document.createElement('div');card.style.background='#fff';card.style.boxSizing='border-box';card.style.transformOrigin='top left';
+    moved.forEach(function(n){card.appendChild(n);});
+    wrap.innerHTML='';wrap.appendChild(card);
+    ov.style.display='block';document.body.style.overflow='hidden';
+    requestAnimationFrame(layout);
+  }
+  function exit(){
+    moved.forEach(function(n,i){if(phs[i]&&phs[i].parentNode){phs[i].parentNode.insertBefore(n,phs[i]);phs[i].remove();}});
+    moved=[];phs=[];wrap.innerHTML='';ov.style.display='none';document.body.style.overflow='';
+  }
+  btn.addEventListener('click',function(){if(window._lsActive())exit();else enter();});
+  cl.addEventListener('click',exit);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&window._lsActive())exit();});
+  window.addEventListener('resize',function(){if(window._lsActive())layout();});
 })();
 </script></body></html>
