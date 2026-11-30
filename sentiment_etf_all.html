@@ -46,6 +46,8 @@ body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacS
   .panel{padding:10px 10px 8px}
   .hd{padding:0 10px}
   .legend{padding:0 10px}
+  details.etf-desc2{margin:0 12px 12px!important}
+  .note{padding:2px 12px 12px}
   .lsrow-out{padding:0 10px 8px!important}
 }
 /* 时间段筛选（对齐宽基 ETF 净申购页：#rngbar 独立于图表卡、居左、带指定时间段） */
@@ -53,10 +55,10 @@ body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacS
 .rngrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rngrow2{flex-wrap:wrap}
 .rng-lbl{font-size:13px;color:#64748b;margin-right:2px;white-space:nowrap}
-.rng-btn{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:12px;padding:6px 12px;border-radius:9px;cursor:pointer;transition:.15s;white-space:nowrap}
+.rng-btn{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:12px;line-height:1.45;padding:4px 10px;border-radius:8px;cursor:pointer;transition:.15s;white-space:nowrap}
 .rng-btn:hover{border-color:#2f6bff;color:#2f6bff}
 .rng-btn.active{background:#2f6bff;border-color:#2f6bff;color:#fff;font-weight:600}
-.cr-btn{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:12px;padding:6px 12px;border-radius:9px;cursor:pointer;transition:.15s;white-space:nowrap}
+.cr-btn{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:12px;line-height:1.45;padding:4px 10px;border-radius:8px;cursor:pointer;transition:.15s;white-space:nowrap}
 .cr-btn:hover{border-color:#7c3aed;color:#7c3aed}
 .cr-btn.active{background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:600}
 .cr-dd{position:relative;display:none}
@@ -69,7 +71,7 @@ body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacS
 .cr-act{display:flex;gap:8px;justify-content:flex-end}
 .cr-act button{border:1px solid #dbe3ef;background:#fff;border-radius:7px;padding:5px 14px;font-size:12.5px;color:#475569;cursor:pointer}
 .cr-act button#crApply{background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:600}
-@media(max-width:720px){.rngbar{gap:4px;padding:4px 10px 6px}.rngrow{gap:5px;flex-wrap:wrap}.rngrow2{flex-wrap:nowrap;gap:4px}.rngrow2 .rng-btn,.rngrow2 .cr-btn{flex:0 0 auto;min-width:0;padding:5px 9px;font-size:11px;border-radius:8px;text-align:center}.rng-btn,.cr-btn{padding:6px 9px;font-size:11.5px;letter-spacing:0}.rng-lbl{font-size:11.5px;margin-right:0}.cr-panel{width:min(272px,calc(100vw - 40px))}}
+@media(max-width:720px){.rngbar{gap:4px;padding:4px 10px 6px}.rngrow{gap:5px;flex-wrap:wrap}.rngrow2{flex-wrap:wrap;gap:2px}.rngrow2 .rng-btn,.rngrow2 .cr-btn{flex:0 0 auto;min-width:0;padding:4px 4.5px;font-size:10.5px;line-height:1.35;border-radius:7px;text-align:center}.rng-btn,.cr-btn{padding:4px 8px;font-size:11px;letter-spacing:0}.rng-lbl{font-size:11.5px;margin-right:0}.cr-panel{width:min(272px,calc(100vw - 40px))}}
 /* 对标分类（第一层）+ 对标细分（第二层）：单选某类时柱子按该分类子类拆分 */
 .benchrow{display:flex;align-items:center;gap:8px;padding:5px 28px 6px;background:#fff;border-bottom:1px solid #eef2f7;flex-wrap:wrap;font-size:13px;color:#64748b}
 .benchrow2{padding-top:0;border-bottom:1px solid #eef2f7;align-items:flex-start}
@@ -94,7 +96,7 @@ body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacS
 .idx-pact button{flex:1;font-size:12px;padding:5px 0;border:1px solid #dbe2ec;background:#f8fafc;border-radius:7px;cursor:pointer;color:#475569}
 .idx-item{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#334155;padding:5px 2px;cursor:pointer;white-space:nowrap}
 .idx-item input{accent-color:#2f6bff}
-@media(max-width:720px){.benchrow{padding:4px 10px;gap:5px}.bench-btn{font-size:11px;padding:3px 8px}.bench-hint{font-size:10px}
+@media(max-width:720px){.benchrow{padding:4px 10px;gap:5px}.benchrow .lbl{font-size:11.5px}.bench-btn{font-size:11px;padding:3px 8px}.bench-hint{font-size:10px}
 .benchrow2{display:flex;align-items:center;flex-wrap:wrap;padding:2px 10px 6px}
 .benchrow2 .lbl{display:inline;margin-bottom:0}
 .bsubs{gap:4px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:3px}
@@ -129,18 +131,20 @@ body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacS
   .catrow .cats{gap:10px}
 }
 /* 二级标签：与「每日融资余额 / 每日涨跌家数」同款（圆角上沿 + 选中深色底） */
-.tabs{display:flex;gap:8px;padding:14px 28px 0;flex-wrap:wrap;border-bottom:0;background:#fff}
+.tabs{display:flex;gap:8px;padding:14px 16px 0;flex-wrap:wrap;border-bottom:0;background:#fff}
 .tabs button{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:13px;padding:8px 16px;border-radius:10px 10px 0 0;cursor:pointer;transition:.15s;font-family:inherit;line-height:1.4}
 .tabs button:hover{border-color:#2f6bff;color:#2f6bff}
 .tabs button.on{background:#1f2937;border-color:#1f2937;color:#fff;font-weight:600}
-@media(max-width:720px){.tabs{padding:10px 10px 0;gap:6px}.tabs button{font-size:12px;padding:7px 12px}}
-.toolbar{display:flex;align-items:center;justify-content:space-between;padding:9px 0;gap:10px;flex-wrap:wrap}
+@media(max-width:720px){.tabs{padding:10px 12px 0;gap:6px}.tabs button{font-size:12px;padding:7px 12px}}
+.toolbar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:10px;flex-wrap:wrap}
 .dims{display:flex;gap:6px}
 .dims button{border:1px solid #dfe5ee;background:#fff;border-radius:4px;padding:4px 12px;font-size:11.5px;color:#64748b;cursor:pointer}
 .dims button.on{background:#2563eb;color:#fff;border-color:#2563eb}
 .ck{display:flex;align-items:center;gap:5px;font-size:12px;color:#475569;cursor:pointer}
 .ck input{width:13px;height:13px;accent-color:#2563eb;margin:0}
-.tw{background:#fff;border:1px solid #e8edf5;border-radius:12px;overflow:auto;margin:16px 28px 0}
+/* 两层框：外层卡片（含二级标签 + 表格）= 对齐宽基 ETF 页 .tblsec；内层 .tw = 表格自身框（对齐 .tbl） */
+.tblsec{margin:16px 28px 0;border:1px solid #e8edf5;border-radius:12px;overflow:hidden;background:#fff}
+.tw{background:#fff;border:1px solid #eef1f6;border-radius:10px;overflow:auto;margin:0 16px 14px;max-height:500px}
 table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
 th{background:#f7f9fc;color:#5b6678;font-weight:600;padding:6px 8px;text-align:center;border-bottom:1px solid #e6ebf2;cursor:pointer;user-select:none}
 th:hover{background:#eef3fb}
@@ -165,7 +169,9 @@ td.ctr,th.ctr{text-align:center}
 #ctbl>thead>tr>th.sc{line-height:1.25;font-size:12px;color:#5b6678}
 #ctbl>thead>tr>th.sc .un{display:block;font-size:9.5px;color:#9aa3b5;font-weight:400}
 #ctbl>thead>tr>th.h10h{min-width:96px}
-@media(max-width:720px){.tw{margin:12px 10px 0;border-radius:10px}
+@media(max-width:720px){.tblsec{margin:12px 10px 0}
+.toolbar{padding:8px 12px}
+.tw{margin:0 12px 12px;border-radius:9px;max-height:64vh}
 #tbl>thead>tr>th:first-child{min-width:76px}#tbl>tbody>tr:not(.subrow)>td:first-child{padding-left:8px}
 #ctbl>thead>tr>th:first-child,#ctbl>tbody>tr>td:first-child{min-width:106px}}
 #tbl>tbody>tr:not(.subrow):hover>td:first-child{background:#fafbfd}
@@ -214,8 +220,8 @@ tbody tr:hover{background:#fafbfd}
 .subin table th,.subin table td{padding:4px 9px}
 .subsec{margin-bottom:12px}
 .subsec h4{font-size:11.5px;margin:0 0 4px;color:#334155;text-align:left;font-weight:600}
-.note{font-size:11.5px;color:#8a94a6;line-height:1.7;padding:10px 2px 0}
-.ircur{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:12px;color:#475569;flex-wrap:nowrap;overflow-x:auto}
+.note{font-size:11.5px;color:#8a94a6;line-height:1.7;padding:2px 16px 14px}
+.ircur{display:flex;align-items:center;gap:12px;padding:8px 16px;font-size:12px;color:#475569;flex-wrap:nowrap;overflow-x:auto}
 .ircur label{cursor:pointer;display:flex;align-items:center;gap:4px}
 .ircur input[type=checkbox]{width:13px;height:13px;accent-color:#2563eb;margin:0}
 .ircur input[type=date]{border:1px solid #dfe5ee;border-radius:4px;padding:3px 6px;font-size:11.5px;color:#475569;background:#fff}
@@ -227,15 +233,20 @@ tbody tr:hover{background:#fafbfd}
 .ircusrow[hidden]{display:none!important}
 .ircusrow input{border:1px solid #dfe5ee;border-radius:4px;padding:3px 6px;font-size:11.5px}
 .irasof{font-size:11px;color:#9aa4b2;margin-left:auto}
-@media(max-width:720px){.ircur{flex-wrap:nowrap;gap:5px;overflow-x:auto;font-size:11px}.ircur label{gap:3px}.ircur input[type=checkbox]{width:12px;height:12px}.kindsw{padding:1px 6px;gap:6px}.kindsw label{font-size:11px}.ircusbtn{padding:2px 7px;font-size:10.5px}.irasof{display:none}.ircusrow input{font-size:10.5px;padding:2px 3px;width:96px}}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#475569;margin:2px 0 6px;padding:0 28px;align-items:center}
+@media(max-width:720px){.ircur{padding:8px 12px;flex-wrap:nowrap;gap:5px;overflow-x:auto;font-size:11px}.ircur label{gap:3px}.ircur input[type=checkbox]{width:12px;height:12px}.kindsw{padding:1px 6px;gap:6px}.kindsw label{font-size:11px}.ircusbtn{padding:2px 7px;font-size:10.5px}.irasof{display:none}.ircusrow input{font-size:10.5px;padding:2px 3px;width:96px}}
+/* 图例分组：第一组=全市场份额存量｜累计净申购｜当期净申购（放不下自动折两行）；第二组=对标细分，等宽网格换行、各行左对齐 */
+.legend{display:block;font-size:12px;color:#475569;margin:2px 0 6px;padding:0 28px}
+.legend .lgrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.legend .lgrow+.lgrow{margin-top:5px}
+.legend .lgrow.lgsub{display:grid;grid-template-columns:repeat(auto-fill,148px);gap:6px 10px;justify-content:start}
+.legend .lgrow.lgsub .lg{justify-self:start}
 .legend .lg{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;padding:3px 8px;border-radius:6px;transition:background .12s}
 .legend .lg:hover{background:#eef4ff}
 .legend .lg.locked{background:#e0ecff;box-shadow:inset 0 0 0 1px #93b8f5}
 .legend .lgsw{width:18px;height:3px;border-radius:2px;flex:none}
 .legend .lgsw.blue{background:#2f6bff}
 .legend .lgsw.dual{height:9px;background:linear-gradient(90deg,#d81e3f 0 50%,#0f9d58 50% 100%)}
-details.etf-desc2{font-size:12px;color:#475569;margin:2px 0 4px;text-align:left}
+details.etf-desc2{font-size:12px;color:#475569;margin:0 16px 14px;text-align:left}
 details.etf-desc2 summary{cursor:pointer;font-weight:600;color:#334155;padding:6px 2px;list-style:none}
 details.etf-desc2 summary::-webkit-details-marker{display:none}
 details.etf-desc2 summary::before{content:"▸ ";color:#64748b}
@@ -257,7 +268,9 @@ details.etf-desc2 b{color:#1e293b}
 .subrow .subin{border-left:3px solid #2563eb;margin-left:6px;background:#f8fbff}
 .oth .subin{border-left-color:#7c3aed}
 @media(max-width:720px){
-  .legend{font-size:11px;gap:4px 10px}
+  .legend{font-size:11px}
+  .legend .lgrow{gap:5px 10px}
+  .legend .lgrow.lgsub{grid-template-columns:repeat(auto-fill,112px);gap:5px 6px}
   .subhint,.subsec h4,[data-fromdate]{font-size:11px!important;line-height:1.45;font-weight:400!important}
   .subin table th,.subin table td{font-size:11px!important}
   .subrow .subin{width:calc(100vw - 38px);max-width:calc(100vw - 38px);white-space:normal;overflow-wrap:anywhere}
@@ -280,12 +293,13 @@ details.etf-desc2 b{color:#1e293b}
 <div class="grans"><span class="lbl">统计粒度：</span><span id="grans"></span><span class="gran-hint">上方图表与下方表格统一跟随</span></div>
 <div class="catrow"><span class="lbl" style="margin-right:0">显示类别：</span><span class="cats" id="hint"></span></div>
 </div>
+<div class="tblsec">
 <div class="tabs"><button data-tab="flow" class="on">净申购明细</button><button data-tab="chg" id="chgTab">指数/ETF 涨跌汇总</button></div>
 <div id="flowpane">
   <div class="toolbar"><div class="dims" id="dims"></div></div>
   <div class="tw"><table id="tbl"></table></div>
   <!-- 口径统一放在表格下方：图表口径由 etfDescBody 写入，表格口径由 flowNote 动态写入 -->
-  <details class="etf-desc2" id="etfDesc" style="margin:12px 16px 0"><summary>口径与数据说明（默认折叠，点击展开）</summary><div id="etfDescBody"></div><div class="nl" id="flowNote"></div></details>
+  <details class="etf-desc2" id="etfDesc"><summary>口径与数据说明（默认折叠，点击展开）</summary><div id="etfDescBody"></div><div class="nl" id="flowNote"></div></details>
 </div>
 <div id="chgpane" style="display:none">
   <div class="ircur">
@@ -299,6 +313,7 @@ details.etf-desc2 b{color:#1e293b}
   </div>
   <div class="tw"><table id="ctbl"></table></div>
   <div class="note">净申购单位 亿元（份额单位 亿份）。净申购＝区间内该指数全部成分 ETF 一级市场申赎净额累加；区间涨跌＝末收盘÷期初收盘−1；周期按交易日回溯。</div>
+</div>
 </div>
 </div>
 <script>
@@ -1246,7 +1261,7 @@ const SUBPAL=['#2563eb','#7c3aed','#ea580c','#0891b2','#db2777','#059669','#b453
 function subCol(n){const names=subNames(benchKey()),i=names.indexOf(n);return SUBPAL[(i<0?0:i)%SUBPAL.length];}
 function chart(){
   const keys=activeKeys(),W=1000,H=330,L=68,T=58,B=48,plotB=H-B;
-  const bk=benchKey(), bs=(bk&&benchSub.size)?[...benchSub]:null;
+  const bk=benchKey(), bs=(bk&&benchSub.size)?[...benchSub].sort((a,b)=>{const A=subNames(bk),ia=A.indexOf(a),ib=A.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib);}):null;
   if(lgLock&&lgLock.indexOf('c:')===0&&bs.indexOf(lgLock.slice(2))<0)lgLock=null;
   const catTxt=bk?(bs?(bs.length===1?bs[0]:bs.length+'个细项'):SHORT[bk]):keys.map(k=>({bidx:'宽基',theme:'行业',strat:'策略'})[k]).join('+');
   const zero=T+(H-T-B)/2;
@@ -1396,26 +1411,26 @@ function chart(){
   }
   $('#csvg').innerHTML=g;
   /* 图例：累计净申购 / 当期净申购通用项 + 每个所选细分一项（点选高亮），不再有「返回全部细项」 */
-  let lg='';
+  let lgM='', lgS='';
   if(bs){
-    lg+='<span class="lg" data-lg="acc" title="悬停/点击高亮全市场份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
-    lg+='<span class="lg" data-lg="cum" title="悬停/点击高亮全部累计净申购曲线"><span class="lgsw" style="background:#64748b"></span>累计净申购（右轴·亿元）</span>';
-    lg+='<span class="lg" data-lg="bars" title="悬停/点击高亮当期净申购柱"><span class="lgsw dual"></span>当期净申购（右轴·亿元）</span>';
-    bs.forEach(nm=>{lg+='<span class="lg" data-lg="c:'+nm+'" title="点击高亮「'+nm+'」的累计净申购线与当期净申购柱"><span class="lgsw" style="background:'+subCol(nm)+'"></span>'+nm+'</span>';});
+    lgM+='<span class="lg" data-lg="acc" title="悬停/点击高亮全市场份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
+    lgM+='<span class="lg" data-lg="cum" title="悬停/点击高亮全部累计净申购曲线"><span class="lgsw" style="background:#64748b"></span>累计净申购（右轴·亿元）</span>';
+    lgM+='<span class="lg" data-lg="bars" title="悬停/点击高亮当期净申购柱"><span class="lgsw dual"></span>当期净申购（右轴·亿元）</span>';
+    bs.forEach(nm=>{lgS+='<span class="lg" data-lg="c:'+nm+'" title="点击高亮「'+nm+'」的累计净申购线与当期净申购柱"><span class="lgsw" style="background:'+subCol(nm)+'"></span>'+nm+'</span>';});
   }else if(bk){
-    lg+='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
+    lgM+='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
     const arr=(pvals[n-1]||[]).slice();
     const pm=(window.innerWidth<=720)?Math.min(6,PARTMAX[bk]):PARTMAX[bk];
     arr.slice(0,pm).forEach((o,j)=>{
-      lg+='<span class="lg" data-lg="p:'+o.name+'" title="点它只看 '+o.name+'（出该细项的累计净申购走势）"><span class="lgsw" style="background:'+(o.val>=0?RED[j%5]:GREEN[j%5])+'"></span>'+o.name+'</span>';
+      lgS+='<span class="lg" data-lg="p:'+o.name+'" title="点它只看 '+o.name+'（出该细项的累计净申购走势）"><span class="lgsw" style="background:'+(o.val>=0?RED[j%5]:GREEN[j%5])+'"></span>'+o.name+'</span>';
     });
-    if(arr.length>pm)lg+='<span class="lg" data-lg="bars"><span class="lgsw" style="background:#94a3b8"></span>其余 '+(arr.length-pm)+' 项（见上方细分按钮）</span>';
-    lg+='<span class="lg" data-lg="bars"><span class="lgsw dual"></span>净申购（右轴·亿元·'+SHORT[bk]+'分段）</span>';
+    if(arr.length>pm)lgS+='<span class="lg" data-lg="bars"><span class="lgsw" style="background:#94a3b8"></span>其余 '+(arr.length-pm)+' 项（见上方细分按钮）</span>';
+    lgM+='<span class="lg" data-lg="bars"><span class="lgsw dual"></span>净申购（右轴·亿元·'+SHORT[bk]+'分段）</span>';
   }else{
-    lg+='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
-    lg+='<span class="lg" data-lg="bars" title="悬停/点击高亮净申购柱"><span class="lgsw dual"></span>净申购（右轴·亿元·红涨绿跌·'+catTxt+'）</span>';
+    lgM+='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
+    lgM+='<span class="lg" data-lg="bars" title="悬停/点击高亮净申购柱"><span class="lgsw dual"></span>净申购（右轴·亿元·红涨绿跌·'+catTxt+'）</span>';
   }
-  $('#eleg').innerHTML=lg; bindLegend();
+  $('#eleg').innerHTML='<span class="lgrow">'+lgM+'</span>'+(lgS?'<span class="lgrow lgsub" id="elegSub">'+lgS+'</span>':''); bindLegend();
 
   /* 口径文案/格式/字体与「宽基 ETF 净申购」页一致：十条、每条一行、默认折叠、放在表格下方 */
   $('#etfDescBody').innerHTML=[
