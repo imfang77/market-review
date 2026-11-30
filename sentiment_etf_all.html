@@ -154,7 +154,7 @@ td.ctr,th.ctr{text-align:center}
 #ctbl>tbody>tr>td:first-child{min-width:132px;white-space:nowrap}
 /* 按ETF 汇总表：名称后紧跟「规模 / 当日成交」两列（亿元） */
 #ctbl>thead>tr>th.sc,#ctbl>tbody>tr>td.sc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-#ctbl>thead>tr>th.sc{line-height:1.25;font-size:11.5px;color:#64748b}
+#ctbl>thead>tr>th.sc{line-height:1.25;font-size:12px;color:#5b6678}
 #ctbl>thead>tr>th.sc .un{display:block;font-size:9.5px;color:#9aa3b5;font-weight:400}
 #ctbl>thead>tr>th.h10h{min-width:96px}
 @media(max-width:720px){#tbl>thead>tr>th:first-child{min-width:76px}#tbl>tbody>tr:not(.subrow)>td:first-child{padding-left:8px}
@@ -791,7 +791,7 @@ function etfRankDrillHtml(x){
   const per=(ETFD&&ETFD.d&&ETFD.d[x.c])||[];
   h+='<table><thead><tr><th>日期</th><th>当日净申购(亿元)</th><th>份额增减(亿份)</th><th>份额存量(亿份)</th></tr></thead><tbody>';
   if(!per.length)h+='<tr><td colspan="4" class="l" style="color:#9aa4b2">'+(ETFD?'该 ETF 逐日明细暂缺':'逐日明细加载中…')+'</td></tr>';
-  per.forEach(r=>{h+='<tr><td class="l">'+r[0]+'</td><td class="'+cls(r[1])+'">'+f(r[1])+'</td><td class="'+cls(r[2])+'">'+f(r[2])+'</td><td>'+(r[3]==null?'—':Number(r[3]).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</td></tr>';});
+  per.slice().sort((a,b)=>String(b[0]).localeCompare(String(a[0]))).forEach(r=>{h+='<tr><td class="l">'+r[0]+'</td><td class="'+cls(r[1])+'">'+f(r[1])+'</td><td class="'+cls(r[2])+'">'+f(r[2])+'</td><td>'+(r[3]==null?'—':Number(r[3]).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</td></tr>';});
   return h+'</tbody></table></div></td></tr>';
 }
 function renderEtf(){
@@ -990,8 +990,8 @@ function renderChgEtf(keys){
   const heads=['当日','5日','10日','20日','60日','120日','今年以来'];
   const NC=chgCols().length;
   let h='<thead><tr><th class="l" rowspan="2">ETF</th>'
-       +'<th rowspan="2" class="sc">规模<span class="un">亿元</span></th>'
-       +'<th rowspan="2" class="sc">当日成交<span class="un">亿元</span></th>'
+       +'<th rowspan="2" class="sc">规模</th>'
+       +'<th rowspan="2" class="sc">当日成交</th>'
        +heads.map(p=>'<th colspan="'+NC+'">'+p+'</th>').join('')+'<th rowspan="2">类别</th><th rowspan="2" class="h10h">十大持仓</th></tr><tr>'
        +heads.map((p,ci)=>headCells(ci)).join('')+'</tr></thead><tbody>';
   const pool=(RANK.etf||[]).filter(x=>keys.indexOf(x.cat)>=0);
