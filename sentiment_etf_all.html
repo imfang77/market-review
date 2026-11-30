@@ -169,8 +169,9 @@ td.ctr,th.ctr{text-align:center}
 #ctbl>tbody>tr>td:first-child{min-width:132px;white-space:nowrap}
 /* 按ETF 汇总表：名称后紧跟「规模 / 当日成交」两列（亿元） */
 #ctbl>thead>tr>th.sc,#ctbl>tbody>tr>td.sc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-#ctbl>thead>tr>th.sc{line-height:1.25;font-size:12px;color:#5b6678}
-#ctbl>thead>tr>th.sc .un{display:block;font-size:9.5px;color:#9aa3b5;font-weight:400}
+#ctbl>thead>tr>th.sc{line-height:1.25;font-size:inherit;color:inherit;font-weight:600}
+/* 单位统一写在右上角（净申购单位 亿元），表头不再挂「亿元」小字 */
+#ctbl>thead>tr>th.sc .un{display:none!important}
 #ctbl>thead>tr>th.h10h{min-width:96px}
 @media(max-width:720px){.tblsec{margin:12px 10px 0}
 .toolbar{padding:8px 12px}
@@ -273,11 +274,13 @@ details.etf-desc2 b{color:#1e293b}
 .subrow .subin{border-left:3px solid #2563eb;margin-left:6px;background:#f8fbff}
 .oth .subin{border-left-color:#7c3aed}
 @media(max-width:720px){
-  .legend{font-size:11px}
-  .legend .lgrow{gap:5px 10px}
+  .legend{font-size:11px;padding:0 10px}
+  .legend .lgrow{gap:5px 8px}
   .legend .lgrow.lgsub{grid-template-columns:repeat(auto-fill,112px);gap:5px 6px}
-  .legend .lgrow .lggrp{gap:8px}
-  /* 手机端隐藏图例里的轴注（图内左右轴标题已标注），保证三项不挤压、组内同行 */
+  .legend .lgrow .lggrp{gap:6px}
+  .legend .lg{padding:3px 5px;gap:5px}
+  .legend .lgsw{width:15px}
+  /* 手机端隐藏图例里的轴注（图内左右轴标题已标注），让「份额存量 / 累计 / 当期」三项压进同一行 */
   .legend .unx{display:none}
   .subhint,.subsec h4,[data-fromdate]{font-size:11px!important;line-height:1.45;font-weight:400!important}
   .subin table th,.subin table td{font-size:11px!important}
@@ -287,6 +290,13 @@ details.etf-desc2 b{color:#1e293b}
   .subrow .subin{margin-left:0;padding:7px 8px}
   .subin table{display:block;width:auto!important;max-width:100%;overflow:auto}
   #csvg text{font-size:12px!important}
+}
+/* 极窄屏（≤344px，如 iPhone SE 320）：图例三项再降一档，仍保持同一行不溢出 */
+@media(max-width:344px){
+  .legend .lg{font-size:9.5px;padding:3px 4px;gap:4px}
+  .legend .lgsw{width:13px}
+  .legend .lgrow .lggrp{gap:5px}
+  .legend .lgrow{gap:4px 6px}
 }
 </style></head><body><div class="wrap">
 <div class="hd"><h1>全部股票型 ETF 净申购</h1><span class="sub">调试中 · 三层分类（宽基 / 行业主题 / 策略）· 一级市场净申购</span></div>
@@ -1421,8 +1431,8 @@ function chart(){
   /* 图例：累计净申购 / 当期净申购通用项 + 每个所选细分一项（点选高亮），不再有「返回全部细项」 */
   let lgM='', lgS='';
   if(bs){
-    lgM+='<span class="lg" data-lg="acc" title="悬停/点击高亮全市场份额存量曲线"><span class="lgsw blue"></span>全市场份额存量<span class="unx">（左轴·亿份）</span></span>';
-    lgM+='<span class="lggrp"><span class="lg" data-lg="cum" title="悬停/点击高亮全部累计净申购曲线"><span class="lgsw" style="background:#64748b"></span>累计净申购<span class="unx">（右轴·亿元）</span></span>';
+    lgM+='<span class="lggrp"><span class="lg" data-lg="acc" title="悬停/点击高亮全市场份额存量曲线"><span class="lgsw blue"></span>全市场份额存量<span class="unx">（左轴·亿份）</span></span>';
+    lgM+='<span class="lg" data-lg="cum" title="悬停/点击高亮全部累计净申购曲线"><span class="lgsw" style="background:#64748b"></span>累计净申购<span class="unx">（右轴·亿元）</span></span>';
     lgM+='<span class="lg" data-lg="bars" title="悬停/点击高亮当期净申购柱"><span class="lgsw dual"></span>当期净申购<span class="unx">（右轴·亿元）</span></span></span>';
     bs.forEach(nm=>{lgS+='<span class="lg" data-lg="c:'+nm+'" title="点击高亮「'+nm+'」的累计净申购线与当期净申购柱"><span class="lgsw" style="background:'+subCol(nm)+'"></span>'+nm+'</span>';});
   }else if(bk){
