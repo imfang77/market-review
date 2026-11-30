@@ -156,13 +156,16 @@ td.ctr,th.ctr{text-align:center}
 #tbl>thead th,#ctbl>thead th{text-align:center!important}
 #tbl>thead th.l{text-align:center!important}
 /* 首列冻结：仅主表，不影响下钻子表；thead 首列 z-index 更高 */
-#tbl>thead th:first-child,#ctbl>thead th:first-child{position:sticky;left:0;z-index:5;background:#f7f9fc;box-shadow:1px 0 0 #e6ebf2}
+/* ⚠️ 两行表头时，「第二行」的首个 th 其实是第 2 列（第 1 列被 rowspan=2 的日期格占着），
+   冻结必须只作用于第一表头行的首格，否则合计/周期列会被一起钉在 left:0 盖住日期 */
+#tbl>thead>tr:first-child>th:first-child,#ctbl>thead>tr:first-child>th:first-child{position:sticky;left:0;z-index:5;background:#f7f9fc;box-shadow:1px 0 0 #e6ebf2}
 #tbl>tbody>tr:not(.subrow)>td:first-child,#ctbl>tbody>tr>td:first-child{position:sticky;left:0;z-index:3;background:#fff;box-shadow:1px 0 0 #e6ebf2}
 /* 名称一律单行（不换行、不竖排），代码另起一行；列宽随最长名称自适应，表格横向滚动 */
 #tbl td.l .lk,#tbl td.l .nmt,#tbl td.l{white-space:nowrap}
-#tbl>thead>tr>th:first-child{min-width:96px;width:1%;text-align:left!important}
+/* 表头首列居中（内容行仍 td.l 靠左）；min-width 同样只给第一表头行的首格 */
+#tbl>thead>tr:first-child>th:first-child{min-width:96px;width:1%}
 /* 按ETF 汇总表：名称单行，代码独立一行 */
-#ctbl>thead>tr>th:first-child{min-width:132px}
+#ctbl>thead>tr:first-child>th:first-child{min-width:132px}
 #ctbl>tbody>tr>td:first-child{min-width:132px;white-space:nowrap}
 /* 按ETF 汇总表：名称后紧跟「规模 / 当日成交」两列（亿元） */
 #ctbl>thead>tr>th.sc,#ctbl>tbody>tr>td.sc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -172,8 +175,8 @@ td.ctr,th.ctr{text-align:center}
 @media(max-width:720px){.tblsec{margin:12px 10px 0}
 .toolbar{padding:8px 12px}
 .tw{margin:0 12px 12px;border-radius:9px;max-height:64vh}
-#tbl>thead>tr>th:first-child{min-width:76px}#tbl>tbody>tr:not(.subrow)>td:first-child{padding-left:8px}
-#ctbl>thead>tr>th:first-child,#ctbl>tbody>tr>td:first-child{min-width:106px}}
+#tbl>thead>tr:first-child>th:first-child{min-width:76px}#tbl>tbody>tr:not(.subrow)>td:first-child{padding-left:8px}
+#ctbl>thead>tr:first-child>th:first-child,#ctbl>tbody>tr>td:first-child{min-width:106px}}
 #tbl>tbody>tr:not(.subrow):hover>td:first-child{background:#fafbfd}
 #ctbl>tbody>tr.totrow>td:first-child{background:#f8fafc}
 tbody tr:hover{background:#fafbfd}
@@ -240,6 +243,8 @@ tbody tr:hover{background:#fafbfd}
 .legend .lgrow+.lgrow{margin-top:5px}
 .legend .lgrow.lgsub{display:grid;grid-template-columns:repeat(auto-fill,148px);gap:6px 10px;justify-content:start}
 .legend .lgrow.lgsub .lg{justify-self:start}
+/* 累计净申购 / 当期净申购 打包成一个不可内折的组：一定同行，放不下时整组一起换行 */
+.legend .lgrow .lggrp{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:14px;min-width:0}
 .legend .lg{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;padding:3px 8px;border-radius:6px;transition:background .12s}
 .legend .lg:hover{background:#eef4ff}
 .legend .lg.locked{background:#e0ecff;box-shadow:inset 0 0 0 1px #93b8f5}
@@ -271,6 +276,9 @@ details.etf-desc2 b{color:#1e293b}
   .legend{font-size:11px}
   .legend .lgrow{gap:5px 10px}
   .legend .lgrow.lgsub{grid-template-columns:repeat(auto-fill,112px);gap:5px 6px}
+  .legend .lgrow .lggrp{gap:8px}
+  /* 手机端隐藏图例里的轴注（图内左右轴标题已标注），保证三项不挤压、组内同行 */
+  .legend .unx{display:none}
   .subhint,.subsec h4,[data-fromdate]{font-size:11px!important;line-height:1.45;font-weight:400!important}
   .subin table th,.subin table td{font-size:11px!important}
   .subrow .subin{width:calc(100vw - 38px);max-width:calc(100vw - 38px);white-space:normal;overflow-wrap:anywhere}
@@ -1413,22 +1421,22 @@ function chart(){
   /* 图例：累计净申购 / 当期净申购通用项 + 每个所选细分一项（点选高亮），不再有「返回全部细项」 */
   let lgM='', lgS='';
   if(bs){
-    lgM+='<span class="lg" data-lg="acc" title="悬停/点击高亮全市场份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
-    lgM+='<span class="lg" data-lg="cum" title="悬停/点击高亮全部累计净申购曲线"><span class="lgsw" style="background:#64748b"></span>累计净申购（右轴·亿元）</span>';
-    lgM+='<span class="lg" data-lg="bars" title="悬停/点击高亮当期净申购柱"><span class="lgsw dual"></span>当期净申购（右轴·亿元）</span>';
+    lgM+='<span class="lg" data-lg="acc" title="悬停/点击高亮全市场份额存量曲线"><span class="lgsw blue"></span>全市场份额存量<span class="unx">（左轴·亿份）</span></span>';
+    lgM+='<span class="lggrp"><span class="lg" data-lg="cum" title="悬停/点击高亮全部累计净申购曲线"><span class="lgsw" style="background:#64748b"></span>累计净申购<span class="unx">（右轴·亿元）</span></span>';
+    lgM+='<span class="lg" data-lg="bars" title="悬停/点击高亮当期净申购柱"><span class="lgsw dual"></span>当期净申购<span class="unx">（右轴·亿元）</span></span></span>';
     bs.forEach(nm=>{lgS+='<span class="lg" data-lg="c:'+nm+'" title="点击高亮「'+nm+'」的累计净申购线与当期净申购柱"><span class="lgsw" style="background:'+subCol(nm)+'"></span>'+nm+'</span>';});
   }else if(bk){
-    lgM+='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
+    lgM+='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量<span class="unx">（左轴·亿份）</span></span>';
     const arr=(pvals[n-1]||[]).slice();
     const pm=(window.innerWidth<=720)?Math.min(6,PARTMAX[bk]):PARTMAX[bk];
     arr.slice(0,pm).forEach((o,j)=>{
       lgS+='<span class="lg" data-lg="p:'+o.name+'" title="点它只看 '+o.name+'（出该细项的累计净申购走势）"><span class="lgsw" style="background:'+(o.val>=0?RED[j%5]:GREEN[j%5])+'"></span>'+o.name+'</span>';
     });
-    if(arr.length>pm)lgS+='<span class="lg" data-lg="bars"><span class="lgsw" style="background:#94a3b8"></span>其余 '+(arr.length-pm)+' 项（见上方细分按钮）</span>';
-    lgM+='<span class="lg" data-lg="bars"><span class="lgsw dual"></span>净申购（右轴·亿元·'+SHORT[bk]+'分段）</span>';
+    if(arr.length>pm)lgM+='<span class="lg" data-lg="bars"><span class="lgsw" style="background:#94a3b8"></span>其余 '+(arr.length-pm)+' 项（见上方细分按钮）</span>';
+    lgM+='<span class="lg" data-lg="bars"><span class="lgsw dual"></span>净申购<span class="unx">（右轴·亿元·'+SHORT[bk]+'分段）</span></span>';
   }else{
-    lgM+='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量（左轴·亿份）</span>';
-    lgM+='<span class="lg" data-lg="bars" title="悬停/点击高亮净申购柱"><span class="lgsw dual"></span>净申购（右轴·亿元·红涨绿跌·'+catTxt+'）</span>';
+    lgM+='<span class="lg" data-lg="acc" title="悬停/点击高亮份额存量曲线"><span class="lgsw blue"></span>全市场份额存量<span class="unx">（左轴·亿份）</span></span>';
+    lgM+='<span class="lg" data-lg="bars" title="悬停/点击高亮净申购柱"><span class="lgsw dual"></span>净申购<span class="unx">（右轴·亿元·红涨绿跌·'+catTxt+'）</span></span>';
   }
   $('#eleg').innerHTML='<span class="lgrow">'+lgM+'</span>'+(lgS?'<span class="lgrow lgsub" id="elegSub">'+lgS+'</span>':''); bindLegend();
 
