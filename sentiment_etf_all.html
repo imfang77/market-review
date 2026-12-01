@@ -24,9 +24,12 @@ body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacS
 /* 表头长/短两套文字：桌面用全称、手机用简称（避免「当日净申购(12-01·亿元)」把列挤宽） */
 .h-short{display:none}
 @media(max-width:720px){.h-long{display:none}.h-short{display:inline}}
-.dcats{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.dcats .lbl{margin-right:0}
-.dcats .ck{font-size:12px}
+.ska{color:#cbd5e1;font-weight:400}
+.ska.on{color:#2f6bff;font-weight:600}
+/* 日期下钻子表内的类别复选（12-02：从工具栏移到这里，只作用于下钻内容） */
+.drillcats{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:2px 10px;border:1px solid #dbe3ef;border-radius:8px;background:#f8fafc}
+.drillcats .ck{font-size:12px;white-space:nowrap}
 .panel{background:#fff;border:0;border-radius:0;padding:12px 28px 8px;margin-bottom:0}
 .lbl{font-size:11.5px;color:#8a94a6;margin-right:8px}
 /* 顶部等式（总=分） */
@@ -347,7 +350,7 @@ details.etf-desc2 b{color:#1e293b}
 <div class="tblsec">
 <div class="tabs"><button data-tab="flow" class="on">净申购明细</button><button data-tab="chg" id="chgTab">指数/ETF 涨跌汇总</button></div>
 <div id="flowpane">
-  <div class="toolbar"><div class="dims" id="dims"></div><span class="dcats" id="dcats" style="display:none"></span></div>
+  <div class="toolbar"><div class="dims" id="dims"></div></div>
   <div class="tw"><table id="tbl"></table></div>
   <!-- 口径统一放在表格下方：图表口径由 etfDescBody 写入，表格口径由 flowNote 动态写入 -->
   <details class="etf-desc2" id="etfDesc"><summary>口径与数据说明（默认折叠，点击展开）</summary><div id="etfDescBody"></div><div class="nl" id="flowNote"></div></details>
@@ -392,7 +395,11 @@ const THCHG={"TH":{"机器人":[9.64,9.8,-4.34,-0.02,-10.7,-22.95,-20.12],"传�
 
 let RANK=null,IDXD=null,_PACKP={};
 function _inflateIdxd(r){var dts=r.dates,o={dates:dts,idxNet:{},idxPx:{},names:r.names,note:r.note};for(var t=0;t<2;t++){var k=t?"idxPx":"idxNet",src=r[k]||{};for(var n in src){if(!Object.prototype.hasOwnProperty.call(src,n))continue;var a=src[n],m={};for(var i=0;i<a.length;i++){var v=a[i];if(typeof v==="number")m[dts[i]]=v;}o[k][n]=m;}}return o;}
-function _packLoad(u){if(!_PACKP[u])_PACKP[u]=fetch(u,{cache:"force-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();});return _PACKP[u];}
+/* 12-02：数据包版本戳（由 _reinject_v16_data.py 每日重写）。
+   外置包以前用 force-cache 且文件名不变 → 浏览器可能一直用旧的 rank 包
+   （表现：涨跌汇总「归属指数/主题」列里行业主题/策略全是「—」）。 */
+var PACK_TAG="20261202a";
+function _packLoad(u){var v=PACK_TAG?("?v="+PACK_TAG):"";if(!_PACKP[u])_PACKP[u]=fetch(u+v,{cache:"force-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();});return _PACKP[u];}
 function needRANK(){if(RANK)return Promise.resolve(RANK);return _packLoad("_etf_pack_rank.json").then(function(j){RANK=j;_packRepaint();return j;});}
 function needIDXD(){if(IDXD)return Promise.resolve(IDXD);return _packLoad("_etf_pack_idxd.json").then(function(j){IDXD=_inflateIdxd(j);mergeMemIdxd();_packRepaint();return IDXD;});}
 function _packRepaint(){try{if(typeof renderAll==="function")renderAll();}catch(e){}try{if(typeof renderChg==="function")renderChg();}catch(e){}}
@@ -453,8 +460,34 @@ function headCells(ci){
 let expandedOth=null;  /* 其他宽基下钻：已展开的 10 指数之一 */
 let etfShowN=30;
 let idxEtfN={};        /* 按指数下钻「按ETF」的展开只数，默认 10（键 = 类别|指数名 / oth|指数名） */
-/* 12-02：按日期维度的类别复选（宽基指数 / 行业主题 / 策略分类），默认只显示宽基指数 */
-let dateCats=new Set(['bidx']);
+/* 12-02：按指数→按ETF 子表的排序状态（键=类别|指数名 / oth|指数名）。
+   排序必须作用于【全部成分 ETF】再取前 N 显示 —— 否则只排已渲染的 10 行，
+   用户会误以为「显示里最低的那只就是全组最低」。默认当日净申购降序。 */
+let idxEtfSort={};
+function skArrow(S,ci){
+  if(!S||S.ci!==ci)return '<span class="ska"> ⇅</span>';
+  return S.asc?' <span class="ska on">↑</span>':' <span class="ska on">↓</span>';
+}
+/* 按排序状态对成分 ETF 的代码数组排序：文本列（名称）升序优先，数值列降序优先，空值恒末尾 */
+function sortIdxEtfCodes(codes,E,ci,asc,fixedTxt){
+  const pick=c=>{const x=E[c]||{};return ci===0?(x.n||''):ci===1?x.v:ci===2?x.d:ci===3?x.s:(fixedTxt||'');};
+  const arr=codes.slice();
+  arr.sort((a,b)=>{
+    const x=pick(a),y=pick(b);
+    if(ci===0)return String(x).localeCompare(String(y),'zh')*(asc?1:-1);
+    const nx=(x===null||x===undefined||x==='')?null:Number(x);
+    const ny=(y===null||y===undefined||y==='')?null:Number(y);
+    const ax=(nx===null||isNaN(nx)), ay=(ny===null||isNaN(ny));
+    if(ax&&ay)return String(x).localeCompare(String(y),'zh')*(asc?1:-1);
+    if(ax)return 1;
+    if(ay)return -1;
+    return (nx-ny)*(asc?1:-1);
+  });
+  return arr;
+}
+/* 12-02 二次：主「按日期」表固定四组列（合计/宽基/行业主题/策略）；
+   这个集合只控制「点某个日期下钻后」子表里展示哪些类别，默认只宽基指数 */
+let drillCats=new Set(['bidx']);
 /* 逐日数据包（按需加载）：ETF 逐日四列 + 指数逐日三列 */
 let ETFD=null, IDXD2=null;
 /* 12-01：单只 ETF 逐日全历史包 _etf_drill/<code>.json（点哪只只下哪只，平均 10KB）
@@ -688,23 +721,6 @@ function renderDims(){
   if(!ds.some(d=>d[0]===dim))dim='date';
   $('#dims').innerHTML=ds.map(d=>'<button data-dim="'+d[0]+'" class="'+(d[0]===dim?'on':'')+'">'+d[1]+'</button>').join('');
   $$('#dims button').forEach(b=>b.onclick=()=>{dim=b.dataset.dim;expanded=null;expandedIdx=null;sort={k:-1,dir:-1};renderAll();if(dim==='etf')needRANK().catch(()=>{});if(dim==='idx')needIDXD().catch(()=>{});});
-  /* 12-02：按日期维度的类别复选（宽基指数 / 行业主题 / 策略分类），默认只勾宽基指数，可多选 */
-  const dc=$('#dcats');
-  if(dc){
-    if(dim==='date'){
-      dc.style.display='';
-      dc.innerHTML='<span class="lbl">类别：</span>'+['bidx','theme','strat'].map(k=>'<label class="ck"><input type="checkbox" data-dc="'+k+'" '+(dateCats.has(k)?'checked':'')+'>'+SHORT[k]+'</label>').join('');
-      $$('#dcats input').forEach(x=>x.onchange=()=>{
-        const k=x.dataset.dc;
-        if(x.checked)dateCats.add(k);
-        else{
-          if(dateCats.size<=1){x.checked=true;return;}   /* 至少保留一个类别 */
-          dateCats.delete(k);
-        }
-        expanded=null;expandedIdx=null;renderAll();
-      });
-    }else{dc.style.display='none';dc.innerHTML='';}
-  }
   $('#hint').innerHTML=['bidx','theme','strat'].map(k=>'<label class="ck"><input type="checkbox" data-c="'+k+'" '+(activeKeys().includes(k)?'checked':'')+'>'+SHORT[k]+'</label>').join('');
   $$('#hint input').forEach(x=>x.onchange=()=>{const k=x.dataset.c;if(sel.has('all'))sel=new Set(['bidx','theme','strat']);x.checked?sel.add(k):sel.delete(k);if(!sel.size)sel=new Set(['bidx']);expanded=null;benchSub=new Set();renderAll();});
   $('#chgTab').textContent=chgTitle();
@@ -799,49 +815,44 @@ function shareCnt(d){
   ['宽基','行业主题','策略'].forEach(c=>{const v=(HIST.counts[c]||{})[d];if(typeof v==='number')n+=v;});
   return n||null;
 }
-function dateKeys(){return ['bidx','theme','strat'].filter(k=>dateCats.has(k));}
-function dateNetCols(keys){return keys.length>1?keys.length+1:1;}   /* 多类别时多一列「合计」 */
 function renderDate(){
-  /* 12-02：类别改为本地复选（默认只显示宽基指数），可任意组合；
-     只选 1 个类别时不再单列「合计」（否则两列数值相同） */
-  const keys=dateKeys().length?dateKeys():['bidx'];
-  const many=keys.length>1;
+  /* 12-02 二次调整：主表固定四组列（合计 / 宽基指数 / 行业主题 / 策略分类），
+     类别选择不放在这里 —— 放到「点某个日期行下钻后」的子表顶部，只影响下钻内容 */
+  const keys=['bidx','theme','strat'];
   const ps=periods();
   const plabelC=gran==='day'?'当日':'周期';
   const phead=(gran==='day'?'日期':gran==='week'?'周':'月');
-  let h='<thead>';
-  if(many){
-    h+='<tr><th class="l" rowspan="2">'+phead+'</th><th class="grandrow" colspan="'+(keys.length+1)+'">'+(keys.length===3?'全部股票型 ETF':'所选类别')+' · '+(gran==='day'?dnHead():'周期净申购(亿元)')+'</th><th rowspan="2">当日份额增减(亿份)</th><th rowspan="2">份额存量(亿份)</th><th rowspan="2">纳入指数</th></tr>';
-    h+='<tr><th>合计</th>'+keys.map(k=>'<th>'+SHORT[k]+'</th>').join('')+'</tr>';
-  }else{
-    const SHT={bidx:'宽基',theme:'行业',strat:'策略'}[keys[0]];
-    const nh=gran==='day'
-      ? '<span class="h-long">'+SHORT[keys[0]]+' · 当日净申购('+ddShort()+'·亿元)</span><span class="h-short">'+SHT+'·净申购('+ddShort()+')</span>'
-      : '<span class="h-long">'+SHORT[keys[0]]+' · 周期净申购(亿元)</span><span class="h-short">'+SHT+'·周期净申购(亿)</span>';
-    h+='<tr><th class="l">'+phead+'</th><th>'+nh+'</th><th><span class="h-long">当日份额增减(亿份)</span><span class="h-short">增减(亿份)</span></th><th><span class="h-long">份额存量(亿份)</span><span class="h-short">存量(亿份)</span></th><th><span class="h-long">纳入指数</span><span class="h-short">ETF数</span></th></tr>';
-  }
-  h+='</thead><tbody>';
+  let h='<thead><tr><th class="l" rowspan="2">'+phead+'</th>'
+    +'<th class="grandrow" colspan="4">全部股票型 ETF · '+(gran==='day'?dnHead():'周期净申购(亿元)')+'</th>'
+    +'<th rowspan="2">当日份额增减(亿份)</th><th rowspan="2">份额存量(亿份)</th><th rowspan="2">纳入指数</th></tr>';
+  h+='<tr><th>合计</th>'+keys.map(k=>'<th>'+SHORT[k]+'</th>').join('')+'</tr></thead><tbody>';
   ps.forEach((p,i)=>{
     const d=p.latest;
+    const tt=totalOf(p);
     const ns=keys.map(k=>netOf(k,p));
-    let tt=ns[0];
-    if(many){
-      if(keys.length===3)tt=totalOf(p);
-      else{let a=0,has=false;ns.forEach(v=>{if(v!==null&&v!==undefined){a+=v;has=true;}});tt=has?a:null;}
-    }
-    const nets=many?[tt].concat(ns):ns;
     const sc=(SHARE.change||{})[d], ss=(SHARE.stock||{})[d], sn=shareCnt(d);
-    h+='<tr class="daterow" data-i="'+i+'" data-date="'+d+'"><td class="l"><span class="lk">'+p.label+'</span></td>'+
-      nets.map(v=>'<td class="'+cls(v)+'">'+f(v)+'</td>').join('')+
+    h+='<tr class="daterow" data-i="'+i+'" data-date="'+d+'"><td class="l"><span class="lk">'+p.label+'</span></td>'
+      +'<td class="'+cls(tt)+'">'+f(tt)+'</td>'+ns.map(v=>'<td class="'+cls(v)+'">'+f(v)+'</td>').join('')+
       '<td class="'+cls(sc)+'">'+(sc===undefined?'—':f(sc))+'</td><td>'+(ss===undefined?'—':Number(ss).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</td><td>'+(sn||'—')+'</td></tr>';
-    if(expanded&&expanded.type==='date'&&expanded.i===i)h+=drillDateHtml(i,p,keys);
+    if(expanded&&expanded.type==='date'&&expanded.i===i)h+=drillDateHtml(i,p);
   });
-  $('#flowNote').innerHTML='净申购、份额增减、份额存量均为全市场股票型 ETF 汇总（沪 SCALE÷净值、深份额；差分×当日净值），覆盖 '+HIST.dates[0]+' ~ '+HIST.dates[HIST.dates.length-1]+' 共 '+HIST.dates.length+' 个交易日；11-27 与定稿口径一致。纳入指数＝当日有份额数据的 ETF 只数。当前显示类别：'+keys.map(k=>SHORT[k]).join(' / ')+'；'+rangeName()+' · '+granName()+'粒度（周/月净申购为区间求和，份额类取周期末交易日）。';
+  $('#flowNote').innerHTML='净申购、份额增减、份额存量均为全市场股票型 ETF 汇总（沪 SCALE÷净值、深份额；差分×当日净值），覆盖 '+HIST.dates[0]+' ~ '+HIST.dates[HIST.dates.length-1]+' 共 '+HIST.dates.length+' 个交易日；11-27 与定稿口径一致。纳入指数＝当日有份额数据的 ETF 只数。'+rangeName()+' · '+granName()+'粒度（周/月净申购为区间求和，份额类取周期末交易日）。';
   return h+'</tbody>';
 }
-function drillDateHtml(i,p,keys){
+/* 12-02：日期下钻的子表 —— 顶部三个类别复选（默认只勾宽基指数），可任意组合，至少保留一个 */
+function drillCatsHtml(){
+  return '<span class="drillcats"><span style="color:#64748b;font-size:12px">下钻类别：</span>'
+    +['bidx','theme','strat'].map(k=>'<label class="ck"><input type="checkbox" data-dc="'+k+'" '+(drillCats.has(k)?'checked':'')+'>'+SHORT[k]+'</label>').join('')
+    +'</span>';
+}
+function drillDateHtml(i,p){
   const d=p.latest;
-  let h='<tr class="subrow"><td colspan="'+(4+dateNetCols(keys))+'"><div class="subin"><div class="subhint" data-fromdate="1">截至 '+d+' · 按所选类别同时下钻 · 点指数名称继续下钻</div>';
+  const dk=['bidx','theme','strat'].filter(k=>drillCats.has(k));
+  const keys=dk.length?dk:['bidx'];
+  let h='<tr class="subrow"><td colspan="8"><div class="subin">'
+    +'<div class="subhint" data-fromdate="1" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+    +'<span>截至 '+d+'</span>'+drillCatsHtml()
+    +'<span style="color:#94a3b8">点指数名称继续下钻</span></div>';
   const allNet=totalOf(p);
   keys.forEach(k=>{
     const net=netOf(k,p);
@@ -878,8 +889,12 @@ function drillIdxHtml(name,net,k,fromDate,p){
     h+='<div class="subhint" style="text-align:left">'+rangeName()+' · '+granName()+'粒度（'+plabel+'净申购为区间求和，份额类取周期末）</div>';
     if(IDXD2&&IDXD2.d&&!IDXD2.d[name])h+='<div class="subhint" style="text-align:left;color:#b45309">份额增减 / 份额存量暂缺：该分类逐日份额序列尚未生成（当前只有 23 个宽基指数有），净申购不受影响</div>';
   }
-  h+='<table><thead><tr>'+(st2==='d'?[plabel,'净申购(亿元)','份额增减(亿份)','份额存量(亿份)']:
-      ['ETF',dnHead(),'当日份额增减(亿份)','份额存量(亿份)','所属'+SHORT[k],'类别']).map(x=>'<th data-sk="1">'+x+'</th>').join('')+'</tr></thead><tbody>';
+  const skey=k+'|'+name, SK=idxEtfSort[skey]||null;
+  const thE=[[('ETF'),0],[dnHead(),1],['当日份额增减(亿份)',2],['份额存量(亿份)',3],['所属'+SHORT[k],4],['类别',5]]
+    .map(function(a){return '<th data-sk="1" data-ci="'+a[1]+'">'+a[0]+skArrow(SK,a[1])+'</th>';}).join('');
+  h+='<table'+(st2==='e'?' data-skey="'+skey+'"':'')+'><thead><tr>'
+    +(st2==='d'?[plabel,'净申购(亿元)','份额增减(亿份)','份额存量(亿份)'].map(x=>'<th data-sk="1">'+x+'</th>').join(''):thE)
+    +'</tr></thead><tbody>';
   if(st2==='d'){
     /* 跟随顶部「统计粒度 + 时间段」：日=逐日、周/月=区间聚合，且只显示当前时间段内周期 */
     const nets=((IDXD&&IDXD.idxNet)||{})[name]||{};
@@ -910,7 +925,8 @@ function drillIdxHtml(name,net,k,fromDate,p){
     }else{
       /* 取消「其他 N 只」汇总：全部成分 ETF 统一按净申购排序，默认前 10 + 更多逐批 +10 */
       const E=(IDX13&&IDX13.etf)||{};
-      const all=Object.keys(E).filter(c=>E[c].i===name).sort((a,b)=>(E[b].v||0)-(E[a].v||0));
+      const S2=idxEtfSort[skey]||{ci:1,asc:false};
+      const all=sortIdxEtfCodes(Object.keys(E).filter(c=>E[c].i===name),E,S2.ci,S2.asc,name);
       const shown=Math.min(idxEtfN[k+'|'+name]||10, all.length);   /* 键与按钮 data-more-idx 一致，否则点「显示更多」无效 */
       const codeHtml=c=>E[c].n+' <span class="subcode">'+c+'</span>';
       const rowHtml=c=>'<tr><td class="l">'+codeHtml(c)+'</td><td class="'+cls(E[c].v)+'">'+f(E[c].v)+'</td><td class="'+cls(E[c].d)+'">'+f(E[c].d)+'</td><td>'+(E[c].s===null||E[c].s===undefined?'—':E[c].s.toFixed(2))+'</td><td>'+name+'</td><td>'+pill(k)+'</td></tr>';
@@ -961,9 +977,12 @@ function othIdxDrillHtml(nm,k){
     h+='</tbody></table>';
   }else{
     const E=(IDX13&&IDX13.etf)||{};
-    const all=Object.keys(E).filter(c=>E[c].i===nm).sort((a,b)=>(E[b].v||0)-(E[a].v||0));
+    const okey='oth|'+nm, OS=idxEtfSort[okey]||{ci:1,asc:false};
+    const all=sortIdxEtfCodes(Object.keys(E).filter(c=>E[c].i===nm),E,OS.ci,OS.asc,nm);
     const shown=Math.min(idxEtfN['oth|'+nm]||10, all.length);
-    h+='<table><thead><tr><th>ETF</th><th>'+dnHead()+'</th><th>份额增减(亿份)</th><th>份额存量(亿份)</th><th>所属指数</th><th>类别</th></tr></thead><tbody>';
+    const oth=[[('ETF'),0],[dnHead(),1],['份额增减(亿份)',2],['份额存量(亿份)',3],['所属指数',4],['类别',5]]
+      .map(function(a){return '<th data-sk="1" data-ci="'+a[1]+'">'+a[0]+skArrow(OS,a[1])+'</th>';}).join('');
+    h+='<table data-skey="'+okey+'"><thead><tr>'+oth+'</tr></thead><tbody>';
     if(!all.length)h+='<tr><td colspan="6" class="l" style="color:#9aa4b2">该指数暂无成分 ETF 明细</td></tr>';
     else all.slice(0,shown).forEach(c=>{const x=E[c];h+='<tr><td class="l">'+x.n+' <span class="subcode">'+c+'</span></td><td class="'+cls(x.v)+'">'+f(x.v)+'</td><td class="'+cls(x.d)+'">'+f(x.d)+'</td><td>'+(x.s==null?'—':x.s.toFixed(2))+'</td><td>'+nm+'</td><td>'+pill(k)+'</td></tr>';});
     if(shown<all.length)h+='<tr class="idxetf-more" data-more-idx="oth|'+nm+'"><td colspan="6" class="l" style="text-align:left"><button type="button" class="morebtn" style="font-size:11.5px;padding:4px 12px">显示更多（已列 '+shown+' / '+all.length+'，再列 '+Math.min(10,all.length-shown)+'）</button></td></tr>';
@@ -1225,7 +1244,9 @@ function renderChgEtf(keys){
        +'<th rowspan="2" class="sc">规模</th>'
        +'<th rowspan="2" class="sc">当日成交</th>'
        +heads.map(p=>'<th colspan="'+NC+'">'+p+'</th>').join('')+'<th rowspan="2">类别</th>'
-       +'<th rowspan="2" class="ix" data-ix="1" title="该 ETF 的归属指数/主题（宽基＝跟踪指数；行业主题/策略＝归属分类）；点表头按指数分组排序">指数'+(ixSort?(ixSort>0?' <span class="ixt">↑</span>':' <span class="ixt">↓</span>'):' <span class="ixt">⇅</span>')+'</th>'
+       +'<th rowspan="2" class="ix" data-ix="1" title="该 ETF 的归属：宽基＝跟踪的指数（如 沪深300）；行业主题＝归属的行业主题（如 半导体芯片）；策略＝归属的策略分类（如 红利低波）。点表头可按归属分组排序">'
+       +'<span class="h-long">归属指数/主题</span><span class="h-short">归属</span>'
+       +(ixSort?(ixSort>0?' <span class="ixt">↑</span>':' <span class="ixt">↓</span>'):' <span class="ixt">⇅</span>')+'</th>'
        +'<th rowspan="2" class="h10h">十大持仓</th></tr><tr>'
        +heads.map((p,ci)=>headCells(ci)).join('')+'</tr></thead><tbody>';
   const pool=((RANK&&RANK.etf)||[]).filter(x=>keys.indexOf(x.cat)>=0);
@@ -1636,7 +1657,7 @@ function chart(){
     '<div class="nl"><b>⑨ 与宽基 ETF 净申购页同源</b>：本页宽基口径与「宽基 ETF 净申购」页共用同一份份额/净申购数据，11-27 当日净申购 <b>573.50 亿元</b>、份额存量 <b>9178.09 亿份</b>；11-19 当日净申购 <b>479.67 亿元</b>。</div>',
     '<div class="nl"><b>⑩ 与「国家队持仓」为何不等价</b>：本图为<b>一级市场申赎口径</b>，不含二级市场买卖——国家队经二级市场受让份额不产生净申购数据，故蓝线/柱平坦不能推出「国家队没持有」。</div>',
     '<div class="nl"><b>⑪ 数据来源</b>：份额与净申购＝交易所单只基金份额（沪市 SCALE÷东财单位净值、深市 current_size 万份÷1e4）×东财单位净值，<b>逐只单基金接口</b>取数（批量接口当晚为未定稿初值，已弃用），当晚定稿；价格＝通达信本地日线；末日 2026-11-27 与定稿口径一致。</div>',
-    '<div class="nl"><b>⑫ 指数/ETF 涨跌汇总的列口径</b>：<b>按指数</b>与<b>按ETF</b>周期完全一致——当日 / 5日 / 10日 / 20日 / 60日 / 120日 / <b>今年以来</b>（基准＝2025-12-31 收盘），净申购＝区间累加、涨跌＝末收盘÷基准收盘−1。<b>按ETF 时才有的两列</b>：<b>规模</b>＝11-27 真实总份额×11-27 收盘（亿元，即当下总市值，全市场 1401 只合计 3.22 万亿）；<b>当日成交</b>＝通达信日线成交额（亿元，已与东财逐只核对一致）。<b>指数</b>＝该 ETF 的归属指数/主题（宽基＝跟踪指数，如「沪深300」；行业主题/策略＝归属分类，如「半导体芯片」「红利低波」），与「按指数」表的行名同源，可直接按这一列汇总统计（如行业主题下「半导体芯片」全部 ETF 的规模/成交额/净申购之和）；点该列表头可按指数分组排序。<b>2026 年内新上市的 ETF 没有 2025-12-31 基准</b>，今年以来<b>涨跌</b>显示 —（净申购仍为上市以来累计）。</div>',
+    '<div class="nl"><b>⑫ 指数/ETF 涨跌汇总的列口径</b>：<b>按指数</b>与<b>按ETF</b>周期完全一致——当日 / 5日 / 10日 / 20日 / 60日 / 120日 / <b>今年以来</b>（基准＝2025-12-31 收盘），净申购＝区间累加、涨跌＝末收盘÷基准收盘−1。<b>按ETF 时才有的两列</b>：<b>规模</b>＝11-27 真实总份额×11-27 收盘（亿元，即当下总市值，全市场 1401 只合计 3.22 万亿）；<b>当日成交</b>＝通达信日线成交额（亿元，已与东财逐只核对一致）。<b>归属指数/主题</b>＝该 ETF 的归属对象（宽基＝跟踪的指数，如「沪深300」；行业主题＝归属的行业主题，如「半导体芯片」；策略＝归属的策略分类，如「红利低波」），与「按指数」表的行名同源，可直接按这一列汇总统计（如行业主题下「半导体芯片」全部 ETF 的规模/成交额/净申购之和）；点该列表头可按指数分组排序。<b>2026 年内新上市的 ETF 没有 2025-12-31 基准</b>，今年以来<b>涨跌</b>显示 —（净申购仍为上市以来累计）。</div>',
     '<div class="nl"><b>图表时间段</b>：'+rangeName()+' · '+granName()+'粒度，图表共 '+n+' 个'+granName()+'周期（与统计粒度严格一致）。周/月净申购为区间求和、蓝线取周期末。</div>'
   ].join('');
 }
@@ -1708,6 +1729,14 @@ $('#tbl').onclick=e=>{
     /* 12-02 修：下钻子表（.subin 里的表格）表头以前也会命中主表排序 —— 用它的 cellIndex 去排
        上层「按指数」表，表现就是「点子表排序、整页变回按指数表」。改为：点哪张表就只排那张表。 */
     const tb=th.closest('table');
+    if(tb&&tb.dataset.skey&&th.dataset.ci!==undefined){
+      /* 12-02：按指数→按ETF 的明细表 —— 记录排序状态并整表重绘，
+         这样排序基于【全部成分 ETF】，而不是当前已显示的 10 行 */
+      const key=tb.dataset.skey, ci=+th.dataset.ci;
+      const S=idxEtfSort[key]||{ci:1,asc:false};
+      idxEtfSort[key]=(S.ci===ci)?{ci:ci,asc:!S.asc}:{ci:ci,asc:ci===0};
+      renderAll();return;
+    }
     if(tb&&tb.id!=='tbl'){sortSubTable(tb,th);return;}
     const i=th.cellIndex;if(i>=0){sort.dir=(sort.k===i?-sort.dir:-1);sort.k=i;renderAll();}return;
   }
@@ -1732,18 +1761,16 @@ $('#tbl').onclick=e=>{
 /* 12-02：只排「当前点击的那张子表」。数据行与其下钻明细行(.subrow)成组移动，
    「显示更多」(.idxetf-more / .moreRow) 行固定留末尾；— / 空值恒排末尾（不随升降序翻到最前）。 */
 function _skNum(txt){
-  const s=String(txt==null?'':txt).replace(/[−–—]/g,'-').replace(/[+,\s%]/g,'').trim();
+  const s=String(txt==null?'':txt).replace(/[−–—]/g,'-').replace(/[,\s%]/g,'').trim();
   if(!s||s==='-')return NaN;
-  const v=parseFloat(s);
-  return isNaN(v)?NaN:v;
+  /* 12-02 修：以前直接 parseFloat，'2026-12-01' 会被截成 2026 —— 日期列所有值相等，
+     点子表「日期」表头排序看着没反应。改为只认「整体是一个数」，日期/周月标签走文本比较。 */
+  if(!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s))return NaN;
+  return parseFloat(s);
 }
 function sortSubTable(table,th){
   const tb=table.querySelector('tbody'); if(!tb)return;
   const ci=th.cellIndex;
-  const cur=th.dataset.sort;                  /* 首次点击=降序（与主表一致），再点反序 */
-  const asc=(cur==='desc');
-  table.querySelectorAll('thead th').forEach(x=>{if(x!==th)x.removeAttribute('data-sort');});
-  th.setAttribute('data-sort',asc?'asc':'desc');
   const kids=[...tb.children], groups=[], g=[], tail=[];
   kids.forEach(tr=>{
     if(tr.classList.contains('idxetf-more')||tr.classList.contains('moreRow')){tail.push(tr);return;}
@@ -1754,6 +1781,20 @@ function sortSubTable(table,th){
   if(g.length)groups.push(g.splice(0,g.length));
   if(!groups.length)return;
   const val=gr=>{const td=gr[0].children[ci];return td?td.textContent.trim():'';};
+  /* 12-02：首次点击按「当前实际顺序」推断方向 —— 表本来就是降序（如逐日明细按日期最新在上）时
+     点一下应该切升序，不能点了没反应。之后按 data-sort 状态翻转。 */
+  const cur=th.dataset.sort;
+  let asc;
+  if(cur)asc=(cur==='desc');
+  else{
+    let gA=null, gB=groups[groups.length-1];
+    for(const gg of groups){if(!isNaN(_skNum(val(gg)))){if(!gA)gA=gg;gB=gg;}}
+    if(!gA){gA=groups[0];gB=groups[groups.length-1];}
+    const x=val(gA), y=val(gB), nx=_skNum(x), ny=_skNum(y);
+    asc=(!isNaN(nx)&&!isNaN(ny))?(nx>ny):(x.localeCompare(y,'zh')>0);
+  }
+  table.querySelectorAll('thead th').forEach(x=>{if(x!==th)x.removeAttribute('data-sort');});
+  th.setAttribute('data-sort',asc?'asc':'desc');
   groups.sort((a,b)=>{
     const x=val(a),y=val(b),nx=_skNum(x),ny=_skNum(y);
     const ax=isNaN(nx),ay=isNaN(ny);
@@ -1789,6 +1830,18 @@ function renderAll(){
   }
   if(tab==='chg')renderChg();
 }
+/* 12-02：日期下钻子表里的「下钻类别」复选（宽基/行业主题/策略），至少保留一个 */
+$('#tbl').addEventListener('change',function(e){
+  var x=e.target&&e.target.closest?e.target.closest('input[data-dc]'):null;
+  if(!x)return;
+  var k=x.dataset.dc;
+  if(x.checked)drillCats.add(k);
+  else{
+    if(drillCats.size<=1){x.checked=true;return;}
+    drillCats.delete(k);
+  }
+  renderAll();
+});
 document.addEventListener('click',function(e){
   if(e.target&&e.target.id==='etfMore'){etfShowN+=30;renderAll();return;}
   const mb=e.target.closest&&e.target.closest('.idxetf-more button');
