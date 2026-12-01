@@ -878,6 +878,11 @@ function renderEtf(){
   const keys=activeKeys();
   const head=['ETF（名称/代码）','当日净申购(亿元)','当日份额增减(亿份)','份额存量(亿份)','当日','5日','10日','20日','60日','120日','250日','当日成交(亿)','ETF规模·市值(亿)','所属指数','十大持仓'];
   let h='<thead><tr>'+head.map((x,i)=>'<th>'+x+(sort&&sort.k===i?(sort.dir<0?' ↓':' ↑'):'')+'</th>').join('')+'</tr></thead><tbody>';
+  if(!RANK){
+    /* 12-01：RANK 外置为 _etf_pack_rank.json（0.93MB），首次进入按ETF 需等待下载，给出明确提示 */
+    $('#flowNote').innerHTML='按ETF 明细数据加载中（首次约 0.9MB，加载完成后自动刷新，无需操作）…';
+    return h+'<tr><td colspan="15" class="l" style="color:#9aa4b2;padding:14px 16px">按ETF 明细加载中… 首次进入需下载约 0.9MB 数据，完成后本表自动显示（无需刷新页面）</td></tr></tbody>';
+  }
   const pool=(((RANK&&RANK.etf)||[])).filter(x=>keys.indexOf(x.cat)>=0&&x.net!==null);
   /* 排序作用于【全部 1401 只】，再取前 etfShowN 只显示（升/降序都按全量排名） */
   const val=(x,i)=>{
