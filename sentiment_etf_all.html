@@ -182,9 +182,18 @@ td.ctr,th.ctr{text-align:center}
 #ctbl>tbody>tr>td:first-child{min-width:132px;white-space:nowrap}
 /* 按ETF 汇总表：名称后紧跟「规模 / 当日成交」两列（亿元） */
 #ctbl>thead>tr>th.sc,#ctbl>tbody>tr>td.sc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-#ctbl>thead>tr>th.sc{line-height:1.25;font-size:inherit;color:inherit;font-weight:600}
+/* 12-02：color:inherit 会从 body 继承 #1e2533（正文黑），比其它表头的 #5b6678 深一档，
+   导致「规模 / 当日成交」两列表头颜色和旁边不一致 → 显式与 th 基础色对齐 */
+#ctbl>thead>tr>th.sc{line-height:1.25;font-size:inherit;color:#5b6678;font-weight:600}
 /* 单位统一写在右上角（净申购单位 亿元），表头不再挂「亿元」小字 */
 #ctbl>thead>tr>th.sc .un{display:none!important}
+/* 12-02：涨跌汇总·按ETF 新增「指数」列（该 ETF 的归属指数/主题），放在「类别」与「十大持仓」之间 */
+#ctbl>thead>tr>th.ix{white-space:nowrap;text-align:center;color:#5b6678;min-width:74px}
+#ctbl>tbody>tr>td.ix{white-space:nowrap;text-align:center;font-size:11.5px;color:#475569;min-width:74px}
+@media(max-width:720px){#ctbl>thead>tr>th.ix,#ctbl>tbody>tr>td.ix{min-width:64px}}
+#ctbl>thead>tr>th.ix[data-ix]{cursor:pointer}
+#ctbl>thead>tr>th.ix[data-ix]:hover{background:#eef3fb}
+#ctbl>thead>tr>th.ix .ixt{color:#94a3b8;font-weight:600}
 #ctbl>thead>tr>th.h10h{min-width:96px}
 @media(max-width:720px){.tblsec{margin:12px 10px 0}
 .toolbar{padding:8px 12px}
@@ -405,6 +414,7 @@ let benchSub=new Set(); /* 对标细分：多选；空集=该类全部细项（�
 const PARTMAX={bidx:12,theme:12,strat:8};
 let chgKind='idx';                    /* 涨跌汇总：指数 / ETF 单选，默认指数 */
 let chgSort={ci:0,m:'net',asc:false};  /* 涨跌汇总表头排序：默认按「当日」净申购降序 */
+let ixSort=0;                         /* 12-02：「指数」列文本分组排序：0 不排 / 1 升 / -1 降 */
 let chgShow={n:true,r:true,s:false};   /* 涨跌汇总列开关：净申购 / 涨跌 / 夏普（夏普默认关） */
 /* 当前可见指标列（至少保留一列，避免整表空掉） */
 function chgCols(){
@@ -1214,7 +1224,9 @@ function renderChgEtf(keys){
   let h='<thead><tr><th class="l" rowspan="2">ETF</th>'
        +'<th rowspan="2" class="sc">规模</th>'
        +'<th rowspan="2" class="sc">当日成交</th>'
-       +heads.map(p=>'<th colspan="'+NC+'">'+p+'</th>').join('')+'<th rowspan="2">类别</th><th rowspan="2" class="h10h">十大持仓</th></tr><tr>'
+       +heads.map(p=>'<th colspan="'+NC+'">'+p+'</th>').join('')+'<th rowspan="2">类别</th>'
+       +'<th rowspan="2" class="ix" data-ix="1" title="该 ETF 的归属指数/主题（宽基＝跟踪指数；行业主题/策略＝归属分类）；点表头按指数分组排序">指数'+(ixSort?(ixSort>0?' <span class="ixt">↑</span>':' <span class="ixt">↓</span>'):' <span class="ixt">⇅</span>')+'</th>'
+       +'<th rowspan="2" class="h10h">十大持仓</th></tr><tr>'
        +heads.map((p,ci)=>headCells(ci)).join('')+'</tr></thead><tbody>';
   const pool=((RANK&&RANK.etf)||[]).filter(x=>keys.indexOf(x.cat)>=0);
   pool.forEach(x=>{
@@ -1236,7 +1248,7 @@ function renderChgEtf(keys){
     const num2=v=>(v===null||v===undefined)?'—':Number(v).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
     h+='<tr><td class="l"><span class="nmc"><span class="nmt"><span class="dot" style="background:'+COLOR[x.cat]+'"></span>'+x.n+'</span><span class="subcode">'+x.c+'</span></span></td>'
       +'<td class="sc">'+num2(x.mcap)+'</td><td class="sc">'+num2(x.amt)+'</td>'
-      +tds+'<td>'+pill(x.cat)+'</td>'+h10Cell(x.c)+'</tr>';
+      +tds+'<td>'+pill(x.cat)+'</td><td class="ix" title="'+((x.idx||'')+'')+'">'+(x.idx||'—')+'</td>'+h10Cell(x.c)+'</tr>';
   });
   $('#ctbl').innerHTML=h+'</tbody>';
   sortChgRows();
@@ -1331,10 +1343,21 @@ function sortChgRows(){
     if(isNaN(x)&&isNaN(y))return 0;if(isNaN(x))return 1;if(isNaN(y))return -1;
     return (x-y)*(chgSort.asc?1:-1);});
   rows.forEach(tr=>tb.appendChild(tr));
+  /* 12-02：再按「指数」列分组（文本排序，稳定排序→同指数的行仍按上面数值列的先后） */
+  if(ixSort&&chgKind==='etf'){
+    /* 先一次性取每行的指数文本（避免比较函数里反复查 DOM），再稳定排序 */
+    const pairs=rows.map(tr=>{const td=tr.querySelector('td.ix');return [tr,td?td.textContent.trim():'']});
+    pairs.sort((a,b)=>a[1].localeCompare(b[1],'zh-CN')*ixSort);
+    pairs.forEach(x=>tb.appendChild(x[0]));
+  }
 }
 $('#ctbl').onclick=e=>{
+  /* 12-02：「指数」列点一次按指数升序分组，再点降序（不动数值列的排序状态） */
+  const ixt=e.target.closest&&e.target.closest('th[data-ix]');
+  if(ixt){ixSort=(ixSort===1?-1:1);renderChg();return;}
   const th=e.target.closest&&e.target.closest('th[data-sk]');
   if(!th)return;
+  ixSort=0;                      /* 点回数值列 → 取消指数分组 */
   const ci=+th.dataset.ci,m=th.dataset.m;
   if(chgSort.ci===ci&&chgSort.m===m)chgSort.asc=!chgSort.asc;
   else chgSort={ci,m,asc:false};
@@ -1355,7 +1378,7 @@ $$('.ircur input[type=checkbox]').forEach(x=>x.onchange=()=>{
   if(!chgShow[chgSort.m]){chgSort.m=left[0];chgSort.asc=false;}
   renderChg();
 });
-$$('input[name=chgKind]').forEach(x=>x.onchange=()=>{if(x.checked){chgKind=x.value;renderChg();if(chgKind==='etf'){needRANK().catch(()=>{});}needIDXD().catch(()=>{});}});
+$$('input[name=chgKind]').forEach(x=>x.onchange=()=>{if(x.checked){chgKind=x.value;ixSort=0;renderChg();if(chgKind==='etf'){needRANK().catch(()=>{});}needIDXD().catch(()=>{});}});
 
 /* 图表周期：与统计粒度严格一致（日=逐日、周=逐周、月=逐月），不再抽样缩水 */
 function chartPeriods(){return periods().slice().reverse();}
@@ -1613,7 +1636,7 @@ function chart(){
     '<div class="nl"><b>⑨ 与宽基 ETF 净申购页同源</b>：本页宽基口径与「宽基 ETF 净申购」页共用同一份份额/净申购数据，11-27 当日净申购 <b>573.50 亿元</b>、份额存量 <b>9178.09 亿份</b>；11-19 当日净申购 <b>479.67 亿元</b>。</div>',
     '<div class="nl"><b>⑩ 与「国家队持仓」为何不等价</b>：本图为<b>一级市场申赎口径</b>，不含二级市场买卖——国家队经二级市场受让份额不产生净申购数据，故蓝线/柱平坦不能推出「国家队没持有」。</div>',
     '<div class="nl"><b>⑪ 数据来源</b>：份额与净申购＝交易所单只基金份额（沪市 SCALE÷东财单位净值、深市 current_size 万份÷1e4）×东财单位净值，<b>逐只单基金接口</b>取数（批量接口当晚为未定稿初值，已弃用），当晚定稿；价格＝通达信本地日线；末日 2026-11-27 与定稿口径一致。</div>',
-    '<div class="nl"><b>⑫ 指数/ETF 涨跌汇总的列口径</b>：<b>按指数</b>与<b>按ETF</b>周期完全一致——当日 / 5日 / 10日 / 20日 / 60日 / 120日 / <b>今年以来</b>（基准＝2025-12-31 收盘），净申购＝区间累加、涨跌＝末收盘÷基准收盘−1。<b>按ETF 时才有的两列</b>：<b>规模</b>＝11-27 真实总份额×11-27 收盘（亿元，即当下总市值，全市场 1401 只合计 3.22 万亿）；<b>当日成交</b>＝通达信日线成交额（亿元，已与东财逐只核对一致）。<b>2026 年内新上市的 ETF 没有 2025-12-31 基准</b>，今年以来<b>涨跌</b>显示 —（净申购仍为上市以来累计）。</div>',
+    '<div class="nl"><b>⑫ 指数/ETF 涨跌汇总的列口径</b>：<b>按指数</b>与<b>按ETF</b>周期完全一致——当日 / 5日 / 10日 / 20日 / 60日 / 120日 / <b>今年以来</b>（基准＝2025-12-31 收盘），净申购＝区间累加、涨跌＝末收盘÷基准收盘−1。<b>按ETF 时才有的两列</b>：<b>规模</b>＝11-27 真实总份额×11-27 收盘（亿元，即当下总市值，全市场 1401 只合计 3.22 万亿）；<b>当日成交</b>＝通达信日线成交额（亿元，已与东财逐只核对一致）。<b>指数</b>＝该 ETF 的归属指数/主题（宽基＝跟踪指数，如「沪深300」；行业主题/策略＝归属分类，如「半导体芯片」「红利低波」），与「按指数」表的行名同源，可直接按这一列汇总统计（如行业主题下「半导体芯片」全部 ETF 的规模/成交额/净申购之和）；点该列表头可按指数分组排序。<b>2026 年内新上市的 ETF 没有 2025-12-31 基准</b>，今年以来<b>涨跌</b>显示 —（净申购仍为上市以来累计）。</div>',
     '<div class="nl"><b>图表时间段</b>：'+rangeName()+' · '+granName()+'粒度，图表共 '+n+' 个'+granName()+'周期（与统计粒度严格一致）。周/月净申购为区间求和、蓝线取周期末。</div>'
   ].join('');
 }
