@@ -1609,7 +1609,8 @@ function loadDailyPacks(){
 }
 renderAll();renderChg();loadDailyPacks();
 /* 首屏之后空闲预取 IDXD/RANK（下钻与涨跌/按ETF 用），不阻塞首屏可见 */
-setTimeout(function(){needIDXD().catch(()=>{});needRANK().catch(()=>{});},1200);
+function _packPrefetch(){setTimeout(function(){needIDXD().catch(()=>{});needRANK().catch(()=>{});},800);}
+if(document.readyState==="complete")_packPrefetch();else window.addEventListener("load",_packPrefetch,{once:true});
 loadTop10().then(()=>{renderAll();renderChg();}).catch(()=>{});
 loadMembers().then(()=>{renderAll();renderChg();}).catch(()=>{});
 
