@@ -420,6 +420,48 @@ let etfShowN=30;
 let idxEtfN={};        /* 按指数下钻「按ETF」的展开只数，默认 10 */
 /* 逐日数据包（按需加载）：ETF 逐日四列 + 指数逐日三列 */
 let ETFD=null, IDXD2=null;
+/* 12-01：单只 ETF 逐日全历史包 _etf_drill/<code>.json（点哪只只下哪只，平均 10KB）
+   {c,s,net[],sh[]} 与 HIST.dates 共轴；净申购=history_full 的 per，份额存量=前复权 sha，
+   份额增减=相邻交易日存量差分。原实现读 _etf_rank_daily.json（仅近 20 交易日），
+   导致「按ETF → 点 ETF → 按日期」不论选 1 月/3 月/今年以来都只出一个月。 */
+let ETFDRILL={}, ETFDRILL_P={};
+function etfDrillSeries(c){
+  const D=ETFDRILL[c];
+  if(!D||D.err)return null;
+  const DD=HIST.dates, off=D.s||0, by={};
+  let prev=null;
+  for(let i=0;i<D.net.length;i++){
+    const d=DD[off+i];
+    if(!d)continue;
+    const sh=(D.sh&&D.sh[i]!=null)?D.sh[i]:null;
+    const dsh=(sh!=null&&prev!=null)?sh-prev:null;
+    by[d]={net:D.net[i],dsh:dsh,sh:sh};
+    if(sh!=null)prev=sh;
+  }
+  return by;
+}
+/* 只有「当前正展开的正是这只 ETF」才重绘，悬停/预取不会触发整页重绘 */
+function _repaintEtfDrill(c){
+  if(expanded&&expanded.type==='etfc'&&expanded.c===c){try{renderAll();}catch(e){}}
+}
+function ensureEtfDrill(c){
+  if(ETFDRILL[c])return Promise.resolve(ETFDRILL[c]);
+  if(ETFDRILL_P[c])return ETFDRILL_P[c];
+  ETFDRILL_P[c]=fetch('_etf_drill/'+c+'.json',{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(j=>{ETFDRILL[c]=j;ETFDRILL_P[c]=null;_repaintEtfDrill(c);return j;})
+    .catch(e=>{ETFDRILL[c]={err:1};ETFDRILL_P[c]=null;_repaintEtfDrill(c);throw e;});
+  return ETFDRILL_P[c];
+}
+/* 悬停某只 ETF 行即预取它的逐日全历史包（~10KB），点下去通常已就绪 */
+document.addEventListener('mouseover',function(e){
+  var r=e.target&&e.target.closest?e.target.closest('tr.etfdrill'):null;
+  if(!r||!r.dataset.c)return;
+  if(ETFDRILL[r.dataset.c]||ETFDRILL_P[r.dataset.c])return;
+  ensureEtfDrill(r.dataset.c).catch(function(){});
+},{passive:true});
+/* 切时间段/粒度时：只保留「按ETF」下钻（按代码绑定，与行序无关），其余下钻照旧收起 */
+function keepEtfDrillOnly(){if(!(expanded&&expanded.type==='etfc'))expanded=null;expandedIdx=null;}
 const IND_MAP={}; try{IND.forEach(x=>IND_MAP[x[0]]=x[5]);}catch(e){}
 const BNAMES=new Set([...(IDX13&&IDX13.idx13||[]).map(x=>x.n),...(IDX13&&IDX13.oth10||[]).map(x=>x.n)]);
 let ETFD_BY={}, IDXD2_BY={};
@@ -569,8 +611,8 @@ function renderSel(){
 }
 /* 粒度 */
 $('#grans').innerHTML=['day','week','month'].map(g=>'<button data-g="'+g+'" class="'+(g===gran?'on':'')+'">'+(g==='day'?'日':g==='week'?'周':'月')+'</button>').join('');
-$$('#grans button').forEach(b=>b.onclick=()=>{gran=b.dataset.g;$$('#grans button').forEach(x=>x.classList.toggle('on',x===b));expanded=null;renderAll();});
-$$('#rngbar .rng-btn').forEach(b=>b.onclick=()=>{range=b.dataset.range;crOn=false;crFrom=crTo=null;$$('#rngbar .rng-btn').forEach(x=>x.classList.toggle('active',x===b));$('#crBtn').classList.remove('active');$('#crDD').classList.remove('open');expanded=null;expandedIdx=null;renderAll();});
+$$('#grans button').forEach(b=>b.onclick=()=>{gran=b.dataset.g;$$('#grans button').forEach(x=>x.classList.toggle('on',x===b));keepEtfDrillOnly();renderAll();});
+$$('#rngbar .rng-btn').forEach(b=>b.onclick=()=>{range=b.dataset.range;crOn=false;crFrom=crTo=null;$$('#rngbar .rng-btn').forEach(x=>x.classList.toggle('active',x===b));$('#crBtn').classList.remove('active');$('#crDD').classList.remove('open');keepEtfDrillOnly();renderAll();});
 /* 指定时间段面板（对齐宽基 ETF 净申购页） */
 (function(){
   const dd=$('#crDD'),btn=$('#crBtn'),si=$('#crStart'),ei=$('#crEnd'),msg=$('#crMsg');
@@ -641,7 +683,9 @@ function rangeDates(){
   else if(range==='m3')dt.setMonth(dt.getMonth()-3);
   else if(range==='m6')dt.setMonth(dt.getMonth()-6);
   else if(range==='ytd')dt=new Date(last.slice(0,4)+'-01-01T00:00:00');
-  const fs=dt.toISOString().slice(0,10);
+  /* 12-01 修时区 bug：dt 是本地零点，toISOString() 会转 UTC 少 8 小时，
+     「今年以来」起算日会变成去年 12-31（m1/m3/m6 同样多算一天）→ 改用本地日期格式化 */
+  const fs=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2);
   return ds.filter(d=>d>=fs);
 }
 function periodKey(d){
@@ -655,7 +699,8 @@ function periods(){
   const map=new Map();
   ds.forEach(d=>{const k=periodKey(d);if(!map.has(k))map.set(k,[]);map.get(k).push(d);});
   return [...map.values()].map(a=>{
-    const label=gran==='week'?(a[a.length-1].slice(5)+'~'+a[0].slice(5)):(a[0].slice(0,7)+'月');
+    const _f=a[a.length-1].slice(5),_t=a[0].slice(5);
+    const label=gran==='week'?(_f===_t?_f:_f+'~'+_t):(a[0].slice(0,7)+'月');
     return {label,dates:a,latest:a[0]};
   });
 }
@@ -854,24 +899,37 @@ function othIdxDrillHtml(nm,k){
 function etfRankDrillHtml(x){
   const plabel=gran==='day'?'日期':gran==='week'?'周':'月';
   let h='<tr class="subrow"><td colspan="15"><div class="subin"><div class="subhint" style="text-align:left">'+x.n+'（'+x.c+'） · '+(x.idx||'—')+' · '+rangeName()+' · '+granName()+'粒度（'+plabel+'净申购 / 份额增减为区间累加，份额存量取周期末）</div>';
-  const per=(ETFD&&ETFD.d&&ETFD.d[x.c])||[], byDate={};
-  per.forEach(r=>{byDate[r[0]]=r;});
+  const SER=etfDrillSeries(x.c);
   h+='<table><thead><tr><th>'+plabel+'</th><th>净申购(亿元)</th><th>份额增减(亿份)</th><th>份额存量(亿份)</th></tr></thead><tbody>';
-  if(!per.length)h+='<tr><td colspan="4" class="l" style="color:#9aa4b2">'+(ETFD?'该 ETF 逐日明细暂缺':'逐日明细加载中…')+'</td></tr>';
-  /* 严格跟随顶部统计粒度与时间段：周期行来自 periods()；逐日包只覆盖近 20 交易日，
-     只显示有数据的周期（与「本月起」一致），避免一整屏 — */
-  const ps=periods().filter(p=>p.dates.some(d=>byDate[d]));
+  if(!SER){
+    const bad=!!(ETFDRILL[x.c]&&ETFDRILL[x.c].err);
+    if(!bad)ensureEtfDrill(x.c).catch(()=>{});
+    h+='<tr><td colspan="4" class="l" style="color:'+(bad?'#b91c1c':'#9aa4b2')+';padding:10px 12px">'
+      +(bad?'该 ETF 逐日明细加载失败（数据文件缺失或网络异常），刷新页面可重试':'逐日明细加载中…（单只约 10KB，加载完成自动显示，无需刷新）')+'</td></tr>';
+    return h+'</tbody></table></div></td></tr>';
+  }
+  const ps=periods();
+  let cnt=0, body='';
   ps.forEach(p=>{
-    let v=null,sc=null,ss=null;
+    let net=null, sc=null, ss=null, has=false;
     p.dates.forEach(d=>{
-      const r=byDate[d]; if(!r)return;
-      if(r[1]!=null)v=(v===null?0:v)+r[1];
-      if(r[2]!=null)sc=(sc===null?0:sc)+r[2];
-      if(r[3]!=null)ss=r[3];
+      const r=SER[d];
+      if(!r)return;
+      has=true;
+      if(r.net!=null)net=(net===null?0:net)+r.net;
+      if(r.dsh!=null)sc=(sc===null?0:sc)+r.dsh;
+      if(r.sh!=null)ss=r.sh;
     });
-    h+='<tr><td class="l">'+p.label+'</td><td class="'+cls(v)+'">'+f(v)+'</td><td class="'+cls(sc)+'">'+f(sc)+'</td><td>'+(ss==null?'—':Number(ss).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</td></tr>';
+    if(!has)return;
+    cnt++;
+    body+='<tr><td class="l">'+p.label+'</td><td class="'+cls(net)+'">'+f(net)+'</td><td class="'+cls(sc)+'">'+f(sc)+'</td><td>'+(ss==null?'—':Number(ss).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</td></tr>';
   });
-  return h+'</tbody></table></div></td></tr>';
+  if(!cnt)body='<tr><td colspan="4" class="l" style="color:#9aa4b2;padding:10px 12px">该时间段内该 ETF 暂无份额数据（上市日之前或区间过窄）</td></tr>';
+  h+=body;
+  h+='</tbody></table>'
+    +'<div class="subhint" style="text-align:left;color:#64748b;margin-top:2px">共 '+cnt+' 行 · 逐日明细取自全历史份额序列（'+HIST.dates[0]+' 起），与主图份额蓝线同源（份额折算已前复权）</div>'
+    +'</div></td></tr>';
+  return h;
 }
 function renderEtf(){
   const keys=activeKeys();
@@ -904,6 +962,11 @@ function renderEtf(){
     if(typeof x==='string'||typeof y==='string')return String(x).localeCompare(String(y),'zh-CN')*sdir;
     return (x-y)*sdir;
   });
+  /* 12-01：切区间后所选 ETF 可能跌出前 N 名 → 自动把显示条数补到它所在行，避免下钻凭空消失 */
+  if(expanded&&expanded.type==='etfc'){
+    const ei=pool.findIndex(z=>z.c===expanded.c);
+    if(ei>=etfShowN)etfShowN=Math.min(pool.length,ei+1);
+  }
   const shown=Math.min(etfShowN,pool.length);
   const pct=v=>v===null||v===undefined?'—':(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'%';
   for(let i=0;i<shown;i++){
@@ -919,16 +982,16 @@ function renderEtf(){
   if(shown<pool.length){
     h+='<tr class="moreRow"><td colspan="15"><button class="morebtn" id="etfMore" type="button">显示更多（已列 '+shown+' / '+pool.length+'，再列 '+Math.min(30,pool.length-shown)+'）</button></td></tr>';
   }
+  /* 首屏按ETF 渲染后预取榜首那只有逐日包的，点开基本零等待 */
+  if(shown>0&&pool.length){
+    for(let _i=0;_i<Math.min(5,pool.length);_i++){
+      const _c=pool[_i].c;
+      if(_c&&!ETFDRILL[_c]&&!ETFDRILL_P[_c]){ensureEtfDrill(_c).catch(()=>{});break;}
+    }
+  }
   $('#flowNote').innerHTML='全部 '+pool.length+' 只股票型 ETF 按'+granName()+'净申购统一排序（谁买得最多一眼可见），默认前 '+shown+' 只；「其他宽基」已并入宽基一并排序，不再单列。点击行看下钻明细，点击表头可改排序列。';
   return h+'</tbody>';
 }
-function drillEtfHtml(r){
-  let h='<tr class="subrow"><td colspan="16"><div class="subin"><div class="subhint" style="text-align:left">'+r.name+'（'+r.code+'） · 逐日明细</div>'+
-    '<table><thead><tr>'+ORIG.etfDays.head[0].map(x=>'<th>'+x.t+'</th>').join('')+'</tr></thead><tbody>';
-  ORIG.etfDays.rows.slice(1,21).forEach(x=>h+='<tr>'+x.map((v,j)=>'<td class="'+(j===0?'l':cls(v))+'">'+v+'</td>').join('')+'</tr>');
-  return h+'</tbody></table></div></td></tr>';
-}
-
 /* 按指数 */
 function renderIdx(){
   const keys=activeKeys(), multi=keys.length>1;
@@ -1551,7 +1614,7 @@ $('#tbl').onclick=e=>{
   r=e.target.closest('.etfdrill');
   if(r){
     const c=r.dataset.c;
-    if(c!==undefined){expanded=(expanded&&expanded.type==='etfc'&&expanded.c===c)?null:{type:'etfc',c};}
+    if(c!==undefined){expanded=(expanded&&expanded.type==='etfc'&&expanded.c===c)?null:{type:'etfc',c};if(!expanded)etfShowN=30;}
     else{const k=r.dataset.k,i=+r.dataset.i;expanded=(expanded&&expanded.type==='etf'&&expanded.k===k&&expanded.i===i)?null:{type:'etf',k,i};}
     renderAll();return;
   }
