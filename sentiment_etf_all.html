@@ -222,6 +222,7 @@ tbody tr:hover{background:#fafbfd}
 .subtabs button.on{background:#2563eb;color:#fff;border-color:#2563eb}
 .subin table{width:auto;background:#fff;border:1px solid #e6ebf2;border-radius:5px}
 .subin table th,.subin table td{padding:4px 9px}
+.subin table.etfdd .h-long{display:inline}.subin table.etfdd .h-short{display:none}
 .subsec{margin-bottom:12px}
 .subsec h4{font-size:11.5px;margin:0 0 4px;color:#334155;text-align:left;font-weight:600}
 .note{font-size:11.5px;color:#8a94a6;line-height:1.7;padding:2px 16px 14px}
@@ -289,6 +290,16 @@ details.etf-desc2 b{color:#1e293b}
   #csvg text.axttl{font-size:12px!important}
   .subrow .subin{margin-left:0;padding:7px 8px}
   .subin table{display:block;width:auto!important;max-width:100%;overflow:auto}
+  /* 12-01：单只 ETF 逐日明细（4 列）在手机上整屏可见，不靠横向滑动、更不能裁掉「份额存量」 */
+  .subin table.etfdd{display:table;width:100%!important;max-width:100%;overflow:visible;table-layout:fixed}
+  .subin table.etfdd th,.subin table.etfdd td{padding:3px 3px;font-size:10.5px!important;white-space:normal;text-align:center}
+  .subin table.etfdd th{line-height:1.25}
+  .subin table.etfdd .h-long{display:none}
+  .subin table.etfdd .h-short{display:inline}
+  .subin table.etfdd td:first-child,.subin table.etfdd th:first-child{text-align:left;width:30%}
+  .subin table.etfdd td:nth-child(2),.subin table.etfdd td:nth-child(3){width:24%}
+  .subin table.etfdd td:nth-child(4){width:22%}
+
   #csvg text{font-size:12px!important}
 }
 /* 极窄屏（≤344px，如 iPhone SE 320）：图例三项再降一档，仍保持同一行不溢出 */
@@ -870,7 +881,7 @@ function othIdxDrillHtml(nm,k){
     const plabel=gran==='day'?'日期':gran==='week'?'周':'月';
     const ps=periods();
     h+='<div class="subhint" style="text-align:left">'+rangeName()+' · '+granName()+'粒度</div>';
-    h+='<table><thead><tr><th>'+plabel+'</th><th>净申购(亿元)</th><th>份额增减(亿份)</th><th>份额存量(亿份)</th></tr></thead><tbody>';
+    h+='<table class="etfdd"><thead><tr><th>'+plabel+'</th>'+ETHD('净申购(亿元)','净申购(亿)')+ETHD('份额增减(亿份)','增减(亿份)')+ETHD('份额存量(亿份)','存量(亿份)')+'</tr></thead><tbody>';
     ps.forEach(p=>{
       let v=null,sc=null,ss=null;
       p.dates.forEach(d=>{
@@ -896,11 +907,13 @@ function othIdxDrillHtml(nm,k){
 /* 按 ETF：表头居中、内容中文左对齐、指数名蓝色、列宽紧凑 */
 /* 按ETF：全部股票型 ETF（RANK 1401 只）按净申购统一排序，默认前 50 + 「更多」逐批；
    类别随 activeKeys 过滤，宽基「其他宽基」54 只与其他 ETF 一起参与排序、不再单列。 */
+/* 逐日明细表头：桌面用全称、手机用简称，避免最后一列被挤掉（「份额存量(亿份)」→「存量(亿份)」） */
+function ETHD(longTxt,shortTxt){return '<th><span class="h-long">'+longTxt+'</span><span class="h-short">'+shortTxt+'</span></th>';}
 function etfRankDrillHtml(x){
   const plabel=gran==='day'?'日期':gran==='week'?'周':'月';
   let h='<tr class="subrow"><td colspan="15"><div class="subin"><div class="subhint" style="text-align:left">'+x.n+'（'+x.c+'） · '+(x.idx||'—')+' · '+rangeName()+' · '+granName()+'粒度（'+plabel+'净申购 / 份额增减为区间累加，份额存量取周期末）</div>';
   const SER=etfDrillSeries(x.c);
-  h+='<table><thead><tr><th>'+plabel+'</th><th>净申购(亿元)</th><th>份额增减(亿份)</th><th>份额存量(亿份)</th></tr></thead><tbody>';
+  h+='<table class="etfdd"><thead><tr><th>'+plabel+'</th>'+ETHD('净申购(亿元)','净申购(亿)')+ETHD('份额增减(亿份)','增减(亿份)')+ETHD('份额存量(亿份)','存量(亿份)')+'</tr></thead><tbody>';
   if(!SER){
     const bad=!!(ETFDRILL[x.c]&&ETFDRILL[x.c].err);
     if(!bad)ensureEtfDrill(x.c).catch(()=>{});
