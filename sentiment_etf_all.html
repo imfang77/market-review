@@ -793,7 +793,19 @@ function etfRows(k){
 }
 function idxRows(k){
   if(k==='bidx'){
-    if(IDX13&&IDX13.idx13&&IDX13.idx13.length)return IDX13.idx13.map(x=>({name:x.n,n:x.cnt,size:x.sh,net:x.net,chg:x.chg,cat:k}));
+    /* 12-02 三次：取消「其他宽基」打包行 —— 用户要求全部宽基指数明细直接平铺。
+       13 个主指数（IDX13.idx13）+ 10 个其他宽基（IDX13.oth10，原打包行拆开）合并成一张表，
+       按当日净申购降序排列（数值缺失的排末尾）。 */
+    const A=(IDX13&&IDX13.idx13)||[], B=(IDX13&&IDX13.oth10)||[];
+    if(A.length){
+      return A.concat(B)
+        .map(x=>({name:x.n,n:x.cnt,size:x.sh,net:x.net,chg:x.chg,cat:k}))
+        .sort((a,b)=>{
+          const x=(a.net===null||a.net===undefined)?-Infinity:Number(a.net);
+          const y=(b.net===null||b.net===undefined)?-Infinity:Number(b.net);
+          return y-x;
+        });
+    }
     return BIDX.map(x=>({name:x[0],n:x[1],size:x[2],net:x[3],cat:k}));
   }
   if(k==='theme')return TH.map(x=>({name:x[0],n:x[1],size:x[2],net:x[3],cat:k}));
@@ -1109,15 +1121,10 @@ function renderIdx(){
         '<td class="'+cls(r.net)+'">'+f(r.net)+'</td><td class="'+cls(cv)+'">'+f(cv)+'</td><td>'+(r.size||0).toFixed(2)+'</td><td>'+r.n+'</td><td>'+pill(k)+'</td></tr>';
       if(expanded&&expanded.type==='imain'&&expanded.k===k&&expanded.i===ri)h+=drillIdxHtml(r.name,r.net,k);
     });
-    if(k==='bidx'){
-      const O=othAgg(), ri=99;
-      h+='<tr class="idxmain othidx" data-k="'+k+'" data-n="其他宽基" data-i="'+ri+'" style="background:#faf5ff"><td class="l"><span class="lk" style="color:#7c3aed">其他宽基</span><span style="font-size:11px;color:#9aa4b2;margin-left:5px">'+O.n+' 个指数</span></td>'+
-        '<td class="'+cls(O.net)+'">'+f(O.net)+'</td><td class="'+cls(O.chg)+'">'+f(O.chg)+'</td><td>'+O.sh.toFixed(2)+'</td><td>'+O.cnt+'</td><td>'+pill(k)+'</td></tr>';
-      if(expanded&&expanded.type==='imain'&&expanded.k===k&&expanded.i===ri)h+=othIndexLayer(k);
-    }
   });
   const T=(IDX13&&IDX13.total)||{};
-  $('#flowNote').innerHTML='按指数口径：13 个主指数 + 其他宽基（'+othAgg().n+' 个指数打包），合计 '+(T.net!==undefined?f(T.net):'—')+' 亿 / '+(T.cnt||385)+' 只，与全市场宽基总量一致；份额存量与 ETF 数为该指数全部成分汇总；当日份额增减＝该指数全部成分 ETF 份额差分（全市场重算）。'+
+  const _nb=((IDX13&&IDX13.idx13)||[]).length, _no=((IDX13&&IDX13.oth10)||[]).length;
+  $('#flowNote').innerHTML='按指数口径：'+(_nb+_no||23)+' 个宽基指数全部平铺（'+_nb+' 个主指数 + '+_no+' 个其他宽基，已取消「其他宽基」打包行），按当日净申购降序，合计 '+(T.net!==undefined?f(T.net):'—')+' 亿 / '+(T.cnt||385)+' 只，与全市场宽基总量一致；份额存量与 ETF 数为该指数全部成分汇总；当日份额增减＝该指数全部成分 ETF 份额差分（全市场重算）。'+
     '行业主题行的当日净申购取当日定稿快照（TH），与点开「按日期」下钻的逐日序列（IDXD.idxNet）同源，两者当日值必然相等。';
   return h+'</tbody>';
 }
