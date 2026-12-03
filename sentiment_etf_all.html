@@ -334,6 +334,24 @@ details.etf-desc2 b{color:#1e293b}
   .legend .lgrow .lggrp{gap:5px}
   .legend .lgrow{gap:4px 6px}
 }
+
+/* 2026-12-03：页面底部「生成整页图」两个按钮（图形版 / 表格版） */
+.figsec{margin:14px 28px 0;padding:14px 0 6px}
+.figbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.figbar2{margin-top:9px;padding-top:9px;border-top:1px dashed #eef0f3}
+.figbar .figlbl{font-size:12px;color:#475569;font-weight:700;flex:0 0 94px}
+.figbtn{font-size:12.5px;color:#0f172a;background:#fff;border:1px solid #dbe2ec;border-radius:8px;padding:6px 14px;cursor:pointer;font-family:inherit}
+.figbtn:hover{border-color:#c8102e;color:#c8102e}
+.figbtn.on{background:#c8102e;color:#fff;border-color:#c8102e}
+.fighint{font-size:11.5px;color:#868e96;line-height:1.6}
+.figview{margin-top:10px;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
+.fighead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;background:#f8fafc;border-bottom:1px solid #e5e7eb;font-size:12px;color:#334155;font-weight:700}
+.figact{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:400}
+.figact a{color:#2f6bff;text-decoration:none}
+.figact button{font-size:12px;padding:2px 10px}
+.figview img{display:block;width:100%;height:auto;background:#fff}
+.figerr{padding:14px;font-size:12.5px;color:#c8102e;line-height:1.7}
+@media(max-width:820px){.fighint{font-size:11px}.figbtn{padding:6px 11px}.figsec{margin:12px 10px 0}.figbar .figlbl{flex:0 0 auto}}
 </style></head><body><div class="wrap">
 <div class="hd"><h1>全部股票型 ETF 净申购</h1><span class="sub">调试中 · 三层分类（宽基 / 行业主题 / 策略）· 一级市场净申购</span></div>
 <div class="chartcard">
@@ -367,6 +385,18 @@ details.etf-desc2 b{color:#1e293b}
   </div>
   <div class="tw"><table id="ctbl"></table></div>
   <div class="note">净申购单位 亿元（份额单位 亿份）。净申购＝区间内该指数全部成分 ETF 一级市场申赎净额累加；区间涨跌＝末收盘÷期初收盘−1；周期按交易日回溯。</div>
+</div>
+</div>
+<div class="figsec" id="figSec">
+<div class="figbar"><span class="figlbl">生成整页图：</span>
+<button class="figbtn" type="button" data-fig="graph">图形版</button>
+<button class="figbtn" type="button" data-fig="table">表格版</button>
+<span class="fighint">四周期＋末尾两组月度追踪（宽基指数／行业主题）；两版仅四周期区块的呈现方式不同，月度追踪相同</span></div>
+<div class="figview" id="figView" hidden>
+<div class="fighead"><span id="figTitle"></span>
+<span class="figact"><a id="figOpen" href="#" target="_blank" rel="noopener">新窗口</a><a id="figDl" href="#" download>下载PNG</a><button class="figbtn" type="button" id="figClose">收起</button></span></div>
+<div id="figErr" class="figerr" hidden></div>
+<img id="figImg" alt="ETF净申购整页长图" src="" hidden>
 </div>
 </div>
 </div>
@@ -1919,4 +1949,38 @@ loadMembers().then(()=>{renderAll();renderChg();}).catch(()=>{});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&window._lsActive())exit();});
   window.addEventListener('resize',function(){if(window._lsActive())layout();});
 })();
-</script></body></html>
+</script>
+<script>
+/* 2026-12-03：底部「生成整页图」——图形版/表格版整页长图（夜间流水线产出的 PNG） */
+(function(){
+  var V=(typeof HIST!=='undefined'&&HIST&&HIST.dates&&HIST.dates.length)?HIST.dates[HIST.dates.length-1]:'';
+  var M={graph:['etf_daily_fig_graph.png','图形版 · 四周期横条图＋月度追踪'],
+         table:['etf_daily_fig_table.png','表格版 · 四周期 TOP10 表＋月度追踪']};
+  var view=document.getElementById('figView'),img=document.getElementById('figImg'),
+      ttl=document.getElementById('figTitle'),op=document.getElementById('figOpen'),
+      dl=document.getElementById('figDl'),err=document.getElementById('figErr'),
+      close=document.getElementById('figClose'),btns=document.querySelectorAll('.figbtn[data-fig]');
+  if(!view||!img)return;
+  function url(k){return M[k][0]+(V?'?v='+V:'');}
+  function show(k){
+    var u=url(k),i;
+    for(i=0;i<btns.length;i++)btns[i].classList.toggle('on',btns[i].getAttribute('data-fig')===k);
+    if(window.innerWidth<820){window.open(u,'_blank');return;}
+    view.hidden=false;err.hidden=true;img.hidden=true;
+    ttl.textContent=V?('整页图 · '+M[k][1]+' · '+V):('整页图 · '+M[k][1]);
+    op.setAttribute('href',u);dl.setAttribute('href',u);
+    img.onload=function(){img.hidden=false;err.hidden=true;};
+    img.onerror=function(){img.hidden=true;err.hidden=false;
+      err.textContent='今日整页图尚未生成（每日夜间流水线 23:30 后产出，生成后刷新本页即可）。';};
+    img.setAttribute('src',u);
+  }
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener('click',function(){show(this.getAttribute('data-fig'));});
+  }
+  close.addEventListener('click',function(){
+    var i;view.hidden=true;img.hidden=true;
+    for(i=0;i<btns.length;i++)btns[i].classList.remove('on');
+  });
+})();
+</script>
+</body></html>
