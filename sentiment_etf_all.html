@@ -1954,6 +1954,9 @@ loadMembers().then(()=>{renderAll();renderChg();}).catch(()=>{});
 /* 2026-12-03：底部「生成整页图」——图形版/表格版整页长图（夜间流水线产出的 PNG） */
 (function(){
   var V=(typeof HIST!=='undefined'&&HIST&&HIST.dates&&HIST.dates.length)?HIST.dates[HIST.dates.length-1]:'';
+  /* 2026-12-03：长图的缓存戳不能用日期（换图时日期不变 → 浏览器继续用旧图），
+     改由 _build_etf_long_figs.py 每次出图后注入两张 PNG 内容的短哈希，换图即变。 */
+  var FIGV='b72c6c8e';
   var M={graph:['etf_daily_fig_graph.png','图形版 · 四周期横条图＋月度追踪'],
          table:['etf_daily_fig_table.png','表格版 · 四周期 TOP10 表＋月度追踪']};
   var view=document.getElementById('figView'),img=document.getElementById('figImg'),
@@ -1963,7 +1966,7 @@ loadMembers().then(()=>{renderAll();renderChg();}).catch(()=>{});
       close=document.getElementById('figClose'),btns=document.querySelectorAll('.figbtn[data-fig]');
   var MAILTO='15921225949@139.com';
   if(!view||!img)return;
-  function url(k){return M[k][0]+(V?'?v='+V:'');}
+  function url(k){var t=(V?V:'')+(FIGV?'-'+FIGV:'');return M[k][0]+(t?'?v='+t:'');}
   function absUrl(u){try{return new URL(u,location.href).href;}catch(e){return u;}}
   function mailBody(k){
     return 'ETF 净申购日报整页长图（'+(V||'今日')+'）\n\n'
