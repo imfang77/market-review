@@ -394,7 +394,7 @@ details.etf-desc2 b{color:#1e293b}
 <span class="fighint">四周期＋末尾两组月度追踪（宽基指数／行业主题）；两版仅四周期区块的呈现方式不同，月度追踪相同</span></div>
 <div class="figview" id="figView" hidden>
 <div class="fighead"><span id="figTitle"></span>
-<span class="figact"><a id="figOpen" href="#" target="_blank" rel="noopener">新窗口</a><a id="figDl" href="#" download>下载PNG</a><button class="figbtn" type="button" id="figClose">收起</button></span></div>
+<span class="figact"><a id="figOpen" href="#" target="_blank" rel="noopener">新窗口</a><a id="figDl" href="#" download>下载PNG</a><button class="figbtn" type="button" id="figMail" title="把当前这一版整页图的直链发到 15921225949@139.com">发送到邮箱</button><button class="figbtn" type="button" id="figClose">收起</button></span></div>
 <div id="figErr" class="figerr" hidden></div>
 <img id="figImg" alt="ETF净申购整页长图" src="" hidden>
 </div>
@@ -1959,11 +1959,23 @@ loadMembers().then(()=>{renderAll();renderChg();}).catch(()=>{});
   var view=document.getElementById('figView'),img=document.getElementById('figImg'),
       ttl=document.getElementById('figTitle'),op=document.getElementById('figOpen'),
       dl=document.getElementById('figDl'),err=document.getElementById('figErr'),
+      mail=document.getElementById('figMail'),cur='graph',
       close=document.getElementById('figClose'),btns=document.querySelectorAll('.figbtn[data-fig]');
+  var MAILTO='15921225949@139.com';
   if(!view||!img)return;
   function url(k){return M[k][0]+(V?'?v='+V:'');}
+  function absUrl(u){try{return new URL(u,location.href).href;}catch(e){return u;}}
+  function mailBody(k){
+    return 'ETF 净申购日报整页长图（'+(V||'今日')+'）\n\n'
+      +'版本：'+M[k][1]+'\n'
+      +'图片直链（点开可直接查看、长按或右键可保存）：\n'+absUrl(url(k))+'\n\n'
+      +'页面入口：'+absUrl(location.pathname.split('/').pop()||'sentiment_etf_all.html')+'\n\n'
+      +'※ 免责声明：本图仅为公开数据的统计与呈现，不构成任何投资建议或买卖依据；'
+      +'数据可能存在延迟、缺失或口径差异，ETF 过往净申购与业绩不代表未来表现，据此操作风险自负。';
+  }
   function show(k){
     var u=url(k),i;
+    cur=k;
     for(i=0;i<btns.length;i++)btns[i].classList.toggle('on',btns[i].getAttribute('data-fig')===k);
     if(window.innerWidth<820){window.open(u,'_blank');return;}
     view.hidden=false;err.hidden=true;img.hidden=true;
@@ -1980,6 +1992,20 @@ loadMembers().then(()=>{renderAll();renderChg();}).catch(()=>{});
   close.addEventListener('click',function(){
     var i;view.hidden=true;img.hidden=true;
     for(i=0;i<btns.length;i++)btns[i].classList.remove('on');
+  });
+  /* 2026-12-03：把当前这一版整页图的直链发到固定邮箱（mailto 唤起邮件客户端，同时把直链复制到剪贴板兜底） */
+  function mailHref(k){
+    return 'mailto:'+MAILTO
+      +'?subject='+encodeURIComponent('ETF净申购日报 · '+M[k][1]+(V?' · '+V:''))
+      +'&body='+encodeURIComponent(mailBody(k));
+  }
+  window.__figMailHref=mailHref;
+  if(mail)mail.addEventListener('click',function(){
+    var k=cur,u=absUrl(url(k)),old=mail.textContent;
+    try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u);}catch(e){}
+    mail.textContent='已唤起邮件 · 直链已复制';
+    setTimeout(function(){mail.textContent=old;},2800);
+    window.location.href=mailHref(k);
   });
 })();
 </script>
