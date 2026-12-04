@@ -391,7 +391,7 @@ details.etf-desc2 b{color:#1e293b}
 <div class="figbar"><span class="figlbl">生成整页图：</span>
 <button class="figbtn" type="button" data-fig="graph">日报</button>
 <button class="figbtn" type="button" data-fig="table">月报</button>
-<span class="fighint">日报＝当日＋10日按类别拆分（宽基／行业／策略，图＋表）；月报＝20日拆分＋宽基/行业月度追踪＋近一年按月整理</span></div>
+<span class="fighint">日报＝当日＋10日按类别拆分（宽基／行业／策略，列出全部分组）＋10日每日与累计走势；月报＝20日拆分＋宽基/行业月度追踪＋近一年按月整理</span></div>
 <div class="figview" id="figView" hidden>
 <div class="fighead"><span id="figTitle"></span>
 <span class="figact"><a id="figOpen" href="#" target="_blank" rel="noopener">新窗口</a><a id="figDl" href="#" download>下载PNG</a><button class="figbtn" type="button" id="figMail" title="把当前这一版整页图的直链发到 15921225949@139.com">发送到邮箱</button><button class="figbtn" type="button" id="figClose">收起</button></span></div>
@@ -1956,9 +1956,9 @@ loadMembers().then(()=>{renderAll();renderChg();}).catch(()=>{});
   var V=(typeof HIST!=='undefined'&&HIST&&HIST.dates&&HIST.dates.length)?HIST.dates[HIST.dates.length-1]:'';
   /* 2026-12-03：长图的缓存戳不能用日期（换图时日期不变 → 浏览器继续用旧图），
      改由 _build_etf_long_figs.py 每次出图后注入两张 PNG 内容的短哈希，换图即变。 */
-  var FIGV='7859260b';
-  var M={graph:['etf_daily_fig_graph.png','日报 · 当日及10日按类别拆分（图＋表）'],
-         table:['etf_daily_fig_table.png','月报 · 20日拆分＋月度追踪＋按月整理']};
+  var FIGV='c095a2c1';
+  var M={graph:['etf_daily_fig_graph.png','日报 · 当日及10日按类别拆分（全部分组）＋10日走势'],
+         table:['etf_daily_fig_table.png','月报 · 20日拆分（全部分组）＋月度追踪＋按月整理']};
   var view=document.getElementById('figView'),img=document.getElementById('figImg'),
       ttl=document.getElementById('figTitle'),op=document.getElementById('figOpen'),
       dl=document.getElementById('figDl'),err=document.getElementById('figErr'),
