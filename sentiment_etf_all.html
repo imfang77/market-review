@@ -1956,7 +1956,7 @@ loadMembers().then(()=>{renderAll();renderChg();}).catch(()=>{});
   var V=(typeof HIST!=='undefined'&&HIST&&HIST.dates&&HIST.dates.length)?HIST.dates[HIST.dates.length-1]:'';
   /* 2026-12-03：长图的缓存戳不能用日期（换图时日期不变 → 浏览器继续用旧图），
      改由 _build_etf_long_figs.py 每次出图后注入两张 PNG 内容的短哈希，换图即变。 */
-  var FIGV='54cbd857';
+  var FIGV='de2cbe8c';
   var M={graph:['etf_daily_fig_graph.png','日报 · 当日及10日按类别拆分（全部分组）＋10日走势'],
          table:['etf_daily_fig_table.png','月报 · 20日拆分（全部分组）＋月度追踪＋按月整理']};
   var view=document.getElementById('figView'),img=document.getElementById('figImg'),
