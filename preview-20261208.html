@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>2026-12-8 周二 A股复盘  · 恐贪指数 28.9 · 中性</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#eef1f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#2d3436}
+  .card{max-width:480px;margin:14px auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+  .hd{background:linear-gradient(135deg,#0984e3,#6c5ce7);color:#fff;padding:18px 20px}
+  .hd h1{margin:0;font-size:clamp(16px,5vw,21px);font-weight:800;white-space:nowrap;letter-spacing:-.3px;overflow:hidden}
+  .ct-fg{font-size:11px;font-weight:600;color:rgba(255,255,255,.92);margin-left:6px}
+  .sec{padding:16px 18px;border-bottom:1px solid #f0f1f3}
+  .sec:last-child{border-bottom:none}
+  .sec-h{font-size:14px;font-weight:800;color:#0984e3;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+  .sec-h::before{content:"";width:4px;height:14px;background:#0984e3;border-radius:2px}
+  .gauge-wrap{background:#f8f9fb;border-radius:12px;padding:6px 0}
+  ul.concl{margin:0;padding-left:18px;font-size:13px;line-height:1.7}
+  ul.concl li{margin:4px 0}
+  .seg{margin:10px 0}
+  .seg-h{font-size:13px;font-weight:800;color:#2d3436;background:#eef3fb;border-left:4px solid #0984e3;padding:5px 10px;border-radius:4px;margin-bottom:8px}
+  .ml{background:#f8f9fb;border-radius:10px;padding:9px 10px;margin:8px 0}
+  .ml-name{font-size:14px;font-weight:700;margin-bottom:4px;color:#c0392b}
+  .ml-meta{font-size:11px;color:#636e72;font-weight:500;margin-left:6px}
+  .ml-desc{font-size:11.5px;line-height:1.55;color:#4b5563;background:#fff;border-radius:8px;padding:7px 9px;margin:5px 0}
+  .ml-seg{margin:4px 0;line-height:1.6}
+  .seg-dot{color:#2d3436;font-weight:700;margin-right:5px}
+  .seg-lab{color:#2d3436;font-weight:700;margin-right:1px}
+  .ld-tbl{width:100%;border-collapse:collapse;margin:7px 0 2px;font-size:11px;table-layout:fixed}
+  .ld-tbl th,.ld-tbl td{border:1px solid #e3e8ef;padding:4px 3px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ld-tbl th{background:#eef3fb;color:#0984e3;font-weight:700}
+  .ld-tbl td.ld-cat{background:#f3f7fd;color:#2d3436;font-weight:600;text-align:left;white-space:nowrap}
+  .ld-empty{font-size:11px;color:#b2bec3;text-align:center;padding:6px 0}
+  .tech-sub{font-size:12.5px;font-weight:800;color:#2d3436;margin:9px 0 3px;text-align:center}
+  .mini-tbl{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:12px}
+  .mini-tbl th,.mini-tbl td{border:1px solid #e3e8ef;padding:5px 7px;white-space:nowrap}
+  .mini-tbl th{background:#eef3fb;color:#0984e3;font-weight:700;font-size:11.5px;text-align:center}
+  .mini-tbl td{text-align:center}
+  .mini-tbl td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .mini-tbl td:first-child{font-weight:600;color:#2d3436}
+  .mini-tbl .subcode{font-size:10px;color:#636e72;font-weight:500}
+  ul.tech{margin:0;padding-left:16px;font-size:12.5px;line-height:1.75}
+  .ft{padding:14px 18px;background:#fafbfc;font-size:12px;color:#636e72;line-height:1.8;text-align:center}
+  .ft a{color:#0984e3;text-decoration:none;font-weight:700;font-size:13px}
+  .fg-card{background:#f8f9fb;border-radius:10px;padding:10px 12px;margin:2px 0}
+  .fg-top{display:flex;align-items:baseline;gap:8px}
+  .fg-num{font-size:26px;font-weight:800;color:#2d3436;line-height:1}
+  .fg-level{font-size:13px;font-weight:700;color:#0984e3}
+  .fg-desc{font-size:11px;color:#636e72;margin-top:6px;line-height:1.5}
+  .empty{color:#b2bec3;font-size:13px;text-align:center;padding:14px}
+  /* 市场脉搏：融资余额 / 涨跌家数（各一行，手机不折行） */
+  .pulse{background:#f8f9fb;border:1px solid #eef1f5;border-radius:10px;padding:8px 10px;margin:10px 0 2px}
+  .pl-row{display:flex;flex-wrap:nowrap;align-items:baseline;white-space:nowrap;overflow:hidden;font-size:12px;line-height:1.95;font-variant-numeric:tabular-nums}
+  .pl-k{color:#636e72;font-size:11.5px;font-weight:700;margin-right:4px;flex-shrink:0}
+  .pl-v{font-size:13px;font-weight:800;color:#2d3436;font-variant-numeric:tabular-nums;margin-right:2px}
+  .pl-sep{color:#dfe6e9;margin:0 4px;font-weight:400}
+  .pl-x{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+  .pl-x.up{color:#d63031}
+  .pl-x.down{color:#00b894}
+  .pl-x.flat{color:#b2bec3}
+  .pl-x.mut{color:#636e72;font-weight:500}
+  .pl-dt{color:#b2bec3;font-size:11px;font-variant-numeric:tabular-nums;margin-left:auto}
+  .pl-ar{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:3px}
+  .pl-ar.up{color:#d63031}
+  .pl-ar.down{color:#00b894}
+  .pl-ar.flat{color:#b2bec3}
+</style></head>
+<body>
+<div class="card">
+  <div class="hd">
+    <h1>2026-12-8 周二 A股复盘<span class="ct-fg"> · 恐贪指数 28.9 · 中性</span></h1>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">当日核心结论</div>
+    <ul class="concl"><li>市场：涨跌 4879/306 · 涨停 111只 · 成交 1.56万亿</li><li>三大指数全线上涨，沪指 +1.08% 报 3639.59，深成指 +1.59%、创业板指 +1.51%、科创50 +2.85%、中证全指 +1.88%</li><li>两市成交约 1.56万亿，市场成交维持高位</li><li>军工 / 机械 领涨，当日主线资金主要集中于信创等方向</li></ul>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">5-20日主线（核心 · 9 · 通达信401板块口径）</div>
+    <div class="seg">
+    <div class="seg-h">5日主线（按5日涨幅）</div>
+    <div class="ml">
+      <div class="ml-name">渔业 <span class="ml-meta">5日 +13.81%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：东方海洋（上游·水产养殖）；核心梯队：獐子岛（上游·水产养殖）、中水渔业（上游·水产养殖）、国联水产（上游·水产养殖）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 1（前 0.2%），相对中证全指跑赢 +5.34 个百分点，核心个股近5日累计成交约 54 亿，领涨股 东方海洋 近5日涨 +37.41%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>东方海洋</td><td>好当家</td><td>国联水产</td><td>中水渔业</td><td>獐子岛</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>东方海洋</td><td>好当家</td><td>中水渔业</td><td>国联水产</td><td>獐子岛</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>东方海洋</td><td>獐子岛</td><td>中水渔业</td><td>国联水产</td><td>大湖股份</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">红黄酒 <span class="ml-meta">5日 +12.02%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：百润股份（下游·白酒啤酒）、会稽山（下游·白酒啤酒）；核心梯队：古越龙山（下游·白酒啤酒）、张  裕Ａ（下游·白酒啤酒）、金枫酒业（下游·白酒啤酒）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 2（前 0.5%），相对中证全指跑赢 +3.55 个百分点，核心个股近5日累计成交约 31 亿，领涨股 会稽山 近5日涨 +19.31%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>百润股份</td><td>会稽山</td><td>张  裕Ａ</td><td>古越龙山</td><td>*ST尼雅</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>会稽山</td><td>古越龙山</td><td>百润股份</td><td>金枫酒业</td><td>张  裕Ａ</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>会稽山</td><td>百润股份</td><td>古越龙山</td><td>张  裕Ａ</td><td>金枫酒业</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">啤酒 <span class="ml-meta">5日 +7.81%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：青岛啤酒（下游·啤酒）、燕京啤酒（下游·啤酒）；核心梯队：重庆啤酒（下游·啤酒）、珠江啤酒（下游·啤酒）、惠泉啤酒（下游·啤酒）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 3（前 0.7%），相对中证全指跑赢 -0.66 个百分点，核心个股近5日累计成交约 15 亿，领涨股 燕京啤酒 近5日涨 +12.61%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>青岛啤酒</td><td>燕京啤酒</td><td>重庆啤酒</td><td>珠江啤酒</td><td>永顺泰</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>青岛啤酒</td><td>燕京啤酒</td><td>重庆啤酒</td><td>惠泉啤酒</td><td>珠江啤酒</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>燕京啤酒</td><td>重庆啤酒</td><td>青岛啤酒</td><td>珠江啤酒</td><td>惠泉啤酒</td></tr>
+    </tbody>
+  </table>
+    </div>
+  </div><div class="seg">
+    <div class="seg-h">10日主线（按10日涨幅）</div>
+    <div class="ml">
+      <div class="ml-name">财税数字化 <span class="ml-meta">10日 +17.90%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：电科网安（中游·IT设备）、四川长虹（下游·电视）；核心梯队：神州信息（中游·行业应用软件）、东华软件（中游·行业应用软件）、旋极信息（中游·行业应用软件）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 1（前 0.2%），相对中证全指跑赢 +2.08 个百分点，核心个股近5日累计成交约 283 亿，领涨股 电科网安 近5日涨 +53.49%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>四川长虹</td><td>软通动力</td><td>润和软件</td><td>用友网络</td><td>中国软件</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>四川长虹</td><td>润和软件</td><td>旋极信息</td><td>电科网安</td><td>慧博云通</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>慧博云通</td><td>电科网安</td><td>四川长虹</td><td>神州信息</td><td>天源迪科</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">华为算力 <span class="ml-meta">10日 +17.82%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：神州信息（中游·行业应用软件）、拓维信息（中游·云软件）、盛合晶微（中游·半导体）；核心梯队：常山北明（中游·行业应用软件）、兴图新科（中游·军工电子）、四川长虹（下游·电视）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 2（前 0.5%），相对中证全指跑赢 +2.15 个百分点，核心个股近5日累计成交约 470 亿，领涨股 神州信息 近5日涨 +45.24%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>盛合晶微</td><td>科大讯飞</td><td>大华股份</td><td>高德红外</td><td>拓维信息</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>拓维信息</td><td>常山北明</td><td>四川长虹</td><td>神州数码</td><td>盛合晶微</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>常山北明</td><td>拓维信息</td><td>盛合晶微</td><td>四川长虹</td><td>智明达</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">数字货币 <span class="ml-meta">10日 +17.80%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：润和软件（中游·行业应用软件）、电科网安（中游·IT设备）、浙商银行（金融地产·银行）；核心梯队：神州信息（中游·行业应用软件）、三未信安（中游·IT设备）、格尔软件（中游·基础软件）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 3（前 0.7%），相对中证全指跑赢 +3.45 个百分点，核心个股近5日累计成交约 251 亿，领涨股 电科网安 近5日涨 +53.49%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>浙商银行</td><td>中油资本</td><td>小商品城</td><td>芯原股份</td><td>紫光国微</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>润和软件</td><td>旋极信息</td><td>移远通信</td><td>电科网安</td><td>神州信息</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>三未信安</td><td>证通电子</td><td>格尔软件</td><td>电科网安</td><td>神州信息</td></tr>
+    </tbody>
+  </table>
+    </div>
+  </div><div class="seg">
+    <div class="seg-h">20日主线（按20日涨幅）</div>
+    <div class="ml">
+      <div class="ml-name">渔业 <span class="ml-meta">20日 +18.87%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：东方海洋（上游·水产养殖）；核心梯队：獐子岛（上游·水产养殖）、中水渔业（上游·水产养殖）、国联水产（上游·水产养殖）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 1（前 0.2%），相对中证全指跑赢 +15.24 个百分点，核心个股近5日累计成交约 54 亿，领涨股 东方海洋 近5日涨 +37.41%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>东方海洋</td><td>好当家</td><td>国联水产</td><td>中水渔业</td><td>獐子岛</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>东方海洋</td><td>好当家</td><td>中水渔业</td><td>国联水产</td><td>獐子岛</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>好当家</td><td>獐子岛</td><td>东方海洋</td><td>国联水产</td><td>中水渔业</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">啤酒 <span class="ml-meta">20日 +9.59%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：青岛啤酒（下游·啤酒）、燕京啤酒（下游·啤酒）；核心梯队：重庆啤酒（下游·啤酒）、珠江啤酒（下游·啤酒）、惠泉啤酒（下游·啤酒）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 2（前 0.5%），相对中证全指跑赢 +9.24 个百分点，核心个股近5日累计成交约 15 亿，领涨股 燕京啤酒 近5日涨 +12.61%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>青岛啤酒</td><td>燕京啤酒</td><td>重庆啤酒</td><td>珠江啤酒</td><td>永顺泰</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>青岛啤酒</td><td>燕京啤酒</td><td>重庆啤酒</td><td>惠泉啤酒</td><td>珠江啤酒</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>燕京啤酒</td><td>重庆啤酒</td><td>青岛啤酒</td><td>珠江啤酒</td><td>*ST西发</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">乳制品 <span class="ml-meta">20日 +7.56%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：伊利股份（下游·乳制品）、品渥食品（下游·乳制品）；核心梯队：妙可蓝多（下游·乳制品）、贝因美（下游·乳制品）、均瑶健康（下游·乳制品）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 3（前 0.7%），相对中证全指跑赢 +7.26 个百分点，核心个股近5日累计成交约 48 亿，领涨股 品渥食品 近5日涨 +18.34%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>伊利股份</td><td>新乳业</td><td>妙可蓝多</td><td>光明乳业</td><td>一鸣食品</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>伊利股份</td><td>妙可蓝多</td><td>阳光乳业</td><td>一鸣食品</td><td>品渥食品</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>新乳业</td><td>伊利股份</td><td>妙可蓝多</td><td>贝因美</td><td>天润乳业</td></tr>
+    </tbody>
+  </table>
+    </div>
+  </div>
+    <div class="pulse"><div class="pl-row"><span class="pl-k">两融</span><span class="pl-x mut">待次日披露后更新</span></div><div class="pl-row">
+      <span class="pl-k">涨跌</span>
+      <span class="pl-x up">4879</span><span class="pl-sep">/</span>
+      <span class="pl-x flat">382</span><span class="pl-sep">/</span>
+      <span class="pl-x down">306</span><span class="pl-sep">·</span>
+      <span class="pl-x mut">总5567</span>
+    </div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">技术面选股 · 当日新增</div>
+    <div class="tech-sub">趋势突破（今日 26 只）</div>
+    <table class="mini-tbl"><thead><tr><th>名称</th><th>代码</th><th>涨幅</th><th>综合评分</th></tr></thead><tbody><tr><td>沪硅产业</td><td>688126</td><td class="num" style="color:#d63031">+7.38%</td><td class="num">89.95</td></tr><tr><td>中航光电</td><td>002179</td><td class="num" style="color:#d63031">+2.30%</td><td class="num">66.84</td></tr><tr><td>山金国际</td><td>000975</td><td class="num" style="color:#d63031">+6.57%</td><td class="num">87.38</td></tr><tr><td>奥比中光-W</td><td>688322</td><td class="num" style="color:#d63031">+14.36%</td><td class="num">88.87</td></tr><tr><td>双环传动</td><td>002472</td><td class="num" style="color:#d63031">+2.49%</td><td class="num">86.58</td></tr><tr><td>润和软件</td><td>300339</td><td class="num" style="color:#d63031">+6.60%</td><td class="num">84.06</td></tr><tr><td>ST人福</td><td>600079</td><td class="num" style="color:#d63031">+4.41%</td><td class="num">82.35</td></tr><tr><td>翰宇药业</td><td>300199</td><td class="num" style="color:#d63031">+5.41%</td><td class="num">86.38</td></tr><tr><td>峰岹科技</td><td>688279</td><td class="num" style="color:#d63031">+12.29%</td><td class="num">79.89</td></tr><tr><td>拓斯达</td><td>300607</td><td class="num" style="color:#d63031">+5.39%</td><td class="num">80.42</td></tr><tr><td>电科网安</td><td>002268</td><td class="num" style="color:#d63031">+10.00%</td><td class="num">94.53</td></tr><tr><td>妙可蓝多</td><td>600882</td><td class="num" style="color:#d63031">+6.33%</td><td class="num">76.10</td></tr><tr><td>神州信息</td><td>000555</td><td class="num" style="color:#d63031">+3.39%</td><td class="num">91.71</td></tr><tr><td>华映科技</td><td>000536</td><td class="num" style="color:#d63031">+2.75%</td><td class="num">92.32</td></tr><tr><td>若羽臣</td><td>003010</td><td class="num" style="color:#d63031">+5.63%</td><td class="num">85.99</td></tr><tr><td>古越龙山</td><td>600059</td><td class="num" style="color:#d63031">+6.83%</td><td class="num">82.08</td></tr><tr><td>金沃股份</td><td>300984</td><td class="num" style="color:#d63031">+11.11%</td><td class="num">97.66</td></tr><tr><td>红太阳</td><td>000525</td><td class="num" style="color:#d63031">+10.10%</td><td class="num">71.22</td></tr><tr><td>日出东方</td><td>603366</td><td class="num" style="color:#d63031">+3.11%</td><td class="num">81.93</td></tr><tr><td>小熊电器</td><td>002959</td><td class="num" style="color:#d63031">+5.13%</td><td class="num">74.49</td></tr><tr><td>华立股份</td><td>603038</td><td class="num" style="color:#d63031">+10.02%</td><td class="num">83.96</td></tr><tr><td>中嘉博创</td><td>000889</td><td class="num" style="color:#d63031">+9.95%</td><td class="num">93.70</td></tr><tr><td>敏芯股份</td><td>688286</td><td class="num" style="color:#d63031">+18.39%</td><td class="num">90.82</td></tr><tr><td>吉大正元</td><td>003029</td><td class="num" style="color:#d63031">+6.08%</td><td class="num">87.90</td></tr><tr><td>阳光乳业</td><td>001318</td><td class="num" style="color:#d63031">+3.28%</td><td class="num">80.71</td></tr><tr><td>华依科技</td><td>688071</td><td class="num" style="color:#d63031">+14.73%</td><td class="num">73.29</td></tr></tbody></table>
+    <div class="tech-sub">净利润断层（新增 0 只）</div>
+    <div class="ld-empty">净利润断层 今日无新增</div>
+    <div class="tech-sub">ETF 5日最强（前 5）</div>
+    <table class="mini-tbl"><thead><tr><th>ETF名称</th><th>ETF代码</th><th>5日涨幅</th></tr></thead><tbody><tr><td>酒ETF鹏华</td><td>sh512690</td><td class="num" style="color:#d63031">+7.97%</td></tr><tr><td>食品饮料ETF华夏</td><td>sh515170</td><td class="num" style="color:#d63031">+5.76%</td></tr><tr><td>金融科技ETF华宝</td><td>sz159851</td><td class="num" style="color:#d63031">+5.66%</td></tr><tr><td>软件ETF国泰</td><td>sh515230</td><td class="num" style="color:#d63031">+5.46%</td></tr><tr><td>消费ETF汇添富</td><td>sz159928</td><td class="num" style="color:#d63031">+5.31%</td></tr></tbody></table>
+  </div>
+
+  <div class="ft">
+    📎 <a href="https://imfang77.github.io/market-review/mainline_concept-20261208.html">完整主线报告 ›</a> ｜ <a href="https://imfang77.github.io/market-review/index.html">详情请看复盘中心</a>
+  </div>
+</div>
+</body></html>
