@@ -30,11 +30,13 @@ td .code { color:#888; font-size:10px; }
 .down { color:#2e7d32; }
 .footer { padding:16px 20px; font-size:12px; color:#777; text-align:center; }
 a { color:#1565c0; }
-.filter-bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:10px 20px; background:#fafbff; border-bottom:1px solid #e3e6ea; font-size:13px; }
-.filter-bar .ft-group { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.filter-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 20px; background:#fafbff; border-bottom:1px solid #e3e6ea; font-size:13px; }
+.filter-bar .ft-group { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 .filter-bar label { color:#495057; }
 .filter-bar select { padding:6px 10px; border:1px solid #ced4da; border-radius:8px; font-size:13px; background:#fff; color:#1a1a2e; max-width:240px; }
-.filter-bar #ftypeSel { width:132px; max-width:132px; }
+.filter-bar #ftypeSel { width:112px; max-width:112px; }
+.filter-bar #kindSel { width:92px; max-width:92px; }
+.filter-bar #periodSel { width:100px; max-width:100px; }
 .filter-bar .info { color:#15527a; font-weight:600; white-space:nowrap; }
 .filter-bar .clear-btn { border:1px solid #90caf9; background:#fff; color:#1565c0; border-radius:6px; padding:5px 12px; font-size:12px; cursor:pointer; }
 .filter-bar .clear-btn:hover { background:#1565c0; color:#fff; }
@@ -43,11 +45,11 @@ a { color:#1565c0; }
 .pager select, .pager button { padding:5px 10px; border:1px solid #ced4da; border-radius:8px; font-size:13px; background:#fff; color:#1a1a2e; cursor:pointer; }
 .pager button:disabled { opacity:.4; cursor:not-allowed; }
 .pager .pager-tip { color:#777; }
-.filter-bar input { padding:6px 10px; border:1px solid #ced4da; border-radius:8px; font-size:13px; background:#fff; color:#1a1a2e; width:160px; }
+.filter-bar input { padding:6px 10px; border:1px solid #ced4da; border-radius:8px; font-size:13px; background:#fff; color:#1a1a2e; width:120px; }
 #tbl th:nth-child(1), #tbl td:nth-child(1){ position:sticky; left:0; z-index:3; background:#fff; white-space:nowrap; max-width:200px; }
 #tbl th:nth-child(2), #tbl td:nth-child(2){ white-space:normal; word-break:break-word; max-width:200px; }
 #tbl thead th:nth-child(1){ z-index:5; background:#eef1f8; }
-@media (max-width:600px){ table{font-size:10.5px;} th,td{padding:5px 6px;} .fund-name{font-size:10.5px; max-width:200px;} .summary{padding:8px 12px; gap:8px; align-items:center;} .summary .kind-split{border-right:1px solid #e8ebf0; padding-right:8px;} .summary .kind-split>div{font-size:10px; line-height:1.4;} .summary .box{flex:1 1 0; min-width:0; align-items:center; text-align:center; padding:4px 6px;} .summary .box .lab{font-size:10px;} .summary .box b{font-size:14px;} .filter-bar{padding:8px 12px; gap:8px;} .filter-bar .ft-group{flex:1 1 100%; flex-wrap:nowrap; gap:8px;} .filter-bar .ft-group label{flex:1 1 0; min-width:0;} .filter-bar .ft-group select{width:100%; max-width:none;} .filter-bar input{width:130px; max-width:140px;} .theme-combo{min-width:130px;max-width:100%} .filter-bar #ftypeSel{width:112px;max-width:112px} .pager{font-size:12px; gap:6px; padding:8px 12px;} .pager select,.pager button{font-size:12px; padding:4px 8px;} }
+@media (max-width:600px){ table{font-size:10.5px;} th,td{padding:5px 6px;} .fund-name{font-size:10.5px; max-width:200px;} .summary{padding:8px 12px; gap:8px; align-items:center;} .summary .kind-split{border-right:1px solid #e8ebf0; padding-right:8px;} .summary .kind-split>div{font-size:10px; line-height:1.4;} .summary .box{flex:1 1 0; min-width:0; align-items:center; text-align:center; padding:4px 6px;} .summary .box .lab{font-size:10px;} .summary .box b{font-size:14px;} .filter-bar{padding:8px 12px; gap:8px;} .filter-bar .ft-group{flex:1 1 100%; flex-wrap:nowrap; gap:8px;} .filter-bar .ft-group label{flex:1 1 0; min-width:0;} .filter-bar .ft-group select{width:100%; max-width:none;} .filter-bar input{width:130px; max-width:140px;} .theme-combo{min-width:130px;max-width:100%} .filter-bar #ftypeSel,.filter-bar #kindSel,.filter-bar #periodSel{width:100%;max-width:none} .pager{font-size:12px; gap:6px; padding:8px 12px;} .pager select,.pager button{font-size:12px; padding:4px 8px;} }
 .filter-bar .info { font-size:12px; }
 .fbtn { display:inline-block; margin-left:3px; font-size:9px; line-height:1; color:#9aa0a6; cursor:pointer; vertical-align:middle; }
 .fbtn:hover, .fbtn.active { color:#4263eb; }
@@ -109,8 +111,8 @@ a { color:#1565c0; }
 </div>
 <label>个股：<input id="stockInput" type="text" placeholder="代码/名称/拼音/首字母" autocomplete="off"></label>
 <label>基金：<input id="fundInput" type="text" placeholder="基金名称" autocomplete="off"></label>
-<span class="info" id="filterInfo"></span>
 <button class="clear-btn" id="clearFilter" type="button">✕ 清除筛选</button>
+<span class="info" id="filterInfo"></span>
 </div>
 <div class="wrap"><table id="tbl"><thead><tr><th class="sortable">个股<span class="fbtn" data-c="0" title="按此列筛选">▾</span></th><th class="sortable">题材<span class="fbtn" data-c="1" title="按此列筛选">▾</span></th><th class="sortable num">当日市值(亿)<span class="fbtn" data-c="2" title="按此列筛选">▾</span></th><th class="sortable num">当日涨幅<span class="fbtn" data-c="3" title="按此列筛选">▾</span></th><th class="sortable num">5日涨幅<span class="fbtn" data-c="4" title="按此列筛选">▾</span></th><th class="sortable num">10日涨幅<span class="fbtn" data-c="5" title="按此列筛选">▾</span></th><th class="sortable num">20日涨幅<span class="fbtn" data-c="6" title="按此列筛选">▾</span></th><th class="sortable">基金名称(变动)<span class="fbtn" data-c="7" title="按此列筛选">▾</span></th><th class="sortable">增减持<span class="fbtn" data-c="8" title="按此列筛选">▾</span></th><th class="sortable num">目前持仓市值(亿)<span class="fbtn" data-c="9" title="按此列筛选">▾</span></th><th class="sortable num">本期变动市值(亿)<span class="fbtn" data-c="10" title="按此列筛选">▾</span></th><th class="sortable num">目前持仓占比<span class="fbtn" data-c="11" title="按此列筛选">▾</span></th><th class="sortable num">本期变动占比<span class="fbtn" data-c="12" title="按此列筛选">▾</span></th><th class="sortable num">目前持仓股数<span class="fbtn" data-c="13" title="按此列筛选">▾</span></th><th class="sortable num">本期变动股数<span class="fbtn" data-c="14" title="按此列筛选">▾</span></th><th class="sortable num">第几大股东<span class="fbtn" data-c="15" title="按此列筛选">▾</span></th><th class="sortable">报告期<span class="fbtn" data-c="16" title="按此列筛选">▾</span></th><th class="sortable">基金类型<span class="fbtn" data-c="17" title="按此列筛选">▾</span></th></tr></thead><tbody id="tbody"></tbody></table></div>
 <div class="pager">
