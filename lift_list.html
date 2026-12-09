@@ -47,6 +47,12 @@ td .code { color:#94a3b8; font-size:9px; }
 .hcell { max-width:196px; white-space:normal; word-break:break-all; line-height:1.4; }
 .scell { max-width:120px; white-space:normal; line-height:1.35; font-size:10.5px; }
 .ldcol { color:#5a6b7b; }
+.lpxcol { color:#0d3b66; }
+.backbar { display:none; align-items:center; gap:10px; padding:7px 18px; background:#e8f1fd; border-bottom:1px solid #b9d4f5; font-size:12.5px; color:#0d3b66; }
+.backbar.show { display:flex; }
+.backbar b { color:#0d47a1; }
+.backbar button { border:1px solid #1565c0; background:#fff; color:#1565c0; border-radius:6px; padding:4px 12px; font-size:12px; cursor:pointer; }
+.backbar button:hover { background:#1565c0; color:#fff; }
 .up { color:#c62828; }
 .down { color:#16803c; }
 .fut { color:#c62828; font-weight:600; }
@@ -127,7 +133,7 @@ td .code { color:#94a3b8; font-size:9px; }
 <button type="button" class="ms-btn" id="catBtn"><span id="catLab">全部类别</span><i>▾</i></button>
 <div class="ms-pop cat-pop" id="catPop">
 <div class="ms-acts"><a id="catAll">全选</a><a id="catInst">仅机构</a><a id="catNone">清空</a></div>
-<label class="ms-item"><input type="checkbox" class="catChk" value="个人" checked><span>个人</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="公募基金" checked><span>公募基金</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="私募·创投·产业基金" checked><span>私募·创投·产业基金</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="券商" checked><span>券商</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="保险·养老金" checked><span>保险·养老金</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="银行·信托" checked><span>银行·信托</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="外资·QFII" checked><span>外资·QFII</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="国资·政府平台" checked><span>国资·政府平台</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="投资·资管机构" checked><span>投资·资管机构</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="产业资本·实业" checked><span>产业资本·实业</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="合伙企业" checked><span>合伙企业</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="其他" checked><span>其他</span></label>
+<label class="ms-item"><input type="checkbox" class="catChk" value="个人"><span>个人</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="公募基金"><span>公募基金</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="私募·创投·产业基金"><span>私募·创投·产业基金</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="券商"><span>券商</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="保险·养老金"><span>保险·养老金</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="银行·信托"><span>银行·信托</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="外资·QFII"><span>外资·QFII</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="国资·政府平台"><span>国资·政府平台</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="投资·资管机构"><span>投资·资管机构</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="产业资本·实业"><span>产业资本·实业</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="合伙企业"><span>合伙企业</span></label><label class="ms-item"><input type="checkbox" class="catChk" value="其他"><span>其他</span></label>
 </div>
 </span>
 </label>
@@ -137,6 +143,7 @@ td .code { color:#94a3b8; font-size:9px; }
 <button class="clear-btn" id="clearBtn" type="button">✕ 清除筛选</button>
 <span class="info" id="info"></span>
 </div>
+<div class="backbar" id="backBar"><span id="backTxt"></span><button type="button" id="backBtn">← 返回股东榜</button></div>
 <div class="wrap"><table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
 <div class="pager">
 <span>每页</span>
@@ -155,10 +162,12 @@ td .code { color:#94a3b8; font-size:9px; }
 <b>解禁日：</b>该批限售股实际上市流通日。红字为尚未到来的日期（未来待解禁），灰字为已过解禁日。<br>
 <b>收盘价（12-09）：</b>该股 <b>2026-12-09</b> 收盘价，取自本地全量日K，北交所由腾讯行情补齐，均无则显示「—」（多为新三板/老三板退市股）。<b>最新市值 = 解禁股数 × 收盘价</b>，是<b>按 12-09 收盘价计算的市值</b>，不是解禁当日市值；解禁日未到的批次同样按该价折算，仅供估算。<br>
 <b>成本价（仅定向增发）：</b>该笔定向增发的<b>实际发行价</b>（东方财富定增报表 <code>RPT_SEO_DETAIL</code> 的发行价格字段），不是估算。取法为「解禁日 − 锁定期 = 上市日」倒推，再匹配定增报表的上市日（±20 天），并用「批次合计股数 = 发行数量」做二次确认，避免同公司多笔定增串号，回填命中率约 95%。<b>成本金额 = 成本价 × 解禁股数</b>。⚠️ <b>成本金额高于最新市值是正常的</b>：说明发行价高于 12-09 收盘价，该批定增目前浮亏；成本价低于收盘价时才浮盈，两者可直接对比。首发原股东、股权激励等其他来源不提供成本（原始取得成本无公开权威口径，不做估算）。<br>
-<b>浮盈金额（仅定向增发）：</b>＝（12-09 收盘价 − 成本价）× 解禁股数，即这批定增股份按最新收盘价计算的<b>浮动盈亏金额</b>；红字为浮盈、绿字为浮亏（颜色遵循 A 股习惯）。它与「最新市值 − 成本金额」结果一致，可互相对账。注意这是<b>按 12-09 收盘价</b>的账面浮盈，不是解禁当日、也不是已实现盈亏。<br>
-<b>股东榜（谁参与定增最多）：</b>筛选栏右侧切到「股东榜」，把当前筛选结果按<b>股东（机构）</b>聚合：同一机构的不同产品（「XX基金-某某1号」）按「-」前的主体名合并为一家，并给出<b>定增笔数</b>（参与了几笔不同的定增，按 公司+上市日 去重）、涉及公司数、产品数、累计获配股数、累计成本金额、累计最新市值、累计浮盈。默认按「定增笔数」降序，点表头可改按成本金额、累计获配股数等排序——你想看「谁参加得多」，按笔数看次数、按成本金额看资金量。<b>点股东名可直接下钻</b>，跳到明细视图并只看这一家的全部记录。<br>
+<b>解禁日收盘价：</b>该股<b>在「解禁日」当天的收盘价</b>，取自通达信 vipdoc 全历史日线（32 字节/根，逐只按「代码＋日期」取），不是最新价。若解禁日停牌或不是交易日，则取<b>该日之前最近一个交易日</b>的收盘价。解禁日尚未到来（未来待解禁）的批次没有这一天的价格，该列显示「—」。<b>该价格与「成本价」同为不复权真实价格</b>（即当天真实成交价，未经除权调整），因此可直接相减。<br>
+<b>浮盈金额（仅定向增发）：</b>＝（<b>解禁日收盘价</b> − 成本价）× 解禁股数，即这批定增股份<b>在解禁那一天、按当日收盘价计算的浮动盈亏金额</b>——回答的是「解禁那一刻是赚是亏、赚亏多少」，属于<b>解禁日口径</b>，不是 12-09 最新价口径。红字为浮盈、绿字为浮亏（颜色遵循 A 股习惯）。解禁日还没到的批次显示「待解禁」（无解禁日收盘价，无法计算）。⚠️ 这不是已实现盈亏，解禁后股价怎么走不影响本列；若想看「按 12-09 最新价的账面盈亏」，用「最新市值 − 成本金额」即可。首发原股东、股权激励等其他来源无成本，本列不提供。<br>
+⚠️ <b>除权说明（重要）：</b>「解禁日收盘价」「成本价」都是<b>不复权的真实价格</b>，未做除权复权调整。若该股在「发行上市 → 解禁」期间发生过送股/转增，股价会在除权日下跳、而股东持股数同比例增加：此时「解禁股数」是<b>送转后的实际股数</b>，用它乘发行价得到的「成本金额」会偏高，直接相减得到的浮盈会偏低（甚至显示为亏损）。分红除息同理（股东收到现金但股价下跳）。本表不做复权调整，遇到大比例送转的样本请以券商软件为准。<br>
+<b>股东榜（谁参与定增最多）：</b>筛选栏右侧切到「股东榜」，把当前筛选结果按<b>股东（机构）</b>聚合：同一机构的不同产品（「XX基金-某某1号」）按「-」前的主体名合并为一家，并给出<b>定增笔数</b>（参与了几笔不同的定增，按 公司+上市日 去重）、涉及公司数、产品数、累计获配股数、累计成本金额、累计最新市值、累计浮盈。默认按「定增笔数」降序，点表头可改按成本金额、累计获配股数等排序——你想看「谁参加得多」，按笔数看次数、按成本金额看资金量。<b>点股东名下钻</b>可直接跳到明细视图并只看这一家的全部记录，此时表格上方会出现<b>蓝色返回条</b>，点「← 返回股东榜」或再点一次「股东榜」即可原样退回（含下钻前的关键词与方案）。注意<b>「累计浮盈」是解禁日口径</b>（逐批按各自解禁日收盘价算），因此<b>只累加已过解禁日的批次</b>，未来待解禁的批次不计入；「累计最新市值」仍是 12-09 最新价口径，两者不要混看。<br>
 <b>机构名归一化：</b>聚合前会剥掉「股份有限公司 / 有限公司」等后缀，以及「基金·资产·投资·资本 + 管理」「资管」的冗余尾巴，让「诺德基金」与「诺德基金管理有限公司」、「华泰资管」与「华泰资产」各自合并为一家。若不归一化，同一家会被拆成两行、笔数被摊薄。<br>
-<b>股东类别：</b>按股东名称关键词自动归类，可在筛选栏「股东类别」下拉里多选（默认全选），对<b>明细与股东榜都生效</b>。共 12 类：个人（2~6 字纯姓名）、公募基金、私募·创投·产业基金（含政府引导基金、各类产业基金、投资类合伙企业）、券商（含券商资管子公司、中金）、保险·养老金（含养老金产品、企业年金计划）、银行·信托、外资·QFII（纯英文名或摩根/高盛/瑞银/安联/香港中央结算等）、国资·政府平台（财政部、国资、国有资本、城投、汇金、国新、国投等）、投资·资管机构（各类投资/资本/资管/控股公司）、产业资本·实业（上市公司及其集团、实业公司）、合伙企业（员工持股、企业管理类合伙）、其他。⚠️ 分类是<b>按名字关键词判定</b>，不是官方口径：「XX投资管理合伙企业」会归入私募·创投，「XX企业管理合伙企业」归合伙企业，边界存在误差，仅作筛选辅助。<br>
+<b>股东类别：</b>按股东名称关键词自动归类，可在筛选栏「股东类别」下拉里多选，对<b>明细与股东榜都生效</b>。<b>默认一个都不勾＝不筛选（等同全部）</b>；想看某一类就直接勾那一类，勾几类就看几类的并集。共 12 类：个人（2~6 字纯姓名）、公募基金、私募·创投·产业基金（含政府引导基金、各类产业基金、投资类合伙企业）、券商（含券商资管子公司、中金）、保险·养老金（含养老金产品、企业年金计划）、银行·信托、外资·QFII（纯英文名或摩根/高盛/瑞银/安联/香港中央结算等）、国资·政府平台（财政部、国资、国有资本、城投、汇金、国新、国投等）、投资·资管机构（各类投资/资本/资管/控股公司）、产业资本·实业（上市公司及其集团、实业公司）、合伙企业（员工持股、企业管理类合伙）、其他。⚠️ 分类是<b>按名字关键词判定</b>，不是官方口径：「XX投资管理合伙企业」会归入私募·创投，「XX企业管理合伙企业」归合伙企业，边界存在误差，仅作筛选辅助。<br>
 <b>锁定期：</b>该批股份的限售月数（东方财富 LOCK_MONTH，常见 6/12/18/24/36 月），不是成本价、也不是金额。<br>
 <b>剩余限售股：</b>该股东在本次解禁<b>之后仍处于限售状态</b>的股数（东方财富 RESIDUAL_LIMITED_SHARES），即「这个股东手里还剩多少股是限售的」（可能来自其他批次或其他来源）。它只统计限售部分；<b>非限售（流通）股数本报表不提供</b>——解禁明细只有限售口径，要拿流通股须另查十大股东 / 股本结构。<br>
 <b>批次家数 / 批次合计：</b>批次家数＝同一个解禁日、同一批解禁里<b>一共涉及几家股东</b>；批次合计＝这批解禁的<b>股数总和</b>（各股东解禁股数之和）。<br>
@@ -170,7 +179,7 @@ td .code { color:#94a3b8; font-size:9px; }
 <div class="footer">数据仅供参考，不构成投资建议 · 数据来源：东方财富限售解禁股东明细 / 东方财富定增报表 / 本地日K与腾讯行情</div>
 <script>
 (function(){
-  var PACKV='17a88263', PACKD='2026-12-09';
+  var PACKV='58ad861b', PACKD='2026-12-09';
   var CO=[], SR=[], R=[], TODAY='2026-12-09';
   var loaded={dx:false,rest:false}, loadingRest=false;
   // f = 原始字段下标；数组顺序即显示顺序
@@ -179,12 +188,12 @@ td .code { color:#94a3b8; font-size:9px; }
     {w:'解禁股数(股)',n:1,f:4},
     {w:'收盘价(12-09)',n:1,f:5},{w:'最新市值(亿元)',n:1,f:6},
     {w:'成本价(元)',n:1,f:8},{w:'成本金额(亿元)',n:1,f:9},
+    {w:'解禁日收盘价',n:1,f:15},{w:'浮盈金额(亿元)',n:1,f:14},
     {w:'锁定期(月)',n:1,f:7},{w:'剩余限售股(股)',n:1,f:10},
     {w:'批次家数',n:1,f:11},{w:'批次合计(股)',n:1,f:12},
     {w:'股份来源',n:0,f:3,c:'sc'},
     {w:'上市日',n:0,f:13},
-    {w:'解禁日',n:0,f:1},
-    {w:'浮盈金额(亿元)',n:1,f:14}
+    {w:'解禁日',n:0,f:1}
   ];
   // 股东榜列（按股东聚合：谁参与定增最多）
   var BCOLS=[
@@ -208,15 +217,21 @@ td .code { color:#94a3b8; font-size:9px; }
     if(s.indexOf('公开增发')>=0) o.push('公开增发');
     return o.length?o:['其他'];
   }
-  var rowK=[], rowCat=[];
+  var rowK=[], rowCat=[], LPX={};
   // 把分片数据并入全局池（CO/SR 只在 dx 分片里出现一次，索引两片通用）
-  // 同时预计算 r[14] 浮盈金额 = (收盘价 − 成本价) × 解禁股数，仅定增且有成本时有值；rowCat 为该行股东的类别
+  // r[15]=解禁日当日收盘价（查 LPX 表，未解禁为 null）
+  // r[14]=浮盈金额 = (解禁日收盘价 − 成本价) × 解禁股数，仅定增、有成本、且已过解禁日时有值
   function ingest(p){
     if(p.co && !CO.length){ CO=p.co; SR=p.sr; }
+    if(p.lpx) LPX=p.lpx;
     var rr=p.rows||[];
     for(var i=0;i<rr.length;i++){
       var r=rr[i];
-      if(r.length<15) r.push((r[5]!=null && r[8]!=null && r[4]) ? Math.round((r[5]-r[8])*r[4]) : null);
+      var cz=CO[r[0]] ? LPX[CO[r[0]][0]] : null;
+      var lp=(cz && r[1]) ? cz[r[1].replace(/-/g,'')] : null;
+      if(lp!=null) lp=lp/100; else lp=null;
+      r[15]=lp;   // 解禁日当日收盘价
+      r[14]=(lp!=null && r[8]!=null && r[4]) ? Math.round((lp-r[8])*r[4]) : null;  // 浮盈金额（按解禁日收盘价）
       R.push(r); rowK.push(klasses(SR[r[3]])); rowCat.push(orgCat(r[2]));
     }
   }
@@ -237,10 +252,12 @@ td .code { color:#94a3b8; font-size:9px; }
   var segView=document.getElementById('segView');
   var srcBtn=document.getElementById('srcBtn'), srcPop=document.getElementById('srcPop'), srcLab=document.getElementById('srcLab');
   var catBtn=document.getElementById('catBtn'), catPop=document.getElementById('catPop'), catLab=document.getElementById('catLab');
+  var backBar=document.getElementById('backBar'), backTxt=document.getElementById('backTxt'), backBtn=document.getElementById('backBtn');
 
   var state={stock:'',holder:'',from:'',to:'',st:'all',src:null,cats:null,holders:[],planName:''};
-  var sortIdx=13, sortDir='desc', multiSort=true, PAGE=20, page=1;
+  var sortIdx=15, sortDir='desc', multiSort=true, PAGE=20, page=1;
   var view='list', board=[], boardSort=2, boardDir='desc';
+  var drill=null;   // 从股东榜下钻时记住来源状态，便于原样返回
 
   function esc(s){ return (''+s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function fmtInt(v){ return v==null?'—':Math.round(v).toLocaleString('en-US'); }
@@ -255,15 +272,15 @@ td .code { color:#94a3b8; font-size:9px; }
   }
   // ---------- 股东类别多选（个人/公募基金/私募·创投/券商/保险/银行·信托/外资/国资/投资资管/产业资本/合伙企业/其他）----------
   function cchks(){ return [].slice.call(document.querySelectorAll('.catChk')); }
+  // 一个都不勾 = 全选（不筛选）；全勾也等同不筛选，统一返回 null
   function curCat(){
     var a=[], ck=cchks();
     for(var i=0;i<ck.length;i++) if(ck[i].checked) a.push(ck[i].value);
-    return a.length===ck.length?null:a;
+    return (a.length===0 || a.length===ck.length) ? null : a;
   }
   function syncCatLab(){
-    var a=state.cats, n=(a===null?cchks().length:(a?a.length:0));
+    var a=state.cats;
     if(a===null) catLab.textContent='全部类别';
-    else if(a.length===0) catLab.textContent='未选类别';
     else if(a.length===1) catLab.textContent=a[0];
     else catLab.textContent='已选 '+a.length+' 类';
     catBtn.classList.toggle('on', !(a===null));
@@ -442,6 +459,7 @@ td .code { color:#94a3b8; font-size:9px; }
       case 12: return r[12];
       case 13: return r[13];
       case 14: return r[14];
+      case 15: return r[15];
     }
     return '';
   }
@@ -478,7 +496,11 @@ td .code { color:#94a3b8; font-size:9px; }
       case 11: return '<td class="num">'+fmtInt(r[11])+'</td>';
       case 12: return '<td class="num">'+fmtInt(r[12])+'</td>';
       case 13: return '<td class="ldcol">'+esc(r[13]||'—')+'</td>';
-      case 14: return '<td class="num '+(r[14]==null?'':(r[14]>0?'up':'down'))+'" title="'+(r[14]==null?'':Math.round(r[14]).toLocaleString('en-US')+' 元（(收盘价−成本价)×解禁股数）')+'">'+fmtYi(r[14])+'</td>';
+      case 15: return '<td class="num lpxcol">'+fmtNum(r[15])+'</td>';
+      case 14: var fut=(r[1]||'')>TODAY;
+        if(fut) return '<td class="num lpxcol" title="解禁日尚未到来，没有解禁日收盘价，浮盈暂不可计算">待解禁</td>';
+        if(r[14]==null) return '<td class="num">—</td>';
+        return '<td class="num '+(r[14]>0?'up':'down')+'" title="'+(Math.round(r[14]).toLocaleString('en-US')+' 元（(解禁日收盘价 − 成本价)×解禁股数）')+'">'+fmtYi(r[14])+'</td>';
     }
     return '';
   }
@@ -663,7 +685,7 @@ td .code { color:#94a3b8; font-size:9px; }
   });
   document.getElementById('catAll').addEventListener('click',function(){ cchks().forEach(function(c){c.checked=true;}); state.cats=null; syncCatLab(); page=1; render(); });
   document.getElementById('catInst').addEventListener('click',function(){ cchks().forEach(function(c){c.checked=(c.value!=='个人');}); state.cats=curCat(); syncCatLab(); page=1; render(); });
-  document.getElementById('catNone').addEventListener('click',function(){ cchks().forEach(function(c){c.checked=false;}); state.cats=[]; syncCatLab(); page=1; render(); });
+  document.getElementById('catNone').addEventListener('click',function(){ cchks().forEach(function(c){c.checked=false;}); state.cats=curCat(); syncCatLab(); page=1; render(); });
   chks().forEach(function(ck){
     ck.addEventListener('change',function(){ state.src=curSrc(); syncSrcLab(); afterSrc(); });
   });
@@ -679,28 +701,50 @@ td .code { color:#94a3b8; font-size:9px; }
   });
   [].slice.call(segView.querySelectorAll('button')).forEach(function(b){
     b.addEventListener('click',function(){
-      [].slice.call(segView.querySelectorAll('button')).forEach(function(x){x.classList.remove('on');});
-      b.classList.add('on'); view=b.getAttribute('data-v'); page=1; buildHead(); render();
+      var v=b.getAttribute('data-v');
+      // 若当前是股东榜下钻状态，直接点「股东榜」也能原样退回
+      if(v==='board' && drill){ backToBoard(); return; }
+      setView(v); page=1; buildHead(); render();
     });
   });
+  // 从股东榜下钻 → 明细视图只看这一家；同时记住来源状态，提供「返回股东榜」
+  function setView(v){
+    view=v;
+    [].slice.call(segView.querySelectorAll('button')).forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-v')===v); });
+  }
+  function backToBoard(){
+    if(drill){
+      qHolder.value=drill.qv||'';
+      state.holder=drill.holder||'';
+      state.holders=drill.holders||[];
+      state.planName=drill.planName||'';
+      drill=null;
+    }
+    backBar.classList.remove('show');
+    setView('board'); page=1; buildHead(); render();
+  }
+  backBtn.addEventListener('click',backToBoard);
   // 股东榜里点股东名 → 下钻到明细视图，并把它填进「股东」关键词框
   tbody.addEventListener('click',function(e){
     var t=e.target, a=null;
     while(t && t!==tbody){ if(t.className && (''+t.className).indexOf('olink')>=0){ a=t; break; } t=t.parentNode; }
     if(!a) return;
     var nm=a.getAttribute('data-nm')||'';
-    qHolder.value=nm; state.holder=nm.toLowerCase();
-    view='list';
-    [].slice.call(segView.querySelectorAll('button')).forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-v')==='list'); });
-    page=1; buildHead(); render();
+    // 记住下钻前的筛选状态（关键词 / 方案），返回时原样恢复
+    drill={nm:nm, qv:(qHolder.value||''), holder:state.holder||'', holders:(state.holders||[]).slice(), planName:state.planName||''};
+    qHolder.value=nm; state.holder=nm.toLowerCase(); state.holders=[]; state.planName='';
+    backTxt.innerHTML='正在查看股东榜里 <b>'+esc(nm)+'</b> 的明细记录（已临时把股东关键词设为该股东）';
+    backBar.classList.add('show');
+    setView('list'); page=1; buildHead(); render();
   });
   clearBtn.addEventListener('click',function(){
     qStock.value=''; qHolder.value=''; dFrom.value=''; dTo.value='';
     chks().forEach(function(c){c.checked=(c.value==='定向增发');});
-    cchks().forEach(function(c){ c.checked=true; });
+    cchks().forEach(function(c){ c.checked=false; });
     state={stock:'',holder:'',from:'',to:'',st:'all',src:null,cats:null,holders:[],planName:''};
     state.src=curSrc(); state.cats=curCat();
     planIdx=-1; hpSave.textContent='保存并应用'; hpTip.textContent='';
+    drill=null; backBar.classList.remove('show');
     [].slice.call(seg.querySelectorAll('button')).forEach(function(x,i){x.classList.toggle('on', i===0);});
     syncSrcLab(); syncCatLab(); renderPlans(); page=1; render();
   });
