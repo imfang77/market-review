@@ -61,7 +61,7 @@ td .code { color:#888; font-size:10px; }
 <button type="button" class="ms-btn" id="srcBtn"><span id="srcLab">定向增发</span><i>▾</i></button>
 <div class="ms-pop" id="srcPop">
 <div class="ms-acts"><a id="srcAll">全选</a><a id="srcDx">仅定向增发</a><a id="srcNone">清空</a></div>
-<label class="ms-item"><input type="checkbox" class="srcChk" value="定向增发" checked><span>定向增发</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="首发原股东"><span>首发原股东</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="首发战略配售"><span>首发战略配售</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="首发一般"><span>首发一般</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="股权激励"><span>股权激励</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="追加承诺"><span>追加承诺</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="股权分置"><span>股权分置</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="债转股"><span>债转股</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="其他"><span>其他</span></label>
+<label class="ms-item"><input type="checkbox" class="srcChk" value="定向增发" checked><span>定向增发</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="首发原股东"><span>首发原股东</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="首发战略配售"><span>首发战略配售</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="首发一般"><span>首发一般</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="股权激励"><span>股权激励</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="追加承诺"><span>追加承诺</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="股权分置"><span>股权分置</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="债转股"><span>债转股</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="公开增发"><span>公开增发</span></label><label class="ms-item"><input type="checkbox" class="srcChk" value="其他"><span>其他</span></label>
 </div>
 </span>
 </label>
@@ -109,10 +109,12 @@ var PACK = {"co":[["688783","西安奕材","xianyicai xayc"],["300498","温氏�
     if(s.indexOf('追加承诺')>=0) o.push('追加承诺');
     if(s.indexOf('股权分置')>=0) o.push('股权分置');
     if(s.indexOf('债转股')>=0) o.push('债转股');
-    if(s.indexOf('战略配售')>=0||s.indexOf('机构配售')>=0) o.push('首发战略配售');
+    // 注意：「定向增发机构配售股份」含「机构配售」，不能据此判为首发战略配售
+    if(s.indexOf('战略配售')>=0||s.indexOf('首发机构配售')>=0) o.push('首发战略配售');
     if(s.indexOf('首发一般股份')>=0) o.push('首发一般');
     if(s.indexOf('原股东')>=0) o.push('首发原股东');
     if(s.indexOf('其他类型')>=0) o.push('其他');
+    if(s.indexOf('公开增发')>=0) o.push('公开增发');
     return o.length?o:['其他'];
   }
   var rowK=[];
