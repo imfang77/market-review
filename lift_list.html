@@ -60,21 +60,25 @@ td .code { color:#888; font-size:10px; }
 .note b { color:#0d3b66; }
 .hp { position:relative; display:inline-block; }
 .hp-btn { min-width:auto; }
-.hp-pop { width:372px; padding:10px; }
+.hp-pop { width:346px; padding:10px; }
+.filter-bar .flab { color:#495057; display:inline-flex; align-items:center; gap:5px; }
 .hp-head { font-size:12px; color:#0d3b66; font-weight:600; padding:2px 2px 7px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.hp-head a { color:#c62828; cursor:pointer; font-weight:400; text-decoration:none; font-size:11.5px; }
-.hp-head a:hover { text-decoration:underline; }
-.hp-list { max-height:184px; overflow-y:auto; }
-.hp-row { display:flex; align-items:center; gap:6px; padding:5px 6px; border-radius:6px; font-size:12.5px; }
+.hp-head .stat { color:#1565c0; font-weight:600; font-size:11.5px; white-space:nowrap; }
+.hp-list { max-height:172px; overflow-y:auto; }
+.hp-row { display:flex; align-items:center; gap:6px; padding:5px 6px; border-radius:6px; font-size:12.5px; cursor:pointer; }
 .hp-row:hover { background:#f2f7fb; }
 .hp-row.on { background:#eaf3fb; }
+.hp-row .rd { width:11px; height:11px; flex:0 0 auto; border:1.5px solid #b6c2d1; border-radius:50%; background:#fff; }
+.hp-row.on .rd { border-color:#0d3b66; background:#0d3b66; box-shadow:inset 0 0 0 2px #fff; }
 .hp-row .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hp-row.none .nm { color:#666; }
 .hp-row .cnt { color:#888; font-size:11px; white-space:nowrap; }
 .hp-row a { color:#1565c0; cursor:pointer; font-size:12px; text-decoration:none; white-space:nowrap; }
 .hp-row a:hover { text-decoration:underline; }
 .hp-row a.del { color:#c62828; }
 .hp-empty { color:#999; font-size:12px; padding:6px 4px 8px; line-height:1.6; }
 .hp-sep { height:1px; background:#eef1f8; margin:8px 0; }
+.hp-pop > input[type=text] { width:100%; padding:6px 8px; border:1px solid #ced4da; border-radius:6px; font-size:12.5px; background:#fff; color:#1a1a2e; }
 .hp-pop .hp-form input[type=text] { width:100%; padding:5px 8px; border:1px solid #ced4da; border-radius:6px; font-size:12.5px; }
 .hp-form textarea { width:100%; height:92px; margin-top:6px; padding:6px 8px; border:1px solid #ced4da; border-radius:6px; font-size:12.5px; font-family:inherit; resize:vertical; }
 .hp-acts { display:flex; gap:8px; margin-top:8px; }
@@ -95,15 +99,16 @@ td .code { color:#888; font-size:10px; }
 </span>
 </label>
 <label>公司：<input id="qStock" type="text" placeholder="名称/代码/拼音" autocomplete="off"></label>
-<label>股东：<input id="qHolder" type="text" placeholder="股东/机构名称" autocomplete="off"></label>
-<span class="hp" id="hpMs">
-<button type="button" class="ms-btn hp-btn" id="hpBtn"><span id="hpLab">方案</span><i>▾</i></button>
+<span class="flab">股东：</span><span class="ms hp" id="hpMs">
+<button type="button" class="ms-btn hp-btn" id="hpBtn"><span id="hpLab">全部股东</span><i>▾</i></button>
 <div class="ms-pop hp-pop" id="hpPop">
-<div class="hp-head"><span>股东方案 · 存在本机浏览器</span><span id="hpCur"></span></div>
+<div class="hp-head"><span>股东筛选 · 方案存在本机浏览器</span><span class="stat" id="hpStat">命中 —</span></div>
 <div class="hp-list" id="hpList"></div>
 <div class="hp-sep"></div>
+<input id="qHolder" type="text" placeholder="直接输入股东名关键词，与方案叠加" autocomplete="off">
+<div class="hp-sep"></div>
 <div class="hp-form">
-<input id="hpName" type="text" placeholder="方案名称，如 我的机构池" autocomplete="off">
+<input id="hpName" type="text" placeholder="方案名称（留空自动命名）" autocomplete="off">
 <textarea id="hpText" placeholder="每行一个股东名称，可一次粘贴多行"></textarea>
 <div class="hp-acts"><button type="button" class="hp-primary" id="hpSave">保存并应用</button><button type="button" id="hpCancel">清空表单</button></div>
 <div class="hp-tip" id="hpTip"></div>
@@ -134,7 +139,7 @@ td .code { color:#888; font-size:10px; }
 <b>锁定期：</b>该批股份的限售月数，取自东方财富。<b>剩余限售股</b>为该股东本批次解禁后仍处于限售状态的股数。<br>
 <b>批次家数 / 批次合计：</b>同一解禁日同一批次的股东家数与合计解禁股数，用于快速识别「本次是几家一起解禁、总量多大」。<br>
 <b>默认排序：</b>解禁日降序 → 公司名称降序 → 股东升序；点击任意表头改为按该列单列排序。<br>
-<b>股东方案：</b>可把常用的一组股东名保存为方案，一次查出全部命中记录；方案存在本机浏览器（localStorage），换设备或清缓存会丢失，需要重新保存。
+<b>股东筛选：</b>点「股东」控件可选择一个已保存的<b>方案</b>（一次查出多个股东的全部记录，如「我的机构池」），也可在同一个下拉里直接输入股东名关键词过滤，两者可叠加生效；下拉顶部实时显示当前命中条数。方案可现场新建、编辑、删除，默认「不使用方案」只按关键词筛选。方案保存在本机浏览器（localStorage），换设备或清缓存会丢失。
 </div>
 </details>
 <div class="footer">数据仅供参考，不构成投资建议 · 数据来源：东方财富限售解禁股东明细 / 东方财富定增报表 / 本地日K与腾讯行情</div>
@@ -209,7 +214,7 @@ var PACK = {"co":[["688783","西安奕材","xianyicai xayc"],["300498","温氏�
   var hpLab=document.getElementById('hpLab'), hpList=document.getElementById('hpList');
   var hpName=document.getElementById('hpName'), hpText=document.getElementById('hpText');
   var hpSave=document.getElementById('hpSave'), hpCancel=document.getElementById('hpCancel');
-  var hpTip=document.getElementById('hpTip'), hpCur=document.getElementById('hpCur');
+  var hpTip=document.getElementById('hpTip'), hpStat=document.getElementById('hpStat');
   var plans=[], planIdx=-1;
 
   function loadPlans(){
@@ -224,25 +229,29 @@ var PACK = {"co":[["688783","西安奕材","xianyicai xayc"],["300498","温氏�
   }
   function syncHpLab(){
     var n=(state.holders&&state.holders.length)?state.holders.length:0;
-    hpLab.textContent = n ? ('方案 '+n+'人') : '方案';
-    hpBtn.classList.toggle('on', n>0);
+    var kw=(qHolder.value||'').trim();
+    if(state.planName && n) hpLab.textContent=state.planName+'（'+n+'人）';
+    else if(n) hpLab.textContent='方案 '+n+'人';
+    else if(kw) hpLab.textContent='关键词：'+kw;
+    else hpLab.textContent='全部股东';
+    hpBtn.classList.toggle('on', n>0 || !!kw);
   }
   function renderPlans(){
-    var h='';
+    var h='', noneOn=!(state.holders&&state.holders.length);
+    h+='<div class="hp-row none'+(noneOn?' on':'')+'" data-act="none"><span class="rd"></span><span class="nm">不使用方案</span><span class="cnt">只看关键词</span></div>';
     if(!plans.length){
-      h='<div class="hp-empty">还没有方案。在下面填方案名 + 每行一个股东名，点「保存并应用」。</div>';
+      h+='<div class="hp-empty">还没有方案。在下面填方案名 + 每行一个股东名，点「保存并应用」。</div>';
     } else {
       for(var i=0;i<plans.length;i++){
         var p=plans[i], l=p.list||[], on=!!(state.planName && state.planName===p.name);
-        h+='<div class="hp-row'+(on?' on':'')+'"><span class="nm" title="'+esc(l.join('、'))+'">'+esc(p.name)+'</span>'
+        h+='<div class="hp-row'+(on?' on':'')+'" data-act="use" data-i="'+i+'"><span class="rd"></span>'
+          +'<span class="nm" title="'+esc(l.join('、'))+'">'+esc(p.name)+'</span>'
           +'<span class="cnt">'+l.length+' 人</span>'
-          +'<a data-act="use" data-i="'+i+'">应用</a>'
           +'<a data-act="edit" data-i="'+i+'">编辑</a>'
           +'<a class="del" data-act="del" data-i="'+i+'">删除</a></div>';
       }
     }
     hpList.innerHTML=h;
-    hpCur.innerHTML=(state.holders&&state.holders.length)?'<a data-act="off">取消应用</a>':'';
     syncHpLab();
   }
   function applyPlan(i){
@@ -253,7 +262,7 @@ var PACK = {"co":[["688783","西安奕材","xianyicai xayc"],["300498","温氏�
   }
   function unapplyPlan(){
     state.holders=[]; state.planName=''; planIdx=-1; page=1;
-    hpTip.textContent='已取消方案筛选';
+    hpTip.textContent='已取消方案，仅按关键词筛选';
     renderPlans(); render();
   }
   function collectNames(){
@@ -275,7 +284,7 @@ var PACK = {"co":[["688783","西安奕材","xianyicai xayc"],["300498","温氏�
     while(t && t!==hpPop){ if(t.getAttribute && t.getAttribute('data-act')){ a=t; break; } t=t.parentNode; }
     if(!a) return;
     var act=a.getAttribute('data-act'), i=+a.getAttribute('data-i');
-    if(act==='off'){ unapplyPlan(); return; }
+    if(act==='none'){ unapplyPlan(); return; }
     var p=plans[i]; if(!p) return;
     if(act==='use'){
       applyPlan(i);
@@ -422,6 +431,8 @@ var PACK = {"co":[["688783","西安奕材","xianyicai xayc"],["300498","温氏�
     tbody.innerHTML=h;
     info.textContent='命中 '+total+' 条 / 共 '+R.length+' 条';
     totalTip.textContent=total;
+    hpStat.textContent='命中 '+total.toLocaleString('en-US')+' 条';
+    syncHpLab();
     var po=''; for(var p=1;p<=pages;p++) po+='<option value="'+p+'"'+(p===page?' selected':'')+'>'+p+' / '+pages+'</option>';
     pageJump.innerHTML=po;
     prevBtn.disabled=(page<=1); nextBtn.disabled=(page>=pages);
