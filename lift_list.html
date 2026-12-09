@@ -47,6 +47,40 @@ td .code { color:#94a3b8; font-size:9px; }
 .hcell { max-width:196px; white-space:normal; word-break:break-all; line-height:1.4; }
 .scell { max-width:120px; white-space:normal; line-height:1.35; font-size:10.5px; }
 .ldcol { color:#5a6b7b; }
+/* 股东榜：展开行 + 所投上市公司列 + 列设置 */
+.bcolhide { display:none; }
+.bcolhide.show { display:inline-block; }
+#tbl thead th[draggable="true"] { cursor:grab; }
+#tbl thead th.hdr-drag { opacity:.45; background:#dde6f5; }
+.bcolpop { width:262px; padding:8px; }
+.bcol-list { max-height:300px; overflow-y:auto; }
+.bcol-i { display:flex; align-items:center; gap:5px; padding:3px 4px; border-radius:5px; }
+.bcol-i:hover { background:#f2f7fb; }
+.bcol-i.drag { opacity:.45; }
+.bcol-i .grip { color:#aab4c2; cursor:grab; font-size:10px; letter-spacing:-1px; user-select:none; }
+.bcol-i label { flex:1; display:flex; align-items:center; gap:5px; font-size:12px; cursor:pointer; }
+.bcolmv button { border:1px solid #d5dbe6; background:#fff; border-radius:3px; font-size:10px; padding:0 3px; margin-left:1px; cursor:pointer; color:#5a6b7b; line-height:15px; }
+.bcolmv button:hover { border-color:#4263eb; color:#4263eb; }
+.bcol-tip { font-size:11px; color:#7b8797; padding:6px 4px 2px; border-top:1px solid #eef1f8; margin-top:5px; line-height:1.6; }
+.namecell { white-space:nowrap; }
+.xbtn { display:inline-block; width:13px; color:#9aa6b6; cursor:pointer; user-select:none; font-size:10px; }
+.xbtn:hover, .xbtn.open { color:#4263eb; }
+.coscell { max-width:330px; white-space:normal; line-height:1.45; color:#33425a; }
+.coscell .moretip { color:#1565c0; font-style:normal; }
+tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
+.xwrap { border-left:3px solid #c3d3ea; padding-left:9px; }
+.xh { font-size:11.5px; color:#5a6b7b; margin-bottom:5px; }
+.xh b { color:#0d3b66; }
+.xact { color:#1565c0; cursor:pointer; margin-left:6px; }
+.xact:hover { text-decoration:underline; }
+.xscroll { max-height:330px; overflow:auto; border:1px solid #e0e6ef; border-radius:6px; background:#fff; }
+.xtbl thead th { position:sticky; top:0; z-index:2; }
+.xtbl { border-collapse:collapse; width:auto; min-width:720px; background:#fff; table-layout:auto; }
+.xtbl th, .xtbl td { border:1px solid #e3e6ea; padding:3px 8px; font-size:11px; white-space:nowrap; }
+.xtbl th { background:#eef1f8; font-weight:600; }
+.xtbl td.cd { color:#8a94a3; }
+#cosTip { position:fixed; z-index:99; display:none; max-width:540px; max-height:330px; overflow:auto; background:#fff; border:1px solid #c3d3ea; box-shadow:0 8px 24px rgba(13,59,102,.18); border-radius:8px; padding:9px 11px; font-size:11.5px; line-height:1.75; color:#33425a; }
+#cosTip b { display:block; margin-bottom:5px; color:#0d3b66; }
 .lpxcol { color:#0d3b66; }
 .backbar { display:none; align-items:center; gap:10px; padding:7px 18px; background:#e8f1fd; border-bottom:1px solid #b9d4f5; font-size:12.5px; color:#0d3b66; }
 .backbar.show { display:flex; }
@@ -140,6 +174,8 @@ td .code { color:#94a3b8; font-size:9px; }
 <label>解禁日：<input id="dFrom" type="date"> ~ <input id="dTo" type="date"></label>
 <span class="seg" id="segState"><button data-v="all" class="on">全部</button><button data-v="fut">未解禁</button><button data-v="past">已解禁</button></span>
 <span class="seg" id="segView"><button data-v="list" class="on">明细</button><button data-v="board">股东榜</button></span>
+<span class="ms bcolhide" id="bcolMs"><button type="button" class="ms-btn" id="bcolBtn"><span id="bcolLab">列设置</span><i>▾</i></button>
+<div class="ms-pop bcolpop" id="bcolPop"></div></span>
 <button class="clear-btn" id="clearBtn" type="button">✕ 清除筛选</button>
 <span class="info" id="info"></span>
 </div>
@@ -166,6 +202,9 @@ td .code { color:#94a3b8; font-size:9px; }
 <b>浮盈金额（仅定向增发）：</b>＝（<b>解禁日收盘价</b> − 成本价）× 解禁股数，即这批定增股份<b>在解禁那一天、按当日收盘价计算的浮动盈亏金额</b>——回答的是「解禁那一刻是赚是亏、赚亏多少」，属于<b>解禁日口径</b>，不是 12-09 最新价口径。红字为浮盈、绿字为浮亏（颜色遵循 A 股习惯）。解禁日还没到的批次显示「待解禁」（无解禁日收盘价，无法计算）。⚠️ 这不是已实现盈亏，解禁后股价怎么走不影响本列；若想看「按 12-09 最新价的账面盈亏」，用「最新市值 − 成本金额」即可。首发原股东、股权激励等其他来源无成本，本列不提供。<br>
 ⚠️ <b>除权说明（重要）：</b>「解禁日收盘价」「成本价」都是<b>不复权的真实价格</b>，未做除权复权调整。若该股在「发行上市 → 解禁」期间发生过送股/转增，股价会在除权日下跳、而股东持股数同比例增加：此时「解禁股数」是<b>送转后的实际股数</b>，用它乘发行价得到的「成本金额」会偏高，直接相减得到的浮盈会偏低（甚至显示为亏损）。分红除息同理（股东收到现金但股价下跳）。本表不做复权调整，遇到大比例送转的样本请以券商软件为准。<br>
 <b>股东榜（谁参与定增最多）：</b>筛选栏右侧切到「股东榜」，把当前筛选结果按<b>股东（机构）</b>聚合：同一机构的不同产品（「XX基金-某某1号」）按「-」前的主体名合并为一家，并给出<b>定增笔数</b>（参与了几笔不同的定增，按 公司+上市日 去重）、涉及公司数、产品数、累计获配股数、累计成本金额、累计最新市值、累计浮盈。默认按「定增笔数」降序，点表头可改按成本金额、累计获配股数等排序——你想看「谁参加得多」，按笔数看次数、按成本金额看资金量。<b>点股东名下钻</b>可直接跳到明细视图并只看这一家的全部记录，此时表格上方会出现<b>蓝色返回条</b>，点「← 返回股东榜」或再点一次「股东榜」即可原样退回（含下钻前的关键词与方案）。注意<b>「累计浮盈」是解禁日口径</b>（逐批按各自解禁日收盘价算），因此<b>只累加已过解禁日的批次</b>，未来待解禁的批次不计入；「累计最新市值」仍是 12-09 最新价口径，两者不要混看。<br>
+<b>所投上市公司（股东榜最后一列）：</b>该股东参与过定增的全部上市公司名称，按获配股数从多到少排列。<b>前 5 家直接显示</b>，超过 5 家显示「等 N 家」；<b>鼠标悬浮即可看全部</b>（最多列出 300 家，超出提示还有多少家）。<br>
+<b>展开明细（像数据透视表展开）：</b>股东名前的 <b>▸</b> 点一下即可在该行下方展开这个股东「所投上市公司」的逐家明细——每家一家一行，给出定增笔数、获配股数、成本金额、最新市值、累计浮盈、解禁日区间；再点 <b>▾</b> 收起。展开区右上角「查看全部记录 →」可直接跳到明细视图看这个股东的原始记录。<br>
+<b>列设置（可当透视表用）：</b>股东榜右侧的「列设置」可以<b>勾选显隐</b>列、并用<b>拖动</b>（面板里的 ⋮⋮、或直接拖表头）或 <b>↑↓</b> 调整列顺序；「恢复默认」一键还原。「股东（机构）」是主键，不可隐藏。设置保存在本机浏览器（localStorage），换设备或清缓存会重置。<br>
 <b>机构名归一化：</b>聚合前会剥掉「股份有限公司 / 有限公司」等后缀，以及「基金·资产·投资·资本 + 管理」「资管」的冗余尾巴，让「诺德基金」与「诺德基金管理有限公司」、「华泰资管」与「华泰资产」各自合并为一家。若不归一化，同一家会被拆成两行、笔数被摊薄。<br>
 <b>股东类别：</b>按股东名称关键词自动归类，可在筛选栏「股东类别」下拉里多选，对<b>明细与股东榜都生效</b>。<b>默认一个都不勾＝不筛选（等同全部）</b>；想看某一类就直接勾那一类，勾几类就看几类的并集。共 12 类：个人（2~6 字纯姓名）、公募基金、私募·创投·产业基金（含政府引导基金、各类产业基金、投资类合伙企业）、券商（含券商资管子公司、中金）、保险·养老金（含养老金产品、企业年金计划）、银行·信托、外资·QFII（纯英文名或摩根/高盛/瑞银/安联/香港中央结算等）、国资·政府平台（财政部、国资、国有资本、城投、汇金、国新、国投等）、投资·资管机构（各类投资/资本/资管/控股公司）、产业资本·实业（上市公司及其集团、实业公司）、合伙企业（员工持股、企业管理类合伙）、其他。⚠️ 分类是<b>按名字关键词判定</b>，不是官方口径：「XX投资管理合伙企业」会归入私募·创投，「XX企业管理合伙企业」归合伙企业，边界存在误差，仅作筛选辅助。<br>
 <b>锁定期：</b>该批股份的限售月数（东方财富 LOCK_MONTH，常见 6/12/18/24/36 月），不是成本价、也不是金额。<br>
@@ -196,12 +235,44 @@ td .code { color:#94a3b8; font-size:9px; }
     {w:'解禁日',n:0,f:1}
   ];
   // 股东榜列（按股东聚合：谁参与定增最多）
+  // f = 聚合行数组下标（board 行固定布局：[名称,类别,定增笔数,涉及公司,产品数,累计获配股数,累计成本,累计最新市值,累计浮盈,所投公司数组]）
+  // 列顺序与显隐可像数据透视表一样自由调整（见 bcolSeq / BCOL_HIDE，存本机 localStorage）
   var BCOLS=[
-    {w:'股东（机构）',n:0,f:0},{w:'类别',n:0,f:1},{w:'定增笔数',n:1,f:2},
-    {w:'涉及公司',n:1,f:3},{w:'产品数',n:1,f:4},
-    {w:'累计获配股数(股)',n:1,f:5},{w:'累计成本金额(亿元)',n:1,f:6},
-    {w:'累计最新市值(亿元)',n:1,f:7},{w:'累计浮盈(亿元)',n:1,f:8}
+    {w:'股东（机构）',n:0,f:0,lock:1},
+    {w:'类别',n:0,f:1},
+    {w:'定增笔数',n:1,f:2},
+    {w:'涉及公司',n:1,f:3},
+    {w:'产品数',n:1,f:4},
+    {w:'累计获配股数(股)',n:1,f:5},
+    {w:'累计成本金额(亿元)',n:1,f:6},
+    {w:'累计最新市值(亿元)',n:1,f:7},
+    {w:'累计浮盈(亿元)',n:1,f:8},
+    {w:'所投上市公司',n:0,f:9}
   ];
+  // 股东榜列设置：顺序（BCOL_ORDER）+ 隐藏（BCOL_HIDE），均按 f 记忆，存 localStorage
+  var BCOL_HIDE={}, BCOL_ORDER=null;
+  function bcolDef(f){ for(var i=0;i<BCOLS.length;i++) if(BCOLS[i].f===f) return BCOLS[i]; return {w:'?',n:0,f:f}; }
+  function loadBcols(){
+    try{
+      var s=JSON.parse(localStorage.getItem('lift_bcol_v1')||'null');
+      if(s){
+        BCOL_HIDE={}; (s.hide||[]).forEach(function(f){ BCOL_HIDE[f]=1; });
+        BCOL_ORDER=(s.order&&s.order.length)?s.order:null;
+      }
+    }catch(e){}
+  }
+  function saveBcols(){
+    try{ localStorage.setItem('lift_bcol_v1', JSON.stringify({order:bcolSeq(),hide:Object.keys(BCOL_HIDE).map(Number)})); }catch(e){}
+  }
+  function bcolSeq(){
+    var all=BCOLS.map(function(c){return c.f;}), seq=[];
+    if(BCOL_ORDER) BCOL_ORDER.forEach(function(f){ if(all.indexOf(f)>=0 && seq.indexOf(f)<0) seq.push(f); });
+    all.forEach(function(f){ if(seq.indexOf(f)<0) seq.push(f); });
+    return seq;
+  }
+  function bcolShown(){
+    return bcolSeq().filter(function(f){ return !BCOL_HIDE[f]; });
+  }
   function klasses(s){
     var o=[];
     if(s.indexOf('定向增发')>=0) o.push('定向增发');
@@ -257,6 +328,8 @@ td .code { color:#94a3b8; font-size:9px; }
   var state={stock:'',holder:'',from:'',to:'',st:'all',src:null,cats:null,holders:[],planName:''};
   var sortIdx=15, sortDir='desc', multiSort=true, PAGE=20, page=1;
   var view='list', board=[], boardSort=2, boardDir='desc';
+  var boardDet={}, expanded={};   // boardDet[机构名]=按公司聚合的明细；expanded=哪些机构行处于展开状态
+  var hDragF=null, justDragged=false;  // 表头拖动改列顺序
   var drill=null;   // 从股东榜下钻时记住来源状态，便于原样返回
 
   function esc(s){ return (''+s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
@@ -506,21 +579,49 @@ td .code { color:#94a3b8; font-size:9px; }
   }
 
   function buildHead(){
-    var C=(view==='board')?BCOLS:COLS, si=(view==='board')?boardSort:sortIdx, sd=(view==='board')?boardDir:sortDir;
-    var h='<tr>';
-    for(var i=0;i<C.length;i++) h+='<th class="sortable'+(i===si?(' '+sd):'')+'" data-i="'+i+'">'+C[i].w+'</th>';
+    var isB=(view==='board');
+    var C=isB?bcolShown():null, si=isB?boardSort:sortIdx, sd=isB?boardDir:sortDir;
+    var n=isB?C.length:COLS.length, h='<tr>';
+    for(var i=0;i<n;i++){
+      var key=isB?C[i]:i;                       // 股东榜传 f，明细传 COLS 下标
+      var w=isB?bcolDef(key).w:COLS[i].w;
+      h+='<th class="sortable'+(key===si?(' '+sd):'')+'" data-fix="'+key+'">'+w+'</th>';
+    }
     h+='</tr>'; thead.innerHTML=h;
     [].slice.call(thead.querySelectorAll('th')).forEach(function(th){
       th.addEventListener('click',function(){
-        var i=+th.getAttribute('data-i');
+        if(justDragged){ justDragged=false; return; }   // 刚拖动过表头，别当成点击排序
+        var k=+th.getAttribute('data-fix');
         if(view==='board'){
-          if(boardSort===i) boardDir=(boardDir==='asc'?'desc':'asc'); else { boardSort=i; boardDir=BCOLS[i].n?'desc':'asc'; }
+          if(boardSort===k) boardDir=(boardDir==='asc'?'desc':'asc'); else { boardSort=k; boardDir=bcolDef(k).n?'desc':'asc'; }
         } else {
-          if(sortIdx===i) sortDir=(sortDir==='asc'?'desc':'asc'); else { sortIdx=i; sortDir=COLS[i].n?'desc':'asc'; }
+          if(sortIdx===k) sortDir=(sortDir==='asc'?'desc':'asc'); else { sortIdx=k; sortDir=COLS[k].n?'desc':'asc'; }
           multiSort=false;
         }
         page=1; buildHead(); render();
       });
+      // 股东榜：表头可直接拖动调整列顺序（像数据透视表那样挪列）
+      if(isB){
+        th.setAttribute('draggable','true');
+        th.addEventListener('dragstart',function(e){
+          hDragF=+th.getAttribute('data-fix');
+          th.classList.add('hdr-drag');
+          if(e.dataTransfer){ e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain','x'); }catch(_){} }
+        });
+        th.addEventListener('dragover',function(e){ if(hDragF!=null){ e.preventDefault(); if(e.dataTransfer) e.dataTransfer.dropEffect='move'; } });
+        th.addEventListener('drop',function(e){
+          if(hDragF==null) return;
+          e.preventDefault();
+          var tgt=+th.getAttribute('data-fix');
+          if(tgt!==hDragF){
+            var seq=bcolSeq().filter(function(x){ return x!==hDragF; });
+            seq.splice(seq.indexOf(tgt),0,hDragF);
+            BCOL_ORDER=seq; saveBcols(); justDragged=true;
+          }
+          hDragF=null; buildHead(); render();
+        });
+        th.addEventListener('dragend',function(){ hDragF=null; th.classList.remove('hdr-drag'); });
+      }
     });
   }
 
@@ -573,7 +674,7 @@ td .code { color:#94a3b8; font-size:9px; }
       if(rowK[ni].indexOf('定向增发')<0) continue;   // 股东榜只看定增参与
       var k=orgNorm(orgKey(r[2]));
       var o=m[k];
-      if(!o){ o=m[k]={name:k,deals:{},cos:{},prods:{},catc:{},sh:0,cost:0,mv:0,fv:0,hasCost:0}; order.push(k); }
+      if(!o){ o=m[k]={name:k,deals:{},cos:{},prods:{},catc:{},ca:{},sh:0,cost:0,mv:0,fv:0,hasCost:0}; order.push(k); }
       o.catc[rowCat[ni]]=(o.catc[rowCat[ni]]||0)+1;
       var sub=(r[0]+'|'+(r[13]||r[1]));
       o.deals[sub]=1; o.cos[r[0]]=1; o.prods[r[2]]=1;
@@ -581,39 +682,95 @@ td .code { color:#94a3b8; font-size:9px; }
       if(r[9]!=null){ o.cost+=r[9]; o.hasCost=1; }
       if(r[6]!=null) o.mv+=r[6];
       if(r[14]!=null) o.fv+=r[14];
+      // 公司级聚合（用于「所投上市公司」列与展开明细）
+      var ce=CO[r[0]]||['', '—'], ca=o.ca[r[0]];
+      if(!ca){ ca=o.ca[r[0]]={nm:ce[1],cd:ce[0],deals:{},sh:0,cost:0,hasCost:0,mv:0,fv:0,fd1:'',fd2:''}; }
+      ca.deals[sub]=1; ca.sh+=(r[4]||0);
+      if(r[9]!=null){ ca.cost+=r[9]; ca.hasCost=1; }
+      if(r[6]!=null) ca.mv+=r[6];
+      if(r[14]!=null) ca.fv+=r[14];
+      if(r[1]){ if(!ca.fd1||r[1]<ca.fd1) ca.fd1=r[1]; if(!ca.fd2||r[1]>ca.fd2) ca.fd2=r[1]; }
     }
-    board=[];
+    board=[]; boardDet={};
     for(var j=0;j<order.length;j++){
       var o2=m[order[j]], cat='', best=-1;
       for(var cc in o2.catc) if(o2.catc[cc]>best){ best=o2.catc[cc]; cat=cc; }
+      // 该公司级明细：按获配股数降序
+      var det=[];
+      for(var ck in o2.ca){
+        var a2=o2.ca[ck];
+        det.push([a2.nm, a2.cd, Object.keys(a2.deals).length, a2.sh,
+                  a2.hasCost?a2.cost:null, a2.mv||null, a2.hasCost?a2.fv:null, a2.fd1, a2.fd2]);
+      }
+      det.sort(function(a,b){ return (b[3]||0)-(a[3]||0); });
+      boardDet[o2.name]=det;
+      var cosList=det.map(function(x){ return x[0]; });
       board.push([o2.name, cat, Object.keys(o2.deals).length, Object.keys(o2.cos).length, Object.keys(o2.prods).length,
-                  o2.sh, o2.hasCost?o2.cost:null, o2.mv||null, o2.hasCost?o2.fv:null]);
+                  o2.sh, o2.hasCost?o2.cost:null, o2.mv||null, o2.hasCost?o2.fv:null, cosList]);
     }
-    var f=BCOLS[boardSort].f, dir=(boardDir==='asc'?1:-1), isn=BCOLS[boardSort].n;
+    var f=boardSort, dir=(boardDir==='asc'?1:-1), isn=bcolDef(boardSort).n;
     board.sort(function(a,b){
       var x=a[f], y=b[f];
+      if(f===9){ x=(x||[]).join('、'); y=(y||[]).join('、'); isn=0; }   // 所投上市公司列按公司名字符串排
       if(isn){ x=(x==null?-Infinity:x); y=(y==null?-Infinity:y); return dir*(x-y); }
       x=(x==null?'':(''+x)); y=(y==null?'':(''+y));
       return dir*x.localeCompare(y,'zh');
     });
   }
+  // 股东榜单元格：按 f 渲染（case 与 BCOLS 的 f 严格同号）
+  function bcell(o,f){
+    switch(f){
+      case 0: return '<td class="namecell"><span class="xbtn'+(expanded[o[0]]?' open':'')+'" data-nm="'+esc(o[0])+'" title="展开 / 收起该股东所投上市公司明细">'+(expanded[o[0]]?'▾':'▸')+'</span>'
+                   +'<a class="olink" data-nm="'+esc(o[0])+'" title="点这里看该股东的全部明细记录">'+esc(o[0])+'</a></td>';
+      case 1: return '<td class="catcell">'+esc(o[1])+'</td>';
+      case 2: return '<td class="num"><b>'+fmtInt(o[2])+'</b></td>';
+      case 3: return '<td class="num">'+fmtInt(o[3])+'</td>';
+      case 4: return '<td class="num">'+fmtInt(o[4])+'</td>';
+      case 5: return '<td class="num">'+fmtInt(o[5])+'</td>';
+      case 6: return '<td class="num cost">'+fmtYi(o[6])+'</td>';
+      case 7: return '<td class="num">'+fmtYi(o[7])+'</td>';
+      case 8: return '<td class="num '+(o[8]==null?'':(o[8]>0?'up':'down'))+'">'+fmtYi(o[8])+'</td>';
+      case 9: return '<td class="coscell" data-nm="'+esc(o[0])+'">'+cosBrief(o[9])+'</td>';
+    }
+    return '<td></td>';
+  }
+  // 「所投上市公司」列：前 5 家 + 「等 N 家」，鼠标悬浮看全部
+  function cosBrief(a){
+    if(!a||!a.length) return '—';
+    var n=a.length, k=Math.min(5,n), s=esc(a.slice(0,k).join('、'));
+    if(n>k) s+=' <i class="moretip">等'+n+'家</i>';
+    return '<span class="costip">'+s+'</span>';
+  }
+  // 展开行：该股东所投的上市公司明细（像数据透视表展开明细）
+  function xrow(det, ncol, nm){
+    var h='<tr class="xrow"><td colspan="'+ncol+'"><div class="xwrap">'
+      +'<div class="xh"><b>'+esc(nm)+'</b> 所投上市公司明细（'+det.length+' 家，按获配股数降序）'
+      +'　<span class="xact" data-nm="'+esc(nm)+'">查看全部记录 →</span></div>'
+      +'<div class="xscroll"><table class="xtbl"><thead><tr><th>上市公司</th><th>代码</th><th>定增笔数</th><th>获配股数(股)</th>'
+      +'<th>成本金额(亿元)</th><th>最新市值(亿元)</th><th>累计浮盈(亿元)</th><th>解禁日区间</th></tr></thead><tbody>';
+    for(var i=0;i<det.length;i++){
+      var d=det[i];
+      h+='<tr><td>'+esc(d[0])+'</td><td class="cd">'+esc(d[1])+'</td>'
+        +'<td class="num">'+fmtInt(d[2])+'</td><td class="num">'+fmtInt(d[3])+'</td>'
+        +'<td class="num cost">'+fmtYi(d[4])+'</td><td class="num">'+fmtYi(d[5])+'</td>'
+        +'<td class="num '+(d[6]==null?'':(d[6]>0?'up':'down'))+'">'+fmtYi(d[6])+'</td>'
+        +'<td class="ldcol">'+(d[7]?(d[7]===d[8]?d[7]:d[7]+' ~ '+d[8]):'—')+'</td></tr>';
+    }
+    return h+'</tbody></table></div></div></td></tr>';
+  }
+
   function renderBoard(){
     buildBoard();
     var total=board.length, pages=Math.max(1,Math.ceil(total/PAGE));
     if(page>pages) page=pages;
     var st=(page-1)*PAGE, part=board.slice(st,st+PAGE), h='';
+    var shown=bcolShown();
     for(var i=0;i<part.length;i++){
       var o=part[i];
-      h+='<tr><td><a class="olink" data-nm="'+esc(o[0])+'" title="点这里看该股东的明细记录">'+esc(o[0])+'</a></td>'
-        +'<td class="catcell">'+esc(o[1])+'</td>'
-        +'<td class="num"><b>'+fmtInt(o[2])+'</b></td>'
-        +'<td class="num">'+fmtInt(o[3])+'</td>'
-        +'<td class="num">'+fmtInt(o[4])+'</td>'
-        +'<td class="num">'+fmtInt(o[5])+'</td>'
-        +'<td class="num cost">'+fmtYi(o[6])+'</td>'
-        +'<td class="num">'+fmtYi(o[7])+'</td>'
-        +'<td class="num '+(o[8]==null?'':(o[8]>0?'up':'down'))+'">'+fmtYi(o[8])+'</td>'
-        +'</tr>';
+      h+='<tr>';
+      for(var j=0;j<shown.length;j++) h+=bcell(o, shown[j]);
+      h+='</tr>';
+      if(expanded[o[0]] && boardDet[o[0]]) h+=xrow(boardDet[o[0]], shown.length, o[0]);
     }
     tbody.innerHTML=h;
     info.textContent='股东 '+total.toLocaleString('en-US')+' 家 / 明细 '+filtered().length.toLocaleString('en-US')+' 条';
@@ -686,6 +843,70 @@ td .code { color:#94a3b8; font-size:9px; }
   document.getElementById('catAll').addEventListener('click',function(){ cchks().forEach(function(c){c.checked=true;}); state.cats=null; syncCatLab(); page=1; render(); });
   document.getElementById('catInst').addEventListener('click',function(){ cchks().forEach(function(c){c.checked=(c.value!=='个人');}); state.cats=curCat(); syncCatLab(); page=1; render(); });
   document.getElementById('catNone').addEventListener('click',function(){ cchks().forEach(function(c){c.checked=false;}); state.cats=curCat(); syncCatLab(); page=1; render(); });
+
+  // ---------- 股东榜「列设置」：勾选显隐 + 拖动 / 上下按钮调整列顺序（像数据透视表那样自己摆列） ----------
+  var bcolBtn=document.getElementById('bcolBtn'), bcolPop=document.getElementById('bcolPop'), bcolLab=document.getElementById('bcolLab');
+  var dragF=null;
+  function renderBcolPop(){
+    var seq=bcolSeq(), h='<div class="ms-acts"><a data-a="all">全显</a><a data-a="reset">恢复默认</a></div><div class="bcol-list">';
+    for(var i=0;i<seq.length;i++){
+      var f=seq[i], d=bcolDef(f), on=!BCOL_HIDE[f];
+      h+='<div class="bcol-i" draggable="'+(d.lock?'false':'true')+'" data-f="'+f+'">'
+        +'<span class="grip">⋮⋮</span>'
+        +'<label><input type="checkbox" class="bcolChk" data-f="'+f+'"'+(on?' checked':'')+(d.lock?' disabled':'')+'><span>'+d.w+'</span></label>'
+        +'<span class="bcolmv"><button type="button" data-mv="up" data-f="'+f+'">↑</button>'
+        +'<button type="button" data-mv="down" data-f="'+f+'">↓</button></span>'
+        +'</div>';
+    }
+    h+='</div><div class="bcol-tip">拖动左侧 ⋮⋮ 或用 ↑↓ 调整列顺序；取消勾选即隐藏该列（「股东（机构）」为主键不可隐藏）。设置保存在本机浏览器。</div>';
+    bcolPop.innerHTML=h;
+  }
+  bcolBtn.addEventListener('click',function(e){ e.stopPropagation(); renderBcolPop(); bcolPop.classList.toggle('show'); });
+  bcolPop.addEventListener('click',function(e){
+    e.stopPropagation();
+    var t=e.target, mv=null, act=null;
+    while(t && t!==bcolPop){ if(t.getAttribute && t.getAttribute('data-mv')){ mv=t; break; } if(t.getAttribute && t.getAttribute('data-a')){ act=t; break; } t=t.parentNode; }
+    if(act){
+      var a=act.getAttribute('data-a');
+      if(a==='all') BCOL_HIDE={};
+      else { BCOL_HIDE={}; BCOL_ORDER=null; }
+      saveBcols(); renderBcolPop(); buildHead(); render(); return;
+    }
+    if(mv){
+      var f=+mv.getAttribute('data-f'), seq=bcolSeq(), i=seq.indexOf(f);
+      var j=(mv.getAttribute('data-mv')==='up')?i-1:i+1;
+      if(j<0||j>=seq.length) return;
+      seq.splice(j,0,seq.splice(i,1)[0]);
+      BCOL_ORDER=seq; saveBcols(); renderBcolPop(); buildHead(); render();
+    }
+  });
+  bcolPop.addEventListener('change',function(e){
+    var t=e.target;
+    if(!t.classList || !t.classList.contains('bcolChk')) return;
+    var f=+t.getAttribute('data-f');
+    if(t.checked) delete BCOL_HIDE[f]; else BCOL_HIDE[f]=1;
+    if(BCOL_ORDER===null) BCOL_ORDER=bcolSeq();
+    saveBcols(); buildHead(); render();
+  });
+  bcolPop.addEventListener('dragstart',function(e){
+    var t=e.target;
+    while(t && t!==bcolPop){ if(t.classList && t.classList.contains('bcol-i')){ dragF=+t.getAttribute('data-f'); break; } t=t.parentNode; }
+    if(dragF!=null && e.dataTransfer){ e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain','x'); }catch(_){} }
+  });
+  bcolPop.addEventListener('dragover',function(e){ if(dragF!=null){ e.preventDefault(); if(e.dataTransfer) e.dataTransfer.dropEffect='move'; } });
+  bcolPop.addEventListener('drop',function(e){
+    if(dragF==null) return;
+    e.preventDefault();
+    var t=e.target, tgt=null;
+    while(t && t!==bcolPop){ if(t.classList && t.classList.contains('bcol-i')){ tgt=+t.getAttribute('data-f'); break; } t=t.parentNode; }
+    if(tgt==null||tgt===dragF){ dragF=null; return; }
+    var seq=bcolSeq().filter(function(x){ return x!==dragF; });
+    var k=seq.indexOf(tgt);
+    seq.splice(k,0,dragF);
+    BCOL_ORDER=seq; dragF=null; saveBcols(); renderBcolPop(); buildHead(); render();
+  });
+  bcolPop.addEventListener('dragend',function(){ dragF=null; });
+  document.addEventListener('click',function(){ bcolPop.classList.remove('show'); });
   chks().forEach(function(ck){
     ck.addEventListener('change',function(){ state.src=curSrc(); syncSrcLab(); afterSrc(); });
   });
@@ -711,6 +932,8 @@ td .code { color:#94a3b8; font-size:9px; }
   function setView(v){
     view=v;
     [].slice.call(segView.querySelectorAll('button')).forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-v')===v); });
+    document.getElementById('bcolMs').classList.toggle('show', v==='board');
+    document.getElementById('bcolPop').classList.remove('show');
   }
   function backToBoard(){
     if(drill){
@@ -726,16 +949,63 @@ td .code { color:#94a3b8; font-size:9px; }
   backBtn.addEventListener('click',backToBoard);
   // 股东榜里点股东名 → 下钻到明细视图，并把它填进「股东」关键词框
   tbody.addEventListener('click',function(e){
-    var t=e.target, a=null;
+    var t=e.target;
+    // ① 展开 / 收起该股东所投上市公司明细
+    var x=null, u=t;
+    while(u && u!==tbody){ if(u.className && (''+u.className).indexOf('xbtn')>=0){ x=u; break; } u=u.parentNode; }
+    if(x){
+      var nmx=x.getAttribute('data-nm')||'';
+      if(expanded[nmx]) delete expanded[nmx]; else expanded[nmx]=1;
+      render(); return;
+    }
+    // ② 展开行里的「查看全部记录」
+    var act=null, v2=t;
+    while(v2 && v2!==tbody){ if(v2.className && (''+v2.className).indexOf('xact')>=0){ act=v2; break; } v2=v2.parentNode; }
+    if(act){ drillTo(act.getAttribute('data-nm')||''); return; }
+    // ③ 股东名 → 下钻明细视图
+    var a=null;
     while(t && t!==tbody){ if(t.className && (''+t.className).indexOf('olink')>=0){ a=t; break; } t=t.parentNode; }
     if(!a) return;
-    var nm=a.getAttribute('data-nm')||'';
+    drillTo(a.getAttribute('data-nm')||'');
+  });
+  function drillTo(nm){
     // 记住下钻前的筛选状态（关键词 / 方案），返回时原样恢复
     drill={nm:nm, qv:(qHolder.value||''), holder:state.holder||'', holders:(state.holders||[]).slice(), planName:state.planName||''};
     qHolder.value=nm; state.holder=nm.toLowerCase(); state.holders=[]; state.planName='';
     backTxt.innerHTML='正在查看股东榜里 <b>'+esc(nm)+'</b> 的明细记录（已临时把股东关键词设为该股东）';
     backBar.classList.add('show');
     setView('list'); page=1; buildHead(); render();
+  }
+  // 鼠标悬浮「所投上市公司」→ 显示全部公司名
+  var cosTipEl=null;
+  function cosTip(){
+    if(!cosTipEl){ cosTipEl=document.createElement('div'); cosTipEl.id='cosTip'; document.body.appendChild(cosTipEl); }
+    return cosTipEl;
+  }
+  tbody.addEventListener('mouseover',function(e){
+    var t=e.target, c=null;
+    while(t && t!==tbody){ if(t.className && (''+t.className).indexOf('coscell')>=0){ c=t; break; } t=t.parentNode; }
+    if(!c) return;
+    var nm=c.getAttribute('data-nm')||'', det=boardDet[nm]||[];
+    if(!det.length) return;
+    var tip=cosTip(), h='<b>'+esc(nm)+'　所投上市公司 '+det.length+' 家</b>';
+    var lim=Math.min(det.length,300);
+    for(var i=0;i<lim;i++) h+=(i+1)+'. '+esc(det[i][0])+'（'+esc(det[i][1])+'）<br>';
+    if(det.length>lim) h+='… 还有 '+(det.length-lim)+' 家';
+    tip.innerHTML=h; tip.style.display='block';
+  });
+  tbody.addEventListener('mousemove',function(e){
+    var tip=cosTip();
+    if(tip.style.display!=='block') return;
+    var w=tip.offsetWidth, hh=tip.offsetHeight;
+    var x=e.clientX+14, y=e.clientY+14;
+    if(x+w>window.innerWidth-8) x=e.clientX-w-14;
+    if(y+hh>window.innerHeight-8) y=Math.max(8, window.innerHeight-hh-8);
+    tip.style.left=x+'px'; tip.style.top=y+'px';
+  });
+  tbody.addEventListener('mouseout',function(e){
+    var t=e.target;
+    while(t && t!==tbody){ if(t.className && (''+t.className).indexOf('coscell')>=0){ cosTip().style.display='none'; return; } t=t.parentNode; }
   });
   clearBtn.addEventListener('click',function(){
     qStock.value=''; qHolder.value=''; dFrom.value=''; dTo.value='';
@@ -744,7 +1014,7 @@ td .code { color:#94a3b8; font-size:9px; }
     state={stock:'',holder:'',from:'',to:'',st:'all',src:null,cats:null,holders:[],planName:''};
     state.src=curSrc(); state.cats=curCat();
     planIdx=-1; hpSave.textContent='保存并应用'; hpTip.textContent='';
-    drill=null; backBar.classList.remove('show');
+    drill=null; backBar.classList.remove('show'); expanded={};
     [].slice.call(seg.querySelectorAll('button')).forEach(function(x,i){x.classList.toggle('on', i===0);});
     syncSrcLab(); syncCatLab(); renderPlans(); page=1; render();
   });
@@ -754,7 +1024,7 @@ td .code { color:#94a3b8; font-size:9px; }
   pageJump.addEventListener('change',function(){ page=+pageJump.value||1; render(); });
 
   state.src=curSrc(); state.cats=curCat();
-  loadPlans();
+  loadPlans(); loadBcols();
   syncSrcLab(); syncCatLab(); renderPlans(); buildHead();
   info.textContent='加载中…';
   fetchPack('dx').then(function(p){
