@@ -43,6 +43,8 @@ td .code { color:#94a3b8; font-size:9px; }
 .hcell { max-width:196px; white-space:normal; word-break:break-all; line-height:1.4; }
 .scell { max-width:120px; white-space:normal; line-height:1.35; font-size:10.5px; }
 .ldcol { color:#5a6b7b; }
+.up { color:#c62828; }
+.down { color:#16803c; }
 .fut { color:#c62828; font-weight:600; }
 .past { color:#999; }
 .cost { color:#2e7d32; font-weight:600; }
@@ -118,6 +120,7 @@ td .code { color:#94a3b8; font-size:9px; }
 </span>
 <label>解禁日：<input id="dFrom" type="date"> ~ <input id="dTo" type="date"></label>
 <span class="seg" id="segState"><button data-v="all" class="on">全部</button><button data-v="fut">未解禁</button><button data-v="past">已解禁</button></span>
+<span class="seg" id="segView"><button data-v="list" class="on">明细</button><button data-v="board">股东榜</button></span>
 <button class="clear-btn" id="clearBtn" type="button">✕ 清除筛选</button>
 <span class="info" id="info"></span>
 </div>
@@ -139,6 +142,8 @@ td .code { color:#94a3b8; font-size:9px; }
 <b>解禁日：</b>该批限售股实际上市流通日。红字为尚未到来的日期（未来待解禁），灰字为已过解禁日。<br>
 <b>收盘价（12-09）：</b>该股 <b>2026-12-09</b> 收盘价，取自本地全量日K，北交所由腾讯行情补齐，均无则显示「—」（多为新三板/老三板退市股）。<b>最新市值 = 解禁股数 × 收盘价</b>，是<b>按 12-09 收盘价计算的市值</b>，不是解禁当日市值；解禁日未到的批次同样按该价折算，仅供估算。<br>
 <b>成本价（仅定向增发）：</b>该笔定向增发的<b>实际发行价</b>（东方财富定增报表 <code>RPT_SEO_DETAIL</code> 的发行价格字段），不是估算。取法为「解禁日 − 锁定期 = 上市日」倒推，再匹配定增报表的上市日（±20 天），并用「批次合计股数 = 发行数量」做二次确认，避免同公司多笔定增串号，回填命中率约 95%。<b>成本金额 = 成本价 × 解禁股数</b>。⚠️ <b>成本金额高于最新市值是正常的</b>：说明发行价高于 12-09 收盘价，该批定增目前浮亏；成本价低于收盘价时才浮盈，两者可直接对比。首发原股东、股权激励等其他来源不提供成本（原始取得成本无公开权威口径，不做估算）。<br>
+<b>浮盈金额（仅定向增发）：</b>＝（12-09 收盘价 − 成本价）× 解禁股数，即这批定增股份按最新收盘价计算的<b>浮动盈亏金额</b>；红字为浮盈、绿字为浮亏（颜色遵循 A 股习惯）。它与「最新市值 − 成本金额」结果一致，可互相对账。注意这是<b>按 12-09 收盘价</b>的账面浮盈，不是解禁当日、也不是已实现盈亏。<br>
+<b>股东榜（谁参与定增最多）：</b>筛选栏右侧切到「股东榜」，把当前筛选结果按<b>股东（机构）</b>聚合：同一机构的不同产品（「XX基金-某某1号」）按「-」前的主体名合并为一家，并给出<b>定增笔数</b>（参与了几笔不同的定增，按 公司+上市日 去重）、涉及公司数、产品数、累计获配股数、累计成本金额、累计最新市值、累计浮盈。默认按「定增笔数」降序，点表头可改按成本金额、累计获配股数等排序——你想看「谁参加得多」，按笔数看次数、按成本金额看资金量。<br>
 <b>锁定期：</b>该批股份的限售月数（东方财富 LOCK_MONTH，常见 6/12/18/24/36 月），不是成本价、也不是金额。<br>
 <b>剩余限售股：</b>该股东在本次解禁<b>之后仍处于限售状态</b>的股数（东方财富 RESIDUAL_LIMITED_SHARES），即「这个股东手里还剩多少股是限售的」（可能来自其他批次或其他来源）。它只统计限售部分；<b>非限售（流通）股数本报表不提供</b>——解禁明细只有限售口径，要拿流通股须另查十大股东 / 股本结构。<br>
 <b>批次家数 / 批次合计：</b>批次家数＝同一个解禁日、同一批解禁里<b>一共涉及几家股东</b>；批次合计＝这批解禁的<b>股数总和</b>（各股东解禁股数之和）。<br>
@@ -163,7 +168,15 @@ td .code { color:#94a3b8; font-size:9px; }
     {w:'批次家数',n:1,f:11},{w:'批次合计(股)',n:1,f:12},
     {w:'股份来源',n:0,f:3,c:'sc'},
     {w:'上市日',n:0,f:13},
-    {w:'解禁日',n:0,f:1}
+    {w:'解禁日',n:0,f:1},
+    {w:'浮盈金额(亿元)',n:1,f:14}
+  ];
+  // 股东榜列（按股东聚合：谁参与定增最多）
+  var BCOLS=[
+    {w:'股东（机构）',n:0,f:0},{w:'定增笔数',n:1,f:1},
+    {w:'涉及公司',n:1,f:2},{w:'产品数',n:1,f:3},
+    {w:'累计获配股数(股)',n:1,f:4},{w:'累计成本金额(亿元)',n:1,f:5},
+    {w:'累计最新市值(亿元)',n:1,f:6},{w:'累计浮盈(亿元)',n:1,f:7}
   ];
   function klasses(s){
     var o=[];
@@ -182,10 +195,15 @@ td .code { color:#94a3b8; font-size:9px; }
   }
   var rowK=[];
   // 把分片数据并入全局池（CO/SR 只在 dx 分片里出现一次，索引两片通用）
+  // 同时预计算 r[14] 浮盈金额 = (收盘价 − 成本价) × 解禁股数，仅定增且有成本时有值
   function ingest(p){
     if(p.co && !CO.length){ CO=p.co; SR=p.sr; }
     var rr=p.rows||[];
-    for(var i=0;i<rr.length;i++){ R.push(rr[i]); rowK.push(klasses(SR[rr[i][3]])); }
+    for(var i=0;i<rr.length;i++){
+      var r=rr[i];
+      if(r.length<15) r.push((r[5]!=null && r[8]!=null && r[4]) ? Math.round((r[5]-r[8])*r[4]) : null);
+      R.push(r); rowK.push(klasses(SR[r[3]]));
+    }
   }
   function fetchPack(name){
     return fetch('_lift_pack_'+name+'.json?v='+PACKV).then(function(r){
@@ -201,10 +219,12 @@ td .code { color:#94a3b8; font-size:9px; }
   var pageSizeSel=document.getElementById('pageSizeSel'), prevBtn=document.getElementById('prevBtn'), nextBtn=document.getElementById('nextBtn');
   var pageJump=document.getElementById('pageJump'), totalTip=document.getElementById('totalTip');
   var seg=document.getElementById('segState');
+  var segView=document.getElementById('segView');
   var srcBtn=document.getElementById('srcBtn'), srcPop=document.getElementById('srcPop'), srcLab=document.getElementById('srcLab');
 
   var state={stock:'',holder:'',from:'',to:'',st:'all',src:null,holders:[],planName:''};
   var sortIdx=13, sortDir='desc', multiSort=true, PAGE=20, page=1;
+  var view='list', board=[], boardSort=1, boardDir='desc';
 
   function esc(s){ return (''+s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function fmtInt(v){ return v==null?'—':Math.round(v).toLocaleString('en-US'); }
@@ -387,6 +407,7 @@ td .code { color:#94a3b8; font-size:9px; }
       case 11: return r[11];
       case 12: return r[12];
       case 13: return r[13];
+      case 14: return r[14];
     }
     return '';
   }
@@ -423,29 +444,99 @@ td .code { color:#94a3b8; font-size:9px; }
       case 11: return '<td class="num">'+fmtInt(r[11])+'</td>';
       case 12: return '<td class="num">'+fmtInt(r[12])+'</td>';
       case 13: return '<td class="ldcol">'+esc(r[13]||'—')+'</td>';
+      case 14: return '<td class="num '+(r[14]==null?'':(r[14]>0?'up':'down'))+'" title="'+(r[14]==null?'':Math.round(r[14]).toLocaleString('en-US')+' 元（(收盘价−成本价)×解禁股数）')+'">'+fmtYi(r[14])+'</td>';
     }
     return '';
   }
 
   function buildHead(){
+    var C=(view==='board')?BCOLS:COLS, si=(view==='board')?boardSort:sortIdx, sd=(view==='board')?boardDir:sortDir;
     var h='<tr>';
-    for(var i=0;i<COLS.length;i++) h+='<th class="sortable'+(i===sortIdx?(' '+sortDir):'')+'" data-i="'+i+'">'+COLS[i].w+'</th>';
+    for(var i=0;i<C.length;i++) h+='<th class="sortable'+(i===si?(' '+sd):'')+'" data-i="'+i+'">'+C[i].w+'</th>';
     h+='</tr>'; thead.innerHTML=h;
     [].slice.call(thead.querySelectorAll('th')).forEach(function(th){
       th.addEventListener('click',function(){
         var i=+th.getAttribute('data-i');
-        if(sortIdx===i) sortDir=(sortDir==='asc'?'desc':'asc'); else { sortIdx=i; sortDir=COLS[i].n?'desc':'asc'; }
-        multiSort=false;
+        if(view==='board'){
+          if(boardSort===i) boardDir=(boardDir==='asc'?'desc':'asc'); else { boardSort=i; boardDir=BCOLS[i].n?'desc':'asc'; }
+        } else {
+          if(sortIdx===i) sortDir=(sortDir==='asc'?'desc':'asc'); else { sortIdx=i; sortDir=COLS[i].n?'desc':'asc'; }
+          multiSort=false;
+        }
         page=1; buildHead(); render();
       });
     });
   }
-  function render(){
-    var view=filtered();
-    view.sort(cmp);
-    var total=view.length, pages=Math.max(1,Math.ceil(total/PAGE));
+
+  // ---------- 股东榜：按机构主体聚合，回答「哪些人参与定增最多」 ----------
+  function orgKey(h){
+    var s=(h||'').trim();
+    var i=s.indexOf('-');
+    if(i>1) s=s.slice(0,i).trim();
+    return s||'—';
+  }
+  function buildBoard(){
+    var idx=filtered(), m={}, order=[];
+    for(var t=0;t<idx.length;t++){
+      var r=R[idx[t]];
+      if(rowK[idx[t]].indexOf('定向增发')<0) continue;   // 股东榜只看定增参与
+      var k=orgKey(r[2]);
+      var o=m[k];
+      if(!o){ o=m[k]={name:k,deals:{},cos:{},prods:{},sh:0,cost:0,mv:0,fv:0,hasCost:0}; order.push(k); }
+      var sub=(r[0]+'|'+(r[13]||r[1]));
+      o.deals[sub]=1; o.cos[r[0]]=1; o.prods[r[2]]=1;
+      o.sh+=(r[4]||0);
+      if(r[9]!=null){ o.cost+=r[9]; o.hasCost=1; }
+      if(r[6]!=null) o.mv+=r[6];
+      if(r[14]!=null) o.fv+=r[14];
+    }
+    board=[];
+    for(var j=0;j<order.length;j++){
+      var o2=m[order[j]];
+      board.push([o2.name, Object.keys(o2.deals).length, Object.keys(o2.cos).length, Object.keys(o2.prods).length,
+                  o2.sh, o2.hasCost?o2.cost:null, o2.mv||null, o2.hasCost?o2.fv:null]);
+    }
+    var f=BCOLS[boardSort].f, dir=(boardDir==='asc'?1:-1), isn=BCOLS[boardSort].n;
+    board.sort(function(a,b){
+      var x=a[f], y=b[f];
+      if(isn){ x=(x==null?-Infinity:x); y=(y==null?-Infinity:y); return dir*(x-y); }
+      x=(x==null?'':(''+x)); y=(y==null?'':(''+y));
+      return dir*x.localeCompare(y,'zh');
+    });
+  }
+  function renderBoard(){
+    buildBoard();
+    var total=board.length, pages=Math.max(1,Math.ceil(total/PAGE));
     if(page>pages) page=pages;
-    var st=(page-1)*PAGE, part=view.slice(st,st+PAGE);
+    var st=(page-1)*PAGE, part=board.slice(st,st+PAGE), h='';
+    for(var i=0;i<part.length;i++){
+      var o=part[i];
+      h+='<tr><td>'+esc(o[0])+'</td>'
+        +'<td class="num"><b>'+fmtInt(o[1])+'</b></td>'
+        +'<td class="num">'+fmtInt(o[2])+'</td>'
+        +'<td class="num">'+fmtInt(o[3])+'</td>'
+        +'<td class="num">'+fmtInt(o[4])+'</td>'
+        +'<td class="num cost">'+fmtYi(o[5])+'</td>'
+        +'<td class="num">'+fmtYi(o[6])+'</td>'
+        +'<td class="num '+(o[7]==null?'':(o[7]>0?'up':'down'))+'">'+fmtYi(o[7])+'</td>'
+        +'</tr>';
+    }
+    tbody.innerHTML=h;
+    info.textContent='股东 '+total.toLocaleString('en-US')+' 家 / 明细 '+filtered().length.toLocaleString('en-US')+' 条';
+    totalTip.textContent=total;
+    hpStat.textContent='命中 '+total.toLocaleString('en-US')+' 家';
+    syncHpLab();
+    var po=''; for(var p=1;p<=pages;p++) po+='<option value="'+p+'"'+(p===page?' selected':'')+'>'+p+' / '+pages+'</option>';
+    pageJump.innerHTML=po;
+    prevBtn.disabled=(page<=1); nextBtn.disabled=(page>=pages);
+  }
+  function render(){
+    if(view==='board'){ renderBoard(); return; }
+    var view2=filtered();
+    view2.sort(cmp);
+    var total=view2.length, pages=Math.max(1,Math.ceil(total/PAGE));
+    if(page>pages) page=pages;
+    var st=(page-1)*PAGE, part=view2.slice(st,st+PAGE);
     var h='';
     for(var i=0;i<part.length;i++){
       h+='<tr>';
@@ -504,6 +595,12 @@ td .code { color:#94a3b8; font-size:9px; }
     b.addEventListener('click',function(){
       [].slice.call(seg.querySelectorAll('button')).forEach(function(x){x.classList.remove('on');});
       b.classList.add('on'); state.st=b.getAttribute('data-v'); page=1; render();
+    });
+  });
+  [].slice.call(segView.querySelectorAll('button')).forEach(function(b){
+    b.addEventListener('click',function(){
+      [].slice.call(segView.querySelectorAll('button')).forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); view=b.getAttribute('data-v'); page=1; buildHead(); render();
     });
   });
   clearBtn.addEventListener('click',function(){
