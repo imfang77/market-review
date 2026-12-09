@@ -10,6 +10,9 @@ body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .filter-bar input[type=text] { padding:6px 10px; border:1px solid #ced4da; border-radius:8px; font-size:13px; background:#fff; color:#1a1a2e; width:148px; }
 .filter-bar input[type=date] { padding:5px 8px; border:1px solid #ced4da; border-radius:8px; font-size:12px; background:#fff; color:#1a1a2e; width:138px; }
 .clear-btn { border:1px solid #90caf9; background:#fff; color:#1565c0; border-radius:6px; padding:5px 12px; font-size:12px; cursor:pointer; }
+.xls-btn { border:1px solid #a5d6a7; background:#fff; color:#2e7d32; border-radius:6px; padding:5px 12px; font-size:12px; cursor:pointer; }
+.xls-btn:hover { background:#f2f9f3; }
+.xls-btn:disabled { opacity:.55; cursor:default; }
 .clear-btn:hover { background:#1565c0; color:#fff; }
 .filter-bar .info { color:#0d3b66; font-weight:600; white-space:nowrap; }
 .ms { position:relative; display:inline-block; }
@@ -19,7 +22,7 @@ body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .ms-pop { display:none; position:absolute; top:calc(100% + 4px); left:0; z-index:50; background:#fff; border:1px solid #ced4da; border-radius:10px; box-shadow:0 8px 24px rgba(13,59,102,.16); padding:8px; width:210px; }
 .ms-pop.show { display:block; }
 .cat-pop { width:238px; max-height:352px; overflow-y:auto; }
-td.catcell { color:#495057; font-size:10.5px; }
+td.catcell { color:#495057; font-size:11px; }
 a.olink { color:#1565c0; text-decoration:none; cursor:pointer; }
 a.olink:hover { text-decoration:underline; }
 .ms-acts { display:flex; gap:10px; padding:2px 4px 8px; border-bottom:1px solid #eef1f8; margin-bottom:6px; font-size:12px; }
@@ -33,19 +36,20 @@ a.olink:hover { text-decoration:underline; }
 .seg button.on { background:#0d3b66; color:#fff; }
 .wrap { padding:8px 6px 30px; overflow-x:auto; }
 table { border-collapse:collapse; width:auto; min-width:1080px; max-width:100%; font-size:11px; background:#fff; table-layout:auto; }
-th,td { border:1px solid #e6e9ee; padding:3px 6px; text-align:left; white-space:nowrap; line-height:1.35; }
-th { background:#eef1f8; position:sticky; top:0; user-select:none; z-index:2; font-size:10.5px; font-weight:600; padding:4px 6px; }
+th,td { border:1px solid #e6e9ee; padding:4px 7px; text-align:left; white-space:nowrap; line-height:1.35; }
+th { background:#eef1f8; position:sticky; top:0; user-select:none; z-index:2; font-size:11px; font-weight:600; padding:4px 7px; }
 th.sortable { cursor:pointer; }
 th.sortable:hover { color:#4263eb; }
-th.sortable::after { content:" \21C5"; font-size:9px; opacity:.35; font-weight:normal; }
+th.sortable::after { content:" \21C5"; font-size:10px; opacity:.35; font-weight:normal; }
 th.sortable.asc::after { content:" \2191"; opacity:1; color:#4263eb; font-weight:700; }
 th.sortable.desc::after { content:" \2193"; opacity:1; color:#4263eb; font-weight:700; }
 td.num { text-align:right; font-variant-numeric:tabular-nums; }
-td .code { color:#94a3b8; font-size:9px; }
+td .code { color:#94a3b8; font-size:10px; }
+#tbl td.cd { color:#8a94a3; }
 #tbl th:nth-child(1), #tbl td:nth-child(1) { position:sticky; left:0; z-index:3; background:#fff; white-space:nowrap; }
 #tbl thead th:nth-child(1) { z-index:5; background:#eef1f8; }
 .hcell { max-width:196px; white-space:normal; word-break:break-all; line-height:1.4; }
-.scell { max-width:120px; white-space:normal; line-height:1.35; font-size:10.5px; }
+.scell { max-width:120px; white-space:normal; line-height:1.4; font-size:11px; }
 .ldcol { color:#5a6b7b; }
 /* 股东榜：展开行 + 所投上市公司列 + 列设置 */
 .bcolhide { display:none; }
@@ -195,6 +199,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
 <span class="ms bcolhide" id="bcolMs"><button type="button" class="ms-btn" id="bcolBtn"><span id="bcolLab">列设置</span><i>▾</i></button>
 <div class="ms-pop bcolpop" id="bcolPop"></div></span>
 <button class="clear-btn" id="clearBtn" type="button">✕ 清除筛选</button>
+<button class="xls-btn" id="xlsBtn" type="button" title="把当前筛选结果按当前视图导出为 Excel（.xls，含全部页码，不是只导当前页）">⤓ 导出 Excel</button>
 <span class="info" id="info"></span>
 </div>
 <div class="backbar" id="backBar"><span id="backTxt"></span><button type="button" id="backBtn">← 返回股东榜</button></div>
@@ -223,7 +228,8 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
 <b>所投上市公司（股东榜最后一列）：</b>该股东参与过定增的全部上市公司名称，按获配股数从多到少排列。<b>前 5 家直接显示</b>，超过 5 家显示「等 N 家」；<b>鼠标悬浮即可看全部</b>（最多列出 300 家，超出提示还有多少家）。<br>
 <b>展开明细（像数据透视表展开）：</b>股东名前的 <b>▸</b> 点一下即可在该行下方展开这个股东「所投上市公司」的逐家明细——一家一行，给出定增笔数、获配股数、成本金额、最新市值、累计浮盈、<b>定增上市日</b>、<b>定增解禁日</b>；再点 <b>▾</b> 收起。展开小表的表头<b>可点击排序</b>（数字列首次点降序、再点升序；日期列同理），<b>默认按「定增解禁日」降序</b>（最近要解禁的排最前）。同一家若有多笔定增，日期格显示最早那一笔、后面跟 <b>+N</b>，鼠标停在上面可看全部日期。展开区右上角「查看全部记录 →」可直接跳到明细视图看这个股东的原始记录。<br>
 <b>「所投上市公司」列 / 悬浮浮窗：</b>每家公司名后面的<b>括号里是这家公司的定增上市日</b>，只列前 5 家、超出显示「等 N 家」。鼠标停上去弹出的浮窗是<b>固定钉在单元格旁边</b>（不再跟着鼠标跑），所以可以把鼠标移进浮窗里<b>滚轮上下翻</b>看完全部公司，点浮窗右上角 <b>×</b> 或把鼠标移开即关闭；公司多时按两栏排布，行高更省。<br>
-<b>公司榜（反过来按上市公司看，找「哪家公司的个人股东最多」）：</b>筛选栏右侧切到「公司榜」，把定增记录按<b>上市公司</b>聚合：定增笔数（按批次＝上市日去重）、参与股东家数、<b class="hi">其中个人股东家数</b>、累计获配股数、累计成本金额、累计最新市值、累计浮盈、首次定增上市日、最近解禁日、参与股东名单。想只看个人股东参与的情况：先在「股东类别」里<b>只勾「个人」</b>，再切到公司榜——这时所有聚合值只由个人股东构成，「其中个人(家)」就等于参与股东家数，按「定增笔数」或「参与股东(家)」降序排即可看出<b>哪家公司的自然人股东参与得最多</b>。点公司名前的 <b>▸</b> 展开，会列出这家公司<b>每个参与股东一行</b>，带<b>类别</b>列，个人股东一目了然；展开小表同样可点表头排序（默认定增笔数降序），点股东名可下钻到该股东的全部明细，蓝色返回条会退回<b>公司榜</b>而不是股东榜。<br>
+<b>公司榜（每笔定增一行，口径最清楚）：</b>筛选栏右侧切到「公司榜」，<b>一行 = 一笔定增</b>——「同一公司 + 同一<b>定增上市日</b> + 同一<b>解禁日</b>」确定一笔，这笔定增的多家股东合并成这一行；若同一笔定增按锁定期拆成 6 个月 / 18 个月两批解禁，就是两行，各按各自解禁日算。<b>获配股数</b>＝这一批全部股东获配股数之和；<b>发行价</b>＝这笔的实际发行价（同批若有个别股东未匹配到成本，按有成本的股数加权平均）；<b>成本金额 = 获配股数 × 发行价</b>。<b>参考收盘价与浮盈金额按「计价口径」那一列走：解禁日已过 → 用该股「解禁日当天收盘价」（真实成交价、不复权），回答「解禁那一刻是赚是亏」；解禁日还没到 → 用「12-09 今日收盘价」先按最新价估算浮盈/浮亏，解禁日到了会自动切换成真实解禁日价。</b><b>浮盈金额 =（参考收盘价 − 发行价）× 获配股数</b>，<b>浮盈率 = 参考收盘价 ÷ 发行价 − 1</b>；红字浮盈、绿字浮亏。<b>参考市值 = 参考收盘价 × 获配股数</b>（与「成本金额」同口径对比即为这笔的账面对比）。默认按<b>定增解禁日降序</b>（最近要解禁的排最前），点任意表头改排序。点公司名前的 <b>▸</b> 展开<b>这笔定增的参与股东明细</b>（股东 / 类别 / 获配股数 / 获配金额 / 浮盈金额 / 剩余限售股 / 锁定期），个人股东一目了然；展开小表可点表头排序（默认获配股数降序），点股东名可下钻到该股东的全部明细，蓝色返回条会退回<b>公司榜</b>。想看「哪家公司的个人股东最多」：先在「股东类别」里<b>只勾「个人」</b>再切公司榜，此时所有数值只由个人股东构成，按「参与股东(家)」降序即可。<br>
+<b>导出 Excel：</b>筛选栏右侧「⤓ 导出 Excel」把<b>当前视图 + 当前筛选条件的全部结果</b>（不是只有当前页）导出为 .xls，Excel / WPS 可直接打开。明细视图导出「公司、代码 + 页面各列」，股东榜 / 公司榜按当前<b>显示列与列顺序</b>导出；代码列按文本存储（保留前导 0），日期按文本存储，金额列单位为亿元、股数为整数，方便再加工。<br>
 <b>列设置（可当透视表用）：</b>股东榜右侧的「列设置」可以<b>勾选显隐</b>列、并用<b>拖动</b>（面板里的 ⋮⋮、或直接拖表头）或 <b>↑↓</b> 调整列顺序；「恢复默认」一键还原。「股东（机构）」是主键，不可隐藏。设置保存在本机浏览器（localStorage），换设备或清缓存会重置。<br>
 <b>机构名归一化：</b>聚合前会剥掉「股份有限公司 / 有限公司」等后缀，以及「基金·资产·投资·资本 + 管理」「资管」的冗余尾巴，让「诺德基金」与「诺德基金管理有限公司」、「华泰资管」与「华泰资产」各自合并为一家。若不归一化，同一家会被拆成两行、笔数被摊薄。<br>
 <b>股东类别：</b>按股东名称关键词自动归类，可在筛选栏「股东类别」下拉里多选，对<b>明细与股东榜都生效</b>。<b>默认一个都不勾＝不筛选（等同全部）</b>；想看某一类就直接勾那一类，勾几类就看几类的并集。共 12 类：个人（2~6 字纯姓名）、公募基金、私募·创投·产业基金（含政府引导基金、各类产业基金、投资类合伙企业）、券商（含券商资管子公司、中金）、保险·养老金（含养老金产品、企业年金计划）、银行·信托、外资·QFII（纯英文名或摩根/高盛/瑞银/安联/香港中央结算等）、国资·政府平台（财政部、国资、国有资本、城投、汇金、国新、国投等）、投资·资管机构（各类投资/资本/资管/控股公司）、产业资本·实业（上市公司及其集团、实业公司）、合伙企业（员工持股、企业管理类合伙）、其他。⚠️ 分类是<b>按名字关键词判定</b>，不是官方口径：「XX投资管理合伙企业」会归入私募·创投，「XX企业管理合伙企业」归合伙企业，边界存在误差，仅作筛选辅助。<br>
@@ -269,28 +275,30 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
     {w:'累计浮盈(亿元)',n:1,f:8},
     {w:'所投上市公司',n:0,f:9}
   ];
-  // 公司榜列（按上市公司聚合：这家公司谁参与了定增、个人股东有几家）
-  // 行布局：[公司,代码,定增笔数,参与股东家数,其中个人股东家数,累计获配股数,累计成本,累计最新市值,累计浮盈,首次定增上市日,最近解禁日,参与股东名数组]
+  // 公司榜列（一行＝一笔定增：同一公司、同一「定增上市日＋解禁日」的多家股东合并成一行）
+  // 行布局：[公司,代码,定增上市日,定增解禁日,获配股数,发行价,成本金额,参考收盘价,参考市值,浮盈金额,浮盈率,计价口径,参与股东家数,参与股东名数组]
   var FCOLS=[
     {w:'上市公司',n:0,f:0},
     {w:'代码',n:0,f:1},
-    {w:'定增笔数',n:1,f:2},
-    {w:'参与股东(家)',n:1,f:3},
-    {w:'其中个人(家)',n:1,f:4},
-    {w:'累计获配股数(股)',n:1,f:5},
-    {w:'累计成本金额(亿元)',n:1,f:6},
-    {w:'累计最新市值(亿元)',n:1,f:7},
-    {w:'累计浮盈(亿元)',n:1,f:8},
-    {w:'首次定增上市日',n:0,f:9},
-    {w:'最近解禁日',n:0,f:10},
-    {w:'参与股东',n:0,f:11}
+    {w:'定增上市日',n:0,f:2},
+    {w:'定增解禁日',n:0,f:3},
+    {w:'获配股数(股)',n:1,f:4},
+    {w:'发行价(元)',n:1,f:5},
+    {w:'成本金额(亿元)',n:1,f:6},
+    {w:'参考收盘价(元)',n:1,f:7},
+    {w:'参考市值(亿元)',n:1,f:8},
+    {w:'浮盈金额(亿元)',n:1,f:9},
+    {w:'浮盈率(%)',n:1,f:10},
+    {w:'计价口径',n:0,f:11},
+    {w:'参与股东(家)',n:1,f:12},
+    {w:'参与股东',n:0,f:13}
   ];
-  var firm=[], firmDet={}, expandedF={}, firmSort=2, firmDir='desc';
+  var firm=[], firmDet={}, expandedF={}, firmSort=3, firmDir='desc';
   // 展开小表（公司级/公司榜）排序状态：默认按「定增解禁日」降序
   var xSortF=9, xSortDir='desc';        // 股东榜展开小表
-  var fxSortF=3, fxSortDir='desc';      // 公司榜展开（股东明细）排序
-  var XS_NUM={2:1,3:1,4:1,5:1,6:1};    // 股东榜展开小表里的数值列（下标）
-  var FX_NUM={2:1,3:1,4:1,5:1,6:1};    // 公司榜展开小表里的数值列（下标）
+  var fxSortF=2, fxSortDir='desc';      // 公司榜展开（这笔定增的参与股东）排序
+  var XS_NUM={2:1,3:1,4:1,5:1,6:1};                    // 股东榜展开小表里的数值列（下标）
+  var FX_NUM={2:1,3:1,4:1,5:1,6:1};                    // 公司榜展开小表里的数值列（下标）
   var boardLd={};                      // 股东 → {公司名: 定增上市日}
   // 股东榜列设置：顺序（BCOL_ORDER）+ 隐藏（BCOL_HIDE），均按 f 记忆，存 localStorage
   var BCOL_HIDE={}, BCOL_ORDER=null;
@@ -870,55 +878,61 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
     prevBtn.disabled=(page<=1); nextBtn.disabled=(page>=pages);
   }
   // ---------- 公司榜：按上市公司聚合，回答「这家公司谁参与、个人股东几家」 ----------
+  // 公司榜：一行＝一笔定增（「公司 + 定增上市日 + 解禁日」唯一确定一笔，同批股东合并）
+  // 口径：成本金额＝获配股数×发行价；浮盈金额＝(参考收盘价−发行价)×获配股数
+  //   解禁日已过 → 参考收盘价取「解禁日当天收盘价」（真实成交价，不复权）
+  //   解禁日未到 → 参考收盘价取「今日收盘价」，先按最新价估算浮盈/浮亏
   function buildFirm(){
     var idx=filtered(), m={}, order=[];
     for(var t=0;t<idx.length;t++){
       var ni=idx[t], r=R[ni];
       if(rowK[ni].indexOf('定向增发')<0) continue;   // 公司榜同样只看定增参与
-      var k=r[0], o=m[k], ce=CO[k]||['', '—'];
-      if(!o){ o=m[k]={nm:ce[1],cd:ce[0],deals:{},hd:{},sh:0,cost:0,mv:0,fv:0,hasCost:0,hasFv:0,lds:{},fds:{}}; order.push(k); }
-      var bs=(r[13]||r[1]||'');                      // 批次键＝上市日（无则解禁日），公司级笔数按批次算
-      var sub=(r[2]+'|'+(r[13]||r[1]));              // 股东级笔数＝股东×批次
-      o.deals[bs]=1; o.sh+=(r[4]||0);
-      if(r[9]!=null){ o.cost+=r[9]; o.hasCost=1; }
-      if(r[6]!=null) o.mv+=r[6];
-      if(r[14]!=null){ o.fv+=r[14]; o.hasFv=1; }
-      if(r[1]) o.fds[r[1]]=1;
-      if(r[13]) o.lds[r[13]]=1;
-      // 股东级聚合（展开明细用）
+      var ld=r[13]||'', fd=r[1]||'', k=r[0]+'|'+ld+'|'+fd;
+      var ce=CO[r[0]]||['', '—'];
+      // 计价口径：解禁日已过且取到当日收盘价 → 解禁日口径；否则一律用今日收盘价
+      var past=(!!fd && fd<=TODAY), refpx, refkind;
+      if(past && r[15]!=null){ refpx=r[15]; refkind='lpx'; }
+      else { refpx=(r[5]==null?null:r[5]); refkind='now'; }
+      var o=m[k];
+      if(!o){ o=m[k]={nm:ce[1],cd:ce[0],ld:ld,fd:fd,sh:0,shCost:0,ca:0,hasCost:0,
+                        refpx:null,refkind:refkind,fv:0,hasFv:0,nraw:0,hd:{}}; order.push(k); }
+      o.nraw++;
+      o.sh+=(r[4]||0); o.refkind=refkind;
+      if(refpx!=null) o.refpx=refpx;
+      if(r[9]!=null){ o.ca+=r[9]; o.shCost+=(r[4]||0); o.hasCost=1; }
+      if(refpx!=null && r[8]!=null && r[4]){ o.fv+=(refpx-r[8])*r[4]; o.hasFv=1; }
+      // 参与股东（同一机构的不同产品按主体名合并）
       var hk=orgNorm(orgKey(r[2])), hc=o.hd[hk];
-      if(!hc){ hc=o.hd[hk]={name:hk,cat:rowCat[ni],deals:{},sh:0,cost:0,hasCost:0,mv:0,fv:0,hasFv:0,lds:{},fds:{}}; }
-      hc.deals[sub]=1; hc.sh+=(r[4]||0);
+      if(!hc) hc=o.hd[hk]={name:hk,cat:rowCat[ni],sh:0,cost:0,hasCost:0,fv:0,hasFv:0,rs:0,lock:r[7]};
+      hc.sh+=(r[4]||0);
       if(r[9]!=null){ hc.cost+=r[9]; hc.hasCost=1; }
-      if(r[6]!=null) hc.mv+=r[6];
-      if(r[14]!=null){ hc.fv+=r[14]; hc.hasFv=1; }
-      if(r[1]) hc.fds[r[1]]=1;
-      if(r[13]) hc.lds[r[13]]=1;
+      if(refpx!=null && r[8]!=null && r[4]){ hc.fv+=(refpx-r[8])*r[4]; hc.hasFv=1; }
+      if(r[10]!=null) hc.rs+=(r[10]||0);
     }
     firm=[]; firmDet={};
     for(var j=0;j<order.length;j++){
-      var o2=m[order[j]];
-      var lds=Object.keys(o2.lds).sort(), fds=Object.keys(o2.fds).sort();
-      var det=[], hnames=[], np=0;
+      var o2=m[order[j]], det=[], hnames=[], nh=0;
       for(var h in o2.hd){
-        var h2=o2.hd[h];
-        var hld=Object.keys(h2.lds).sort(), hfd=Object.keys(h2.fds).sort();
-        if(h2.cat==='个人') np++;
-        det.push([h2.name, h2.cat, Object.keys(h2.deals).length, h2.sh,
-                  h2.hasCost?h2.cost:null, h2.mv||null, h2.hasFv?h2.fv:null,
-                  hld.length?hld[0]:'', hfd.length?hfd[0]:'', hld, hfd]);
+        var h2=o2.hd[h]; nh++;
+        det.push([h2.name, h2.cat, h2.sh, h2.hasCost?h2.cost:null,
+                  h2.hasFv?h2.fv:null, h2.rs||null, h2.lock]);
         hnames.push(h2.name);
       }
       det.sort(xCmp(fxSortF, fxSortDir));
-      firmDet[o2.cd]=det;
-      firm.push([o2.nm, o2.cd, Object.keys(o2.deals).length, Object.keys(o2.hd).length, np,
-                 o2.sh, o2.hasCost?o2.cost:null, o2.mv||null, o2.hasFv?o2.fv:null,
-                 lds.length?lds[0]:'', fds.length?fds[fds.length-1]:'', hnames]);
+      var pxAvg=o2.shCost?(o2.ca/o2.shCost):null;                    // 发行价（按股数加权）
+      var mvRef=(o2.refpx!=null)?(o2.refpx*o2.sh):null;              // 参考市值＝参考价×获配股数
+      var fvPct=(pxAvg&&o2.refpx!=null)?((o2.refpx/pxAvg-1)*100):null;
+      var key=o2.cd+'|'+o2.ld+'|'+o2.fd;
+      firmDet[key]=det;
+      firm.push([o2.nm, o2.cd, o2.ld, o2.fd, o2.sh||null, pxAvg,
+                 o2.hasCost?o2.ca:null, o2.refpx, mvRef,
+                 o2.hasFv?o2.fv:null, fvPct,
+                 (o2.refkind==='lpx'?'解禁日':'今日'), nh, hnames, o2.nraw]);
     }
     var fd2=firmSort, dir2=(firmDir==='asc'?1:-1), isn2=FCOLS[fd2]?FCOLS[fd2].n:0;
     firm.sort(function(a,b){
       var x=a[fd2], y=b[fd2];
-      if(fd2===11){ x=(x||[]).join('、'); y=(y||[]).join('、'); isn2=0; }
+      if(fd2===13){ x=(x||[]).join('、'); y=(y||[]).join('、'); isn2=0; }
       if(isn2){ x=(x==null?-Infinity:x); y=(y==null?-Infinity:y); return dir2*(x-y); }
       x=(x==null?'':(''+x)); y=(y==null?'':(''+y));
       return dir2*x.localeCompare(y,'zh');
@@ -930,31 +944,39 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
     if(n>k) s+=' <i class="moretip">等'+n+'家</i>';
     return '<span class="costip" title="'+esc(a.join('、'))+'">'+s+'</span>';
   }
+  function fkey(o){ return o[1]+'|'+o[2]+'|'+o[3]; }
   function fcell(o,f){
+    var key=fkey(o);
+    var cls=(o[9]==null||o[9]===0)?'':(o[9]>0?'up':'down');
     switch(f){
-      case 0: return '<td class="namecell"><span class="xbtn'+(expandedF[o[1]]?' open':'')+'" data-fcd="'+esc(o[1])+'" title="展开 / 收起这家公司的参与股东明细">'+(expandedF[o[1]]?'▾':'▸')+'</span>'
-                   +esc(o[0])+'</td>';
+      case 0: return '<td class="namecell"><span class="xbtn'+(expandedF[key]?' open':'')+'" data-fcd="'+esc(key)+'" title="展开 / 收起这笔定增的参与股东">'+(expandedF[key]?'▾':'▸')+'</span>'
+                   +'<a href="https://gu.qq.com/'+esc(o[1])+'" target="_blank" style="color:#1565c0;text-decoration:none">'+esc(o[0])+'</a></td>';
       case 1: return '<td class="cd">'+esc(o[1])+'</td>';
-      case 2: return '<td class="num"><b>'+fmtInt(o[2])+'</b></td>';
-      case 3: return '<td class="num">'+fmtInt(o[3])+'</td>';
-      case 4: return '<td class="num'+(o[4]?'':' dim')+'">'+fmtInt(o[4])+'</td>';
-      case 5: return '<td class="num">'+fmtInt(o[5])+'</td>';
-      case 6: return '<td class="num cost">'+fmtYi(o[6])+'</td>';
-      case 7: return '<td class="num">'+fmtYi(o[7])+'</td>';
-      case 8: return '<td class="num '+(o[8]==null?'':(o[8]>0?'up':'down'))+'">'+fmtYi(o[8])+'</td>';
-      case 9: return '<td class="ldcol">'+esc(o[9]||'—')+'</td>';
-      case 10: return '<td class="ldcol">'+esc(o[10]||'—')+'</td>';
-      case 11: return '<td class="coscell">'+hBrief(o[11])+'</td>';
+      case 2: return '<td class="ldcol">'+esc(o[2]||'—')+'</td>';
+      case 3: var fut=(o[3]||'')>TODAY;
+        return '<td class="ldcol '+(fut?'fut':'')+'">'+esc(o[3]||'—')+'</td>';
+      case 4: return '<td class="num">'+fmtInt(o[4])+'</td>';
+      case 5: return '<td class="num cost">'+fmtNum(o[5])+'</td>';
+      case 6: return '<td class="num cost" title="'+(o[6]==null?'':Math.round(o[6]).toLocaleString('en-US')+' 元（获配股数 × 发行价）')+'">'+fmtYi(o[6])+'</td>';
+      case 7: return '<td class="num px" title="'+(o[11]==='解禁日'?'解禁日当天收盘价':'今日收盘价（该笔解禁日未到，先按最新价估算）')+'">'+fmtNum(o[7])+'</td>';
+      case 8: return '<td class="num">'+fmtYi(o[8])+'</td>';
+      case 9: return '<td class="num '+cls+'" title="'+(o[9]==null?'':Math.round(o[9]).toLocaleString('en-US')+' 元（(参考收盘价 − 发行价) × 获配股数）')+'">'+fmtYi(o[9])+'</td>';
+      case 10: return '<td class="num '+cls+'">'+(o[10]==null?'—':o[10].toFixed(2))+'</td>';
+      case 11: return '<td class="'+(o[11]==='解禁日'?'past':'fut')+'" title="'+(o[11]==='解禁日'?('解禁日 '+esc(o[3]||'')+' 当天收盘价'):'解禁日未到，暂用 '+TODAY+' 今日收盘价估算')+'">'+esc(o[11])+'</td>';
+      case 12: return '<td class="num">'+fmtInt(o[12])+'</td>';
+      case 13: return '<td class="coscell">'+hBrief(o[13])+'</td>';
     }
     return '<td></td>';
   }
-  // 公司榜展开行：这家公司参与定增的股东明细（个人股东一眼可见）
-  function fxrow(det, ncol, nm, cd){
-    var FXH=[[0,'股东',''],[1,'类别',''],[2,'定增笔数','num'],[3,'获配股数(股)','num'],
-             [4,'成本金额(亿元)','num'],[5,'最新市值(亿元)','num'],[6,'累计浮盈(亿元)','num'],
-             [7,'定增上市日',''],[8,'定增解禁日','']];
+  // 公司榜展开行：这笔定增的参与股东明细（个人股东一眼可见）
+  function fxrow(det, ncol, nm, cd, ld, fd, kind, nraw){
+    var FXH=[[0,'股东',''],[1,'类别',''],[2,'获配股数(股)','num'],
+             [3,'获配金额(亿元)','num'],[4,'浮盈金额(亿元)','num'],
+             [5,'剩余限售股(股)','num'],[6,'锁定期(月)','num']];
     var h='<tr class="xrow"><td colspan="'+ncol+'"><div class="xwrap">'
-      +'<div class="xh"><b>'+esc(nm)+'</b>　'+esc(cd)+'　参与定增的股东明细（'+det.length+' 家，点表头可排序，默认按定增笔数降序；点股东名可下钻看原始记录）</div>'
+      +'<div class="xh"><b>'+esc(nm)+'</b>　'+esc(cd)+'　定增上市日 <b>'+(ld?esc(ld):'—')+'</b>　解禁日 <b>'+(fd?esc(fd):'—')
+      +'</b>　参与股东 '+det.length+' 家'+(nraw&&nraw!==det.length?('（本批解禁股东原始记录 '+nraw+' 条，同机构不同产品已合并）'):'')
+      +'　浮盈按「'+esc(kind)+'」收盘价计（点表头可排序，默认获配股数降序；点股东名可下钻看原始记录）</div>'
       +'<div class="xscroll"><table class="xtbl"><thead><tr>';
     for(var q=0;q<FXH.length;q++){
       var k=FXH[q][0];
@@ -965,11 +987,11 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
       var d=det[i];
       h+='<tr><td><a class="olink" data-nm="'+esc(d[0])+'" style="color:#1565c0;text-decoration:none">'+esc(d[0])+'</a></td>'
         +'<td class="catcell">'+esc(d[1])+'</td>'
-        +'<td class="num">'+fmtInt(d[2])+'</td><td class="num">'+fmtInt(d[3])+'</td>'
-        +'<td class="num cost">'+fmtYi(d[4])+'</td><td class="num">'+fmtYi(d[5])+'</td>'
-        +'<td class="num '+(d[6]==null?'':(d[6]>0?'up':'down'))+'">'+fmtYi(d[6])+'</td>'
-        +'<td class="ldcol">'+xDateCell(d[7], d[9])+'</td>'
-        +'<td class="ldcol">'+xDateCell(d[8], d[10])+'</td></tr>';
+        +'<td class="num">'+fmtInt(d[2])+'</td>'
+        +'<td class="num cost">'+fmtYi(d[3])+'</td>'
+        +'<td class="num '+(d[4]==null?'':(d[4]>0?'up':(d[4]<0?'down':'')))+'">'+fmtYi(d[4])+'</td>'
+        +'<td class="num">'+fmtInt(d[5])+'</td>'
+        +'<td class="num">'+fmtInt(d[6])+'</td></tr>';
     }
     return h+'</tbody></table></div></div></td></tr>';
   }
@@ -979,16 +1001,16 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
     if(page>pages) page=pages;
     var st=(page-1)*PAGE, part=firm.slice(st,st+PAGE), h='';
     for(var i=0;i<part.length;i++){
-      var o=part[i];
+      var o=part[i], key=fkey(o);
       h+='<tr>';
       for(var j=0;j<FCOLS.length;j++) h+=fcell(o,FCOLS[j].f);
       h+='</tr>';
-      if(expandedF[o[1]] && firmDet[o[1]]) h+=fxrow(firmDet[o[1]], FCOLS.length, o[0], o[1]);
+      if(expandedF[key] && firmDet[key]) h+=fxrow(firmDet[key], FCOLS.length, o[0], o[1], o[2], o[3], o[11], o[14]);
     }
     tbody.innerHTML=h;
-    info.textContent='公司 '+total.toLocaleString('en-US')+' 家 / 明细 '+filtered().length.toLocaleString('en-US')+' 条';
-    totalTip.textContent=total; unitTip.textContent=' 家';
-    hpStat.textContent='命中 '+total.toLocaleString('en-US')+' 家';
+    info.textContent='定增 '+total.toLocaleString('en-US')+' 笔 / 明细 '+filtered().length.toLocaleString('en-US')+' 条';
+    totalTip.textContent=total; unitTip.textContent=' 笔';
+    hpStat.textContent='命中 '+total.toLocaleString('en-US')+' 笔';
     syncHpLab();
     var po=''; for(var p=1;p<=pages;p++) po+='<option value="'+p+'"'+(p===page?' selected':'')+'>'+p+' / '+pages+'</option>';
     pageJump.innerHTML=po;
@@ -1039,6 +1061,109 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
   function afterSrc(){
     page=1;
     if(srcNeedsRest() && !loaded.rest) ensureRest(render); else render();
+  }
+
+  // ---------- 导出 Excel（当前视图 + 当前筛选的全部结果，不只是当前页）----------
+  function xesc(s){ return (''+s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function xn(v,dp){
+    if(v==null||typeof v!=='number'||!isFinite(v)) return null;
+    var p=Math.pow(10,dp||0);
+    return Math.round(v*p)/p;
+  }
+  var XLS_YI={6:1,9:1,14:1};                     // 明细里的亿元列
+  var XLS_PX={5:1,8:1,15:1};                     // 明细里的价格列
+  function xlsTable(head, rows, num){
+    // 文本列用 Excel 的「强制文本」：x:str + mso-number-format:&#92;@（引号/反斜杠运行期拼，避免模板转义）
+    var Q=String.fromCharCode(39), BS=String.fromCharCode(92);
+    var TXT='x:str style="mso-number-format:'+Q+BS+'@'+Q+';text-align:left"';
+    var h='<table border="1" cellspacing="0" cellpadding="2"><thead><tr>';
+    for(var i=0;i<head.length;i++) h+='<th style="background:#eef1f8;font-weight:600;">'+xesc(head[i])+'</th>';
+    h+='</tr></thead><tbody>';
+    for(var r=0;r<rows.length;r++){
+      h+='<tr>';
+      for(var c=0;c<rows[r].length;c++){
+        var v=rows[r][c];
+        if(num[c] && typeof v==='number' && isFinite(v))
+          h+='<td style="mso-number-format:General;text-align:right;">'+v+'</td>';
+        else h+='<td '+TXT+'>'+xesc(v==null?'':v)+'</td>';
+      }
+      h+='</tr>';
+    }
+    return h+'</tbody></table>';
+  }
+  function exportXls(){
+    var head=[], rows=[], num=[], sheet='解禁明细';
+    if(view==='firm'){
+      sheet='定增批次榜';
+      for(var j=0;j<FCOLS.length;j++){ head.push(FCOLS[j].w); num.push(FCOLS[j].n?1:0); }
+      for(var i=0;i<firm.length;i++){
+        var o=firm[i], a=[];
+        for(var k=0;k<FCOLS.length;k++){
+          var f=FCOLS[k].f, v=o[f];
+          if(f===13) v=(v||[]).join('、');
+          else if(f===5) v=xn(v,4);
+          else if(f===7) v=xn(v,3);
+          else if(f===6||f===8||f===9) v=xn(v/1e8,4);
+          else if(f===10) v=xn(v,2);
+          else if(f===4||f===12) v=xn(v,0);
+          a.push(v);
+        }
+        rows.push(a);
+      }
+    } else if(view==='board'){
+      sheet='股东榜';
+      var bs=bcolShown();
+      for(var j2=0;j2<bs.length;j2++){ var d=bcolDef(bs[j2]); head.push(d.w); num.push(d.n?1:0); }
+      for(var i2=0;i2<board.length;i2++){
+        var o2=board[i2], a2=[];
+        for(var k2=0;k2<bs.length;k2++){
+          var f2=bs[k2], v2=o2[f2];
+          if(f2===9) v2=(v2||[]).join('、');
+          else if(f2>=6 && f2<=8) v2=xn(v2/1e8,4);
+          else if(f2>=2 && f2<=5) v2=xn(v2,0);
+          a2.push(v2);
+        }
+        rows.push(a2);
+      }
+    } else {
+      var idx=filtered(); idx.sort(cmp);
+      head.push('公司'); num.push(0); head.push('代码'); num.push(0);
+      for(var j3=0;j3<COLS.length;j3++){
+        if(COLS[j3].f===0) continue;
+        head.push(COLS[j3].w); num.push(COLS[j3].n?1:0);
+      }
+      for(var i3=0;i3<idx.length;i3++){
+        var ni=idx[i3], rr=R[ni], c3=CO[rr[0]]||['','—'], a3=[c3[1], c3[0]];
+        for(var j4=0;j4<COLS.length;j4++){
+          var f3=COLS[j4].f;
+          if(f3===0) continue;
+          var v3=(f3===3)?rowK[ni].join(' / '):val(ni,f3);
+          if(XLS_YI[f3]) v3=xn(v3/1e8,4);
+          else if(XLS_PX[f3]) v3=xn(v3,3);
+          else if(typeof v3==='number') v3=xn(v3,0);
+          a3.push(v3);
+        }
+        rows.push(a3);
+      }
+    }
+    if(!rows.length){ info.textContent='当前筛选没有数据，无法导出'; return; }
+    var html='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">'
+      +'<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>'
+      +'<x:Name>'+xesc(sheet)+'</x:Name><x:WorksheetOptions><x:DisplayGridlines/>'
+      +'</x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->'
+      +'<style>td,th{font-family:"Microsoft YaHei",sans-serif;font-size:11px;}</style></head><body>'
+      +xlsTable(head,rows,num)
+      +'<p style="font-size:11px;color:#777;">数据来源：东方财富限售解禁股东明细 / 东方财富定增报表 / 通达信 vipdoc 日线　导出时间 '
+      +new Date().toLocaleString('zh-CN')+'　共 '+rows.length+' 行</p></body></html>';
+    var blob=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel;charset=utf-8'});
+    var fn='解禁数据_'+TODAY.replace(/-/g,'')+'_'+sheet+'.xls';
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=fn;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); },2000);
+    var old=info.textContent;
+    info.textContent='已导出 '+rows.length.toLocaleString('en-US')+' 行 → '+fn;
+    setTimeout(function(){ info.textContent=old; },5000);
   }
 
   qStock.addEventListener('input',function(){ state.stock=(qStock.value||'').trim().toLowerCase(); page=1; render(); });
@@ -1263,6 +1388,16 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
     drill=null; backBar.classList.remove('show'); expanded={}; expandedF={};
     [].slice.call(seg.querySelectorAll('button')).forEach(function(x,i){x.classList.toggle('on', i===0);});
     syncSrcLab(); syncCatLab(); renderPlans(); page=1; render();
+  });
+  var xlsBtn=document.getElementById('xlsBtn');
+  xlsBtn.addEventListener('click',function(){
+    if(srcNeedsRest() && !loaded.rest){
+      xlsBtn.disabled=true;
+      var done=false, guard=setTimeout(function(){ if(!done) xlsBtn.disabled=false; },25000);
+      ensureRest(function(){ done=true; clearTimeout(guard); xlsBtn.disabled=false; exportXls(); });
+      return;
+    }
+    exportXls();
   });
   pageSizeSel.addEventListener('change',function(){ PAGE=+pageSizeSel.value||20; page=1; render(); });
   prevBtn.addEventListener('click',function(){ if(page>1){ page--; render(); } });
