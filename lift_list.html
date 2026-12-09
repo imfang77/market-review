@@ -51,6 +51,12 @@ td .code { color:#94a3b8; font-size:10px; }
 .hcell { max-width:196px; white-space:normal; word-break:break-all; line-height:1.4; }
 .scell { max-width:120px; white-space:normal; line-height:1.4; font-size:11px; }
 .ldcol { color:#5a6b7b; }
+/* 上市日：带 ~ 的是按锁定期倒推的推算值（定增报表无该笔记录） */
+.ldder { color:#a16207; cursor:help; }
+/* 锁定期：>60 月（跨多年、含冻结/延期）标黄褐 + 星号 */
+.lkodd { color:#b45309; }
+.lkodd .lkmark { color:#b45309; font-style:normal; font-size:10px; margin-left:1px; vertical-align:super; }
+.lkodd:hover { text-decoration:underline dotted; cursor:help; }
 /* 股东榜：展开行 + 所投上市公司列 + 列设置 */
 .bcolhide { display:none; }
 .bcolhide.show { display:inline-block; }
@@ -217,7 +223,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
 <div class="note-body">
 <b>收录口径：</b>东方财富「限售解禁-股东明细」（报表 <code>RPT_LIFT_GD</code>）中解禁日 ≥ 2024-01-01 的全部记录，共 65463 条 / 3634 只股票。<b>一行一个解禁股东</b>，同一批次解禁的多家股东分别成行；穿透到产品级（如「诺德基金-某某1号私募证券投资基金」），与公告的法人级口径不同。默认只看<b>定向增发</b>（14046 条），其余来源可在左上「股份来源」下拉里勾选。<br>
 <b>发行对象 / 获配数量 / 获配金额（仅定向增发）：</b>东方财富解禁明细把每个发行对象单独列一行，<b>「解禁股东」＝公告里的发行对象</b>；<b>「解禁股数」＝该对象本批次获配的股份数</b>；<b>「成本金额」＝获配数量 × 发行价＝该对象这一批的认购金额</b>。注意：一笔定增若按锁定期拆成多批解禁（如 6 个月一批 + 18 个月一批），单行只是其中一批，要把同一「上市日」的多行相加才是该对象该笔定增的全部获配；东方财富定增报表只给整体发行数量与对象名单、不给单个对象的获配股数，所以对象级获配明细只能来自解禁明细。<br>
-<b>上市日：</b>定增＝<b>该笔新增股份的上市日</b>（东方财富定增报表的上市日，与成本价同一次匹配）；首发原股东 / 首发战略配售 / 首发一般＝<b>该公司股票上市日</b>（通达信 base.dbf）；股权激励、追加承诺等其他来源也统一取公司上市日，<b>不代表该批股份的授予日</b>。定增未能在定增报表里匹配到（约 5%）或退市股缺库时显示「—」。在股东榜「所投上市公司」的展开小表、公司榜的展开小表、以及「所投上市公司」悬浮浮窗里，这一列统一叫「<b>定增上市日</b>」，即「这笔定增的新增股份是哪天上市的」。<br>
+<b>上市日：</b>定增＝<b>该笔新增股份的上市日</b>（东方财富定增报表的上市日，与成本价同一次匹配）；首发原股东 / 首发战略配售 / 首发一般＝<b>该公司股票上市日</b>（通达信 base.dbf）；股权激励、追加承诺等其他来源也统一取公司上市日，<b>不代表该批股份的授予日</b>。定增未能在定增报表里匹配到（约 5%）或退市股缺库时显示「—」；<b>若该行有锁定期但匹配不到报表（多为 2013 年前的老定增），会用「解禁日 − 锁定期」倒推一个上市日，前面带 <span class="ldder">~</span> 表示是推算值</b>，只为让你看出这批股份有多老（如全新好 ~2011-03-21），不要当作公告日期引用。在股东榜「所投上市公司」的展开小表、公司榜的展开小表、以及「所投上市公司」悬浮浮窗里，这一列统一叫「<b>定增上市日</b>」，即「这笔定增的新增股份是哪天上市的」。<br>
 <b>解禁日：</b>该批限售股实际上市流通日。红字为尚未到来的日期（未来待解禁），灰字为已过解禁日。在股东榜 / 公司榜的<b>展开小表</b>里，这一列叫「<b>定增解禁日</b>」，一行代表一家公司（或一家公司里的一个股东），若对方有多笔定增，显示最早那一笔并跟 <b>+N</b>，悬浮可看全部日期——<b>不再用「区间」表示</b>，避免和「解禁日区间」混淆。<br>
 <b>收盘价（12-09）：</b>该股 <b>2026-12-09</b> 收盘价，取自本地全量日K，北交所由腾讯行情补齐，均无则显示「—」（多为新三板/老三板退市股）。<b>最新市值 = 解禁股数 × 收盘价</b>，是<b>按 12-09 收盘价计算的市值</b>，不是解禁当日市值；解禁日未到的批次同样按该价折算，仅供估算。<br>
 <b>成本价（仅定向增发）：</b>该笔定向增发的<b>实际发行价</b>（东方财富定增报表 <code>RPT_SEO_DETAIL</code> 的发行价格字段），不是估算。取法为「解禁日 − 锁定期 = 上市日」倒推，再匹配定增报表的上市日（±20 天），并用「批次合计股数 = 发行数量」做二次确认，避免同公司多笔定增串号，回填命中率约 95%。<b>成本金额 = 成本价 × 解禁股数</b>。⚠️ <b>成本金额高于最新市值是正常的</b>：说明发行价高于 12-09 收盘价，该批定增目前浮亏；成本价低于收盘价时才浮盈，两者可直接对比。首发原股东、股权激励等其他来源不提供成本（原始取得成本无公开权威口径，不做估算）。<br>
@@ -233,12 +239,12 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
 <b>列设置（可当透视表用）：</b>股东榜右侧的「列设置」可以<b>勾选显隐</b>列、并用<b>拖动</b>（面板里的 ⋮⋮、或直接拖表头）或 <b>↑↓</b> 调整列顺序；「恢复默认」一键还原。「股东（机构）」是主键，不可隐藏。设置保存在本机浏览器（localStorage），换设备或清缓存会重置。<br>
 <b>机构名归一化：</b>聚合前会剥掉「股份有限公司 / 有限公司」等后缀，以及「基金·资产·投资·资本 + 管理」「资管」的冗余尾巴，让「诺德基金」与「诺德基金管理有限公司」、「华泰资管」与「华泰资产」各自合并为一家。若不归一化，同一家会被拆成两行、笔数被摊薄。<br>
 <b>股东类别：</b>按股东名称关键词自动归类，可在筛选栏「股东类别」下拉里多选，对<b>明细与股东榜都生效</b>。<b>默认一个都不勾＝不筛选（等同全部）</b>；想看某一类就直接勾那一类，勾几类就看几类的并集。共 12 类：个人（2~6 字纯姓名）、公募基金、私募·创投·产业基金（含政府引导基金、各类产业基金、投资类合伙企业）、券商（含券商资管子公司、中金）、保险·养老金（含养老金产品、企业年金计划）、银行·信托、外资·QFII（纯英文名或摩根/高盛/瑞银/安联/香港中央结算等）、国资·政府平台（财政部、国资、国有资本、城投、汇金、国新、国投等）、投资·资管机构（各类投资/资本/资管/控股公司）、产业资本·实业（上市公司及其集团、实业公司）、合伙企业（员工持股、企业管理类合伙）、其他。⚠️ 分类是<b>按名字关键词判定</b>，不是官方口径：「XX投资管理合伙企业」会归入私募·创投，「XX企业管理合伙企业」归合伙企业，边界存在误差，仅作筛选辅助。<br>
-<b>锁定期：</b>该批股份的限售月数（东方财富 LOCK_MONTH，常见 6/12/18/24/36 月），不是成本价、也不是金额。<br>
+<b>锁定期(月)：</b>该批股份从<b>定增上市日 → 实际解禁日</b>跨的月数（东方财富 LOCK_MONTH 就是按这两个日期算的，已用 13,353 条有上市日的记录逐条对拍一致），<b>不是</b>成本价也不是金额。常规值是 6 / 12 / 18 / 24 / 36 月（6 个月＝竞价定增，36 个月＝控股股东/战投）。<b>带 <span class="lkodd">*</span> 的黄褐色数值 &gt; 60 月，表示「跨了很多年」</b>——这类批次的股份早就发行了，但因为司法冻结、公司长期重组停牌、分期延期解禁等原因一直没办理解禁，所以「上市 → 真正解禁」的跨度被拉长，不是锁定期被算错。全量 14,046 条定增记录里这类只有 <b>426 条 / 91 只股票</b>（如全新好 000007 有一批 2011 年前后发行、到 2024-11 才解禁，跨度 164 月≈13.7 年）；鼠标停上去看具体原因说明。想只看常规锁定的，按这一列排序后跳过带 * 的即可。<br>
 <b>剩余限售股：</b>该股东在本次解禁<b>之后仍处于限售状态</b>的股数（东方财富 RESIDUAL_LIMITED_SHARES），即「这个股东手里还剩多少股是限售的」（可能来自其他批次或其他来源）。它只统计限售部分；<b>非限售（流通）股数本报表不提供</b>——解禁明细只有限售口径，要拿流通股须另查十大股东 / 股本结构。<br>
 <b>批次家数 / 批次合计：</b>批次家数＝同一个解禁日、同一批解禁里<b>一共涉及几家股东</b>；批次合计＝这批解禁的<b>股数总和</b>（各股东解禁股数之和）。<br>
 <b>加载方式：</b>数据外置为分片，首屏只拉「定向增发」分片（约全量 1/4），勾选其他股份来源时再按需加载，刷新速度明显快于此前一次性内联全量 7MB。<br>
 <b>默认排序：</b>解禁日降序 → 公司名称降序 → 股东升序；点击任意表头改为按该列单列排序。<br>
-<b>股东筛选：</b>点「股东」控件可选择一个已保存的<b>方案</b>（一次查出多个股东的全部记录，如「我的机构池」），也可在同一个下拉里直接输入股东名关键词过滤；<b>方案与关键词是「或」的关系</b>——命中方案里任一姓名、或命中关键词，都会显示出来（不是同时满足才显示）；下拉顶部实时显示当前命中条数。方案可现场新建、编辑、删除，默认「不使用方案」只按关键词筛选。方案保存在本机浏览器（localStorage），换设备或清缓存会丢失。
+<b>股东筛选：</b>点「股东」控件可选择一个已保存的<b>方案</b>（一次查出多个股东的全部记录，如「我的机构池」），也可在同一个下拉里直接输入股东名关键词过滤；<b>方案与关键词是「或」的关系</b>——命中方案里任一姓名、或命中关键词，都会显示出来（不是同时满足才显示）；下拉顶部实时显示当前命中条数。方案可现场新建、编辑、删除；<b>若已保存的方案里有名称含「游资」的，进页面会自动套用它</b>（点「✕ 清除筛选」也会恢复成它），其他方案手动切换。方案保存在本机浏览器（localStorage），换设备或清缓存会丢失。
 </div>
 </details>
 <div class="footer">数据仅供参考，不构成投资建议 · 数据来源：东方财富限售解禁股东明细 / 东方财富定增报表 / 本地日K与腾讯行情</div>
@@ -343,6 +349,16 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
   // 把分片数据并入全局池（CO/SR 只在 dx 分片里出现一次，索引两片通用）
   // r[15]=解禁日当日收盘价（查 LPX 表，未解禁为 null）
   // r[14]=浮盈金额 = (解禁日收盘价 − 成本价) × 解禁股数，仅定增、有成本、且已过解禁日时有值
+  // 解禁日往前推 n 个月（取月末夹紧），用于「上市日为 —」时按锁定期倒推
+  function minusMonths(s,n){
+    if(!s || !n) return '';
+    var p=s.split('-'), y=+p[0], m=+p[1]-1, d=+p[2];
+    if(!y||isNaN(m)||!d) return '';
+    var t=new Date(Date.UTC(y,m-n,1)), yy=t.getUTCFullYear(), mm=t.getUTCMonth();
+    var last=new Date(Date.UTC(yy,mm+1,0)).getUTCDate(), dd=Math.min(d,last);
+    return yy+'-'+('0'+(mm+1)).slice(-2)+'-'+('0'+dd).slice(-2);
+  }
+  var ldDer={};   // R 下标 → 1 表示「上市日」是按锁定期倒推的推算值
   function ingest(p){
     if(p.co && !CO.length){ CO=p.co; SR=p.sr; }
     if(p.lpx) LPX=p.lpx;
@@ -355,6 +371,11 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
       r[15]=lp;   // 解禁日当日收盘价
       r[14]=(lp!=null && r[8]!=null && r[4]) ? Math.round((lp-r[8])*r[4]) : null;  // 浮盈金额（按解禁日收盘价）
       R.push(r); rowK.push(klasses(SR[r[3]])); rowCat.push(orgCat(r[2]));
+      // 定增行缺上市日（东财定增报表无该笔，多为 2013 年前老定增）→ 按「解禁日 − 锁定期」倒推，标记为推算
+      if(!r[13] && r[7] && r[1] && rowK[rowK.length-1].join('').indexOf('定向增发')>=0){
+        var dv=minusMonths(r[1], r[7]);
+        if(dv){ r[13]=dv; ldDer[R.length-1]=1; }
+      }
     }
   }
   function fetchPack(name){
@@ -436,6 +457,22 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
   function savePlans(){
     try{ localStorage.setItem(HKEY, JSON.stringify(plans)); }
     catch(e){ hpTip.textContent='本机浏览器不允许保存，方案仅在本次打开期间有效。'; }
+  }
+  // 进页面默认套用的方案：名称含「游资」（不区分大小写）；找不到则不套
+  function defaultPlan(){
+    for(var i=0;i<plans.length;i++){
+      var p=plans[i];
+      if(p && typeof p.name==='string' && p.name.toLowerCase().indexOf('游资')>=0) return i;
+    }
+    return -1;
+  }
+  function applyDefaultPlan(silent){
+    var i=defaultPlan();
+    if(i<0) return false;
+    var p=plans[i];
+    state.holders=(p.list||[]).slice(); state.planName=p.name;
+    if(!silent) hpTip.textContent='已默认应用「'+p.name+'」（'+state.holders.length+' 人），可在股东控件里切换或取消';
+    return true;
   }
   function syncHpLab(){
     var n=(state.holders&&state.holders.length)?state.holders.length:0;
@@ -603,6 +640,17 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
     return sortDir==='asc'?x.localeCompare(y,'zh'):y.localeCompare(x,'zh');
   }
 
+  // 锁定期显示：值为「定增上市日 → 实际解禁日」的月数；>60 月多是老批次长期冻结/延期解禁，加 * 与悬浮说明
+  function lkHtml(v){
+    if(v==null||v==='') return '—';
+    if(v>60){
+      var yr=Math.round(v/12*10)/10;
+      return '<span class="lkodd" title="'+fmtInt(v)+' 个月（约 '+yr+' 年）：该批股份从定增上市日到实际解禁日跨了这么久，'
+        +'通常是股份被司法冻结、公司重组长期停牌或分期延期解禁，不是常规的 6/18/36 个月合同锁定期">'
+        +fmtInt(v)+'<i class="lkmark">*</i></span>';
+    }
+    return fmtInt(v);
+  }
   function cell(i,f){
     var r=R[i], c=CO[r[0]];
     switch(f){
@@ -613,13 +661,16 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
       case 4: return '<td class="num">'+fmtInt(r[4])+'</td>';
       case 5: return '<td class="num px">'+fmtNum(r[5])+'</td>';
       case 6: return '<td class="num" title="'+(r[6]==null?'':Math.round(r[6]).toLocaleString('en-US')+' 元')+'">'+fmtYi(r[6])+'</td>';
-      case 7: return '<td class="num">'+(r[7]==null?'—':r[7])+'</td>';
+      case 7: return '<td class="num">'+lkHtml(r[7])+'</td>';
       case 8: return '<td class="num cost">'+fmtNum(r[8])+'</td>';
       case 9: return '<td class="num cost" title="'+(r[9]==null?'':Math.round(r[9]).toLocaleString('en-US')+' 元')+'">'+fmtYi(r[9])+'</td>';
       case 10: return '<td class="num">'+fmtInt(r[10])+'</td>';
       case 11: return '<td class="num">'+fmtInt(r[11])+'</td>';
       case 12: return '<td class="num">'+fmtInt(r[12])+'</td>';
-      case 13: return '<td class="ldcol">'+esc(r[13]||'—')+'</td>';
+      case 13:
+        if(!r[13]) return '<td class="ldcol">—</td>';
+        if(ldDer[i]) return '<td class="ldcol ldder" title="东方财富定增报表里查不到这笔定增（多为 2013 年前的老定增），上市日是按「解禁日 − 锁定期」倒推的，用来判断这批股份有多老">~'+esc(r[13])+'</td>';
+        return '<td class="ldcol">'+esc(r[13])+'</td>';
       case 15: return '<td class="num lpxcol">'+fmtNum(r[15])+'</td>';
       case 14: var fut=(r[1]||'')>TODAY;
         if(fut) return '<td class="num lpxcol" title="解禁日尚未到来，没有解禁日收盘价，浮盈暂不可计算">待解禁</td>';
@@ -895,7 +946,8 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
       else { refpx=(r[5]==null?null:r[5]); refkind='now'; }
       var o=m[k];
       if(!o){ o=m[k]={nm:ce[1],cd:ce[0],ld:ld,fd:fd,sh:0,shCost:0,ca:0,hasCost:0,
-                        refpx:null,refkind:refkind,fv:0,hasFv:0,nraw:0,hd:{}}; order.push(k); }
+                        refpx:null,refkind:refkind,fv:0,hasFv:0,nraw:0,lder:0,hd:{}}; order.push(k); }
+      if(ldDer[ni]) o.lder=1;
       o.nraw++;
       o.sh+=(r[4]||0); o.refkind=refkind;
       if(refpx!=null) o.refpx=refpx;
@@ -927,7 +979,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
       firm.push([o2.nm, o2.cd, o2.ld, o2.fd, o2.sh||null, pxAvg,
                  o2.hasCost?o2.ca:null, o2.refpx, mvRef,
                  o2.hasFv?o2.fv:null, fvPct,
-                 (o2.refkind==='lpx'?'解禁日':'今日'), nh, hnames, o2.nraw]);
+                 (o2.refkind==='lpx'?'解禁日':'今日'), nh, hnames, o2.nraw, o2.lder?1:0]);
     }
     var fd2=firmSort, dir2=(firmDir==='asc'?1:-1), isn2=FCOLS[fd2]?FCOLS[fd2].n:0;
     firm.sort(function(a,b){
@@ -952,7 +1004,9 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
       case 0: return '<td class="namecell"><span class="xbtn'+(expandedF[key]?' open':'')+'" data-fcd="'+esc(key)+'" title="展开 / 收起这笔定增的参与股东">'+(expandedF[key]?'▾':'▸')+'</span>'
                    +'<a href="https://gu.qq.com/'+esc(o[1])+'" target="_blank" style="color:#1565c0;text-decoration:none">'+esc(o[0])+'</a></td>';
       case 1: return '<td class="cd">'+esc(o[1])+'</td>';
-      case 2: return '<td class="ldcol">'+esc(o[2]||'—')+'</td>';
+      case 2: if(!o[2]) return '<td class="ldcol">—</td>';
+        if(o[15]) return '<td class="ldcol ldder" title="定增报表里查不到这笔（多为 2013 年前的老定增），上市日按「解禁日 − 锁定期」倒推">~'+esc(o[2])+'</td>';
+        return '<td class="ldcol">'+esc(o[2])+'</td>';
       case 3: var fut=(o[3]||'')>TODAY;
         return '<td class="ldcol '+(fut?'fut':'')+'">'+esc(o[3]||'—')+'</td>';
       case 4: return '<td class="num">'+fmtInt(o[4])+'</td>';
@@ -991,7 +1045,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
         +'<td class="num cost">'+fmtYi(d[3])+'</td>'
         +'<td class="num '+(d[4]==null?'':(d[4]>0?'up':(d[4]<0?'down':'')))+'">'+fmtYi(d[4])+'</td>'
         +'<td class="num">'+fmtInt(d[5])+'</td>'
-        +'<td class="num">'+fmtInt(d[6])+'</td></tr>';
+        +'<td class="num">'+lkHtml(d[6])+'</td></tr>';
     }
     return h+'</tbody></table></div></div></td></tr>';
   }
@@ -1387,6 +1441,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
     state={stock:'',holder:'',from:'',to:'',st:'all',src:null,cats:null,holders:[],planName:''};
     state.src=curSrc(); state.cats=curCat();
     planIdx=-1; hpSave.textContent='保存并应用'; hpTip.textContent='';
+    if(applyDefaultPlan(true)) hpTip.textContent='已清除筛选，恢复默认「'+state.planName+'」方案（'+state.holders.length+' 人）';
     drill=null; backBar.classList.remove('show'); expanded={}; expandedF={};
     [].slice.call(seg.querySelectorAll('button')).forEach(function(x,i){x.classList.toggle('on', i===0);});
     syncSrcLab(); syncCatLab(); renderPlans(); page=1; render();
@@ -1408,7 +1463,9 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
 
   state.src=curSrc(); state.cats=curCat();
   loadPlans(); loadBcols();
+  applyDefaultPlan(true);          // 进页面默认套用「游资」方案（若有）
   syncSrcLab(); syncCatLab(); renderPlans(); buildHead();
+  if(state.planName) hpTip.textContent='已默认应用「'+state.planName+'」（'+state.holders.length+' 人），可在股东控件里切换或取消';
   info.textContent='加载中…';
   fetchPack('dx').then(function(p){
     ingest(p); loaded.dx=true;
