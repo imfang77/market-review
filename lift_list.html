@@ -23,6 +23,13 @@ body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .ms-pop.show { display:block; }
 .cat-pop { width:238px; max-height:352px; overflow-y:auto; }
 td.catcell { color:#495057; font-size:11px; }
+/* 股东榜专属筛选：胜率 / 有效笔数（仅股东榜显示） */
+.wr-filt { display:none; align-items:center; gap:7px; padding:3px 9px; background:#f3f7fd; border:1px solid #d5e3f5; border-radius:8px; font-size:12.5px; color:#33425a; white-space:nowrap; }
+.wr-filt.show { display:inline-flex; }
+.wr-filt select, .wr-filt input { padding:4px 6px; border:1px solid #ced4da; border-radius:6px; font-size:12.5px; color:#1a1a2e; background:#fff; }
+.wr-filt select { min-width:62px; cursor:pointer; }
+.wr-filt input { width:50px; }
+.wr-filt .wr-hint { color:#7b8797; font-size:11px; }
 a.olink { color:#1565c0; text-decoration:none; cursor:pointer; }
 a.olink:hover { text-decoration:underline; }
 .ms-acts { display:flex; gap:10px; padding:2px 4px 8px; border-bottom:1px solid #eef1f8; margin-bottom:6px; font-size:12px; }
@@ -75,7 +82,8 @@ td .code { color:#94a3b8; font-size:10px; }
 .namecell { white-space:nowrap; }
 .xbtn { display:inline-block; width:13px; color:#9aa6b6; cursor:pointer; user-select:none; font-size:10px; }
 .xbtn:hover, .xbtn.open { color:#4263eb; }
-.coscell { max-width:400px; white-space:normal; line-height:1.45; color:#33425a; }
+.coscell { max-width:400px; white-space:normal; line-height:1.45; color:#33425a; cursor:pointer; }
+.coscell:hover { background:#f3f8ff; }
 .coscell .moretip { color:#1565c0; font-style:normal; }
 .coscell .ldin { color:#1565c0; font-size:10px; }
 tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
@@ -200,6 +208,7 @@ td.num i.wsm { font-style:normal; color:#a16207; font-size:10px; }
 </div>
 </span>
 </label>
+<span class="wr-filt" id="wrFilt" title="仅对股东榜生效：按胜率与胜率分母的有效笔数过滤股东（点开股东后的明细不受影响）"><label>胜率≥<select id="wrSel"><option value="0">不限</option><option value="60">60%</option><option value="65">65%</option><option value="70" selected>70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select></label><label>有效笔数≥<input id="wrN" type="number" min="1" max="999" step="1" value="3" title="胜率分母：已解禁且有真实解禁日收盘价的定增笔数"></label><span class="wr-hint">（只筛股东榜，点开的明细仍是全部）</span></span>
 <label>解禁日：<input id="dFrom" type="date"> ~ <input id="dTo" type="date"></label>
 <span class="seg" id="segState"><button data-v="all" class="on">全部</button><button data-v="fut">未解禁</button><button data-v="past">已解禁</button></span>
 <span class="seg" id="segView"><button data-v="list" class="on">明细</button><button data-v="board">股东榜</button><button data-v="firm">公司榜</button></span>
@@ -233,9 +242,10 @@ td.num i.wsm { font-style:normal; color:#a16207; font-size:10px; }
 ⚠️ <b>除权说明（重要）：</b>「解禁日收盘价」「成本价」都是<b>不复权的真实价格</b>，未做除权复权调整。若该股在「发行上市 → 解禁」期间发生过送股/转增，股价会在除权日下跳、而股东持股数同比例增加：此时「解禁股数」是<b>送转后的实际股数</b>，用它乘发行价得到的「成本金额」会偏高，直接相减得到的浮盈会偏低（甚至显示为亏损）。分红除息同理（股东收到现金但股价下跳）。本表不做复权调整，遇到大比例送转的样本请以券商软件为准。<br>
 <b>股东榜（谁参与定增最多）：</b>筛选栏右侧切到「股东榜」，把当前筛选结果按<b>股东（机构）</b>聚合：同一机构的不同产品（「XX基金-某某1号」）按「-」前的主体名合并为一家，并给出<b>定增笔数</b>（参与了几笔不同的定增，按 公司+上市日 去重）、涉及公司数、产品数、累计获配股数、累计成本金额、累计最新市值、累计浮盈。默认按「定增笔数」降序，点表头可改按成本金额、累计获配股数等排序——你想看「谁参加得多」，按笔数看次数、按成本金额看资金量。<b>点股东名下钻</b>可直接跳到明细视图并只看这一家的全部记录，此时表格上方会出现<b>蓝色返回条</b>，点「← 返回股东榜」或再点一次「股东榜」即可原样退回（含下钻前的关键词与方案）。注意<b>「累计浮盈」是解禁日口径</b>（逐批按各自解禁日收盘价算），因此<b>只累加已过解禁日的批次</b>，未来待解禁的批次不计入；「累计最新市值」仍是 12-09 最新价口径，两者不要混看。<br>
 <b>胜率（谁投定增赚钱概率高）：</b>股东榜最后一列「胜率(%)」＝<b>已解禁且能拿到真实解禁日收盘价的定增笔数中，浮盈为正的占比</b>，括号里是「盈利笔数 / 有效笔数」。一笔＝公司＋定增上市日＋解禁日，同一股东在这笔里的多个产品先合并净额再判定；<b>未解禁的批次不参与</b>（还没兑现，不能算赢），无解禁日收盘价的也不算。样本不足 5 笔时括号显示为褐色，参考意义有限——<b>1 笔 100% 不代表水平</b>，看榜单请优先按笔数多的比较。点表头可按胜率降序；配合单元格里的「类别」筛选可单独看个人 / 公募 / 私募等的胜率。<br>
-<b>所投上市公司（股东榜最后一列）：</b>该股东参与过定增的全部上市公司名称，按获配股数从多到少排列。<b>前 5 家直接显示</b>，超过 5 家显示「等 N 家」；<b>鼠标悬浮即可看全部</b>（最多列出 300 家，超出提示还有多少家）。<br>
+<b>胜率 / 有效笔数筛选（仅股东榜）：</b>切到「股东榜」后，筛选栏会多出<b>「胜率≥」「有效笔数≥」</b>两项，<b>默认胜率≥70%、有效笔数≥3</b>，只保留达到门槛的股东；胜率下拉可直接在 60/65/70/75/80/85/90/95/100 里选（也可选「不限」），笔数框可改成任意整数。<b>这里的「笔数」就是胜率括号里的分母＝已解禁且有真实解禁日收盘价的定增笔数</b>，不是「定增笔数」列——避免「参与 30 笔但只有 1 笔能算胜率、显示 100%」的误导。<b>这两项只对股东榜生效</b>：点开某股东后看到的明细、以及点股东名下钻后的原始记录，<b>仍按其他筛选条件显示该股东的全部记录，不受胜率门槛影响</b>；「清除筛选」会把这两项复位成 70% / 3 笔。<br>
+<b>所投上市公司（股东榜最后一列）：</b>该股东参与过定增的全部上市公司名称，按获配股数从多到少排列。<b>前 5 家直接显示</b>，超过 5 家显示「等 N 家」；<b>点一下这个单元格即可弹出全部</b>（最多列出 300 家，超出提示还有多少家）。<br>
 <b>展开明细（像数据透视表展开）：</b>股东名前的 <b>▸</b> 点一下即可在该行下方展开这个股东「所投上市公司」的逐家明细——一家一行，给出定增笔数、获配股数、成本金额、最新市值、累计浮盈、<b>定增上市日</b>、<b>定增解禁日</b>；再点 <b>▾</b> 收起。展开小表的表头<b>可点击排序</b>（数字列首次点降序、再点升序；日期列同理），<b>默认按「定增解禁日」降序</b>（最近要解禁的排最前）。同一家若有多笔定增，日期格显示最早那一笔、后面跟 <b>+N</b>，鼠标停在上面可看全部日期。展开区右上角「查看全部记录 →」可直接跳到明细视图看这个股东的原始记录。<br>
-<b>「所投上市公司」列 / 悬浮浮窗：</b>每家公司名后面的<b>括号里是这家公司的定增上市日</b>，只列前 5 家、超出显示「等 N 家」。鼠标停上去弹出的浮窗是<b>固定钉在单元格旁边</b>（不再跟着鼠标跑），所以可以把鼠标移进浮窗里<b>滚轮上下翻</b>看完全部公司，点浮窗右上角 <b>×</b> 或把鼠标移开即关闭；公司多时按两栏排布，行高更省。<br>
+<b>「所投上市公司」列 / 弹出浮窗：</b>每家公司名后面的<b>括号里是这家公司的定增上市日</b>，只列前 5 家、超出显示「等 N 家」。<b>点一下这个单元格</b>会弹出浮窗，<b>固定钉在单元格旁边</b>（不再跟着鼠标跑），可以在浮窗里<b>滚轮上下翻</b>看完全部公司；<b>再点一次该单元格、点浮窗右上角 ×、或点页面其他任意位置即关闭</b>（不再需要鼠标移上去/移开）；公司多时按两栏排布，行高更省。<br>
 <b>公司榜（每笔定增一行，口径最清楚）：</b>筛选栏右侧切到「公司榜」，<b>一行 = 一笔定增</b>——「同一公司 + 同一<b>定增上市日</b> + 同一<b>解禁日</b>」确定一笔，这笔定增的多家股东合并成这一行；若同一笔定增按锁定期拆成 6 个月 / 18 个月两批解禁，就是两行，各按各自解禁日算。<b>获配股数</b>＝这一批全部股东获配股数之和；<b>发行价</b>＝这笔的实际发行价（同批若有个别股东未匹配到成本，按有成本的股数加权平均）；<b>成本金额 = 获配股数 × 发行价</b>。<b>参考收盘价与浮盈金额按「计价口径」那一列走：解禁日已过 → 用该股「解禁日当天收盘价」（真实成交价、不复权），回答「解禁那一刻是赚是亏」；解禁日还没到 → 用「12-09 今日收盘价」先按最新价估算浮盈/浮亏，解禁日到了会自动切换成真实解禁日价。</b><b>浮盈金额 =（参考收盘价 − 发行价）× 获配股数</b>，<b>浮盈率 = 参考收盘价 ÷ 发行价 − 1</b>；红字浮盈、绿字浮亏。<b>参考市值 = 参考收盘价 × 获配股数</b>（与「成本金额」同口径对比即为这笔的账面对比）。默认按<b>定增解禁日降序</b>（最近要解禁的排最前），点任意表头改排序。点公司名前的 <b>▸</b> 展开<b>这笔定增的参与股东明细</b>（股东 / 类别 / 获配股数 / 获配金额 / 浮盈金额 / 剩余限售股 / 锁定期），个人股东一目了然；展开小表可点表头排序（默认获配股数降序），点股东名可下钻到该股东的全部明细，蓝色返回条会退回<b>公司榜</b>。想看「哪家公司的个人股东最多」：先在「股东类别」里<b>只勾「个人」</b>再切公司榜，此时所有数值只由个人股东构成，按「参与股东(家)」降序即可。<br>
 <b>导出 Excel：</b>筛选栏右侧「⤓ 导出 Excel」把<b>当前视图 + 当前筛选条件的全部结果</b>（不是只有当前页）导出为 .xls，Excel / WPS 可直接打开。明细视图导出「公司、代码 + 页面各列」，股东榜 / 公司榜按当前<b>显示列与列顺序</b>导出；代码列按文本存储（保留前导 0），日期按文本存储，金额列单位为亿元、股数为整数，方便再加工。<br>
 <b>列设置（可当透视表用）：</b>股东榜右侧的「列设置」可以<b>勾选显隐</b>列、并用<b>拖动</b>（面板里的 ⋮⋮、或直接拖表头）或 <b>↑↓</b> 调整列顺序；「恢复默认」一键还原。「股东（机构）」是主键，不可隐藏。设置保存在本机浏览器（localStorage），换设备或清缓存会重置。<br>
@@ -400,7 +410,7 @@ td.num i.wsm { font-style:normal; color:#a16207; font-size:10px; }
   var catBtn=document.getElementById('catBtn'), catPop=document.getElementById('catPop'), catLab=document.getElementById('catLab');
   var backBar=document.getElementById('backBar'), backTxt=document.getElementById('backTxt'), backBtn=document.getElementById('backBtn');
 
-  var state={stock:'',holder:'',from:'',to:'',st:'all',src:null,cats:null,holders:[],planName:''};
+  var state={stock:'',holder:'',from:'',to:'',st:'all',src:null,cats:null,holders:[],planName:'',wr:70,wrn:3};
   var sortIdx=15, sortDir='desc', multiSort=true, PAGE=20, page=1;
   var view='list', board=[], boardSort=2, boardDir='desc';
   var boardDet={}, expanded={};   // boardDet[机构名]=按公司聚合的明细；expanded=哪些机构行处于展开状态
@@ -846,6 +856,9 @@ td.num i.wsm { font-style:normal; color:#a16207; font-size:10px; }
       var wk=Object.keys(o2.wd), ww=0;
       for(var wi=0;wi<wk.length;wi++) if(o2.wd[wk[wi]]>0) ww++;
       var wrate=wk.length?ww/wk.length:null;
+      // 胜率 / 有效笔数：只筛股东榜（不碰明细与展开的子表），口径＝胜率分母的有效笔数
+      if(state.wr>0 && (wrate==null || wrate*100+1e-9 < state.wr)) continue;
+      if(wk.length < state.wrn) continue;
       board.push([o2.name, cat, Object.keys(o2.deals).length, Object.keys(o2.cos).length, Object.keys(o2.prods).length,
                   o2.sh, o2.hasCost?o2.cost:null, o2.mv||null, o2.hasFv?o2.fv:null, cosList, wrate, ww, wk.length]);
     }
@@ -1088,6 +1101,7 @@ td.num i.wsm { font-style:normal; color:#a16207; font-size:10px; }
     prevBtn.disabled=(page<=1); nextBtn.disabled=(page>=pages);
   }
   function render(){
+    hideCosTip();
     if(view==='board'){ renderBoard(); return; }
     if(view==='firm'){ renderFirm(); return; }
     var view2=filtered();
@@ -1256,6 +1270,12 @@ td.num i.wsm { font-style:normal; color:#a16207; font-size:10px; }
   document.getElementById('catAll').addEventListener('click',function(){ cchks().forEach(function(c){c.checked=true;}); state.cats=null; syncCatLab(); page=1; render(); });
   document.getElementById('catInst').addEventListener('click',function(){ cchks().forEach(function(c){c.checked=(c.value!=='个人');}); state.cats=curCat(); syncCatLab(); page=1; render(); });
   document.getElementById('catNone').addEventListener('click',function(){ cchks().forEach(function(c){c.checked=false;}); state.cats=curCat(); syncCatLab(); page=1; render(); });
+  // 股东榜专属：胜率 / 有效笔数（下拉直接选、笔数可改）
+  var wrSel=document.getElementById('wrSel'), wrN=document.getElementById('wrN');
+  function curWr(){ var v=+wrSel.value; state.wr=(v>0?v:0); var n=parseInt(wrN.value,10); state.wrn=(n>0?n:0); }
+  wrSel.addEventListener('change',function(){ curWr(); page=1; render(); });
+  wrN.addEventListener('change',function(){ curWr(); page=1; render(); });
+  wrN.addEventListener('input',function(){ var n=parseInt(wrN.value,10); if(n>0){ state.wrn=n; page=1; render(); } });
 
   // ---------- 股东榜「列设置」：勾选显隐 + 拖动 / 上下按钮调整列顺序（像数据透视表那样自己摆列） ----------
   var bcolBtn=document.getElementById('bcolBtn'), bcolPop=document.getElementById('bcolPop'), bcolLab=document.getElementById('bcolLab');
@@ -1346,6 +1366,7 @@ td.num i.wsm { font-style:normal; color:#a16207; font-size:10px; }
     view=v;
     [].slice.call(segView.querySelectorAll('button')).forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-v')===v); });
     document.getElementById('bcolMs').classList.toggle('show', v==='board');
+    document.getElementById('wrFilt').classList.toggle('show', v==='board');
     document.getElementById('bcolPop').classList.remove('show');
   }
   function backToBoard(to){
@@ -1364,6 +1385,10 @@ td.num i.wsm { font-style:normal; color:#a16207; font-size:10px; }
   // 股东榜里点股东名 → 下钻到明细视图，并把它填进「股东」关键词框
   tbody.addEventListener('click',function(e){
     var t=e.target;
+    // 所投上市公司单元格：点击弹出 / 收起浮窗（阻止冒泡，避免 document 监听立刻关掉）
+    var cs=null, _t=e.target;
+    while(_t && _t!==tbody){ if(_t.className && (''+_t.className).indexOf('coscell')>=0){ cs=_t; break; } _t=_t.parentNode; }
+    if(cs){ e.stopPropagation(); toggleCos(cs); return; }
     // ⓪ 展开小表表头排序（股东榜 xtbl / 公司榜 fxth）
     var th=null, w0=t;
     while(w0 && w0!==tbody){ if(w0.tagName==='TH' && (''+(w0.className)).indexOf('sortable')>=0){ th=w0; break; } w0=w0.parentNode; }
@@ -1402,14 +1427,12 @@ td.num i.wsm { font-style:normal; color:#a16207; font-size:10px; }
     backBar.classList.add('show');
     setView('list'); page=1; buildHead(); render();
   }
-  // 鼠标悬浮「所投上市公司」→ 浮窗固定在单元格旁边（不跟随鼠标），可移入浮窗滚动 / 点 × 关闭
-  var cosTipEl=null, cosHideT=null, cosCurNm='';
+  // 点击「所投上市公司」单元格 → 浮窗固定在单元格旁边（不跟随鼠标），可滚动 / 点 × 或点外部关闭
+  var cosTipEl=null, cosCurNm='';
   function cosTip(){
     if(!cosTipEl){
       cosTipEl=document.createElement('div'); cosTipEl.id='cosTip'; document.body.appendChild(cosTipEl);
-      cosTipEl.addEventListener('mouseenter',function(){ if(cosHideT){ clearTimeout(cosHideT); cosHideT=null; } });
-      cosTipEl.addEventListener('mouseleave',function(){ if(cosHideT) clearTimeout(cosHideT); cosHideT=setTimeout(hideCosTip,200); });
-      cosTipEl.addEventListener('click',function(e){ if((''+e.target.className).indexOf('ct-x')>=0) hideCosTip(); });
+      cosTipEl.addEventListener('click',function(e){ e.stopPropagation(); if((''+e.target.className).indexOf('ct-x')>=0) hideCosTip(); });
     }
     return cosTipEl;
   }
@@ -1439,24 +1462,26 @@ td.num i.wsm { font-style:normal; color:#a16207; font-size:10px; }
     tip.style.left=x+'px'; tip.style.top=y+'px';
     cosCurNm=nm;
   }
-  tbody.addEventListener('mouseover',function(e){
-    var c=findCos(e.target);
-    if(!c) return;
-    if(cosHideT){ clearTimeout(cosHideT); cosHideT=null; }
-    if((c.getAttribute('data-nm')||'')===cosCurNm && cosTip().style.display==='block') return;
+  // 点击单元格：同一家再点 = 收起，别家 = 切换
+  function toggleCos(c){
+    var nm=c.getAttribute('data-nm')||'';
+    if(nm && nm===cosCurNm && cosTipEl && cosTipEl.style.display==='block'){ hideCosTip(); return; }
     showCosTip(c);
+  }
+  document.addEventListener('click',function(e){
+    if(cosTipEl && cosTipEl.style.display==='block') hideCosTip();
   });
-  tbody.addEventListener('mouseout',function(e){
-    if(!findCos(e.target)) return;
-    if(cosHideT) clearTimeout(cosHideT);
-    cosHideT=setTimeout(hideCosTip,340);   // 留出移到浮窗上的时间
-  });
-  window.addEventListener('scroll',function(){ hideCosTip(); },true);
+  // 只响应页面滚动，不因浮窗内部滚动而关闭
+  window.addEventListener('scroll',function(e){
+    if(cosTipEl && e.target && cosTipEl.contains && cosTipEl.contains(e.target)) return;
+    hideCosTip();
+  },true);
   clearBtn.addEventListener('click',function(){
     qStock.value=''; qHolder.value=''; dFrom.value=''; dTo.value='';
     chks().forEach(function(c){c.checked=(c.value==='定向增发');});
     cchks().forEach(function(c){ c.checked=false; });
-    state={stock:'',holder:'',from:'',to:'',st:'all',src:null,cats:null,holders:[],planName:''};
+    state={stock:'',holder:'',from:'',to:'',st:'all',src:null,cats:null,holders:[],planName:'',wr:70,wrn:3};
+    wrSel.value='70'; wrN.value='3';
     state.src=curSrc(); state.cats=curCat();
     planIdx=-1; hpSave.textContent='保存并应用'; hpTip.textContent='';
     if(applyDefaultPlan(true)) hpTip.textContent='已清除筛选，恢复默认「'+state.planName+'」方案（'+state.holders.length+' 人）';
