@@ -87,7 +87,8 @@ td .code { color:#888; font-size:10px; }
 <b>收盘价（12-09）：</b>该股 <b>2026-12-09</b> 收盘价，取自本地全量日K，北交所由腾讯行情补齐，均无则显示「—」（多为新三板/老三板退市股）。<b>最新市值 = 解禁股数 × 收盘价</b>，是<b>按 12-09 收盘价计算的市值</b>，不是解禁当日市值；解禁日未到的批次同样按该价折算，仅供估算。<br>
 <b>成本价（仅定向增发）：</b>该笔定向增发的实际发行价。取法为「解禁日 − 锁定期 = 上市日」倒推，再匹配东方财富定增报表的上市日与发行价格，并用「批次合计股数 = 发行数量」做二次确认，避免同公司多笔定增串号，回填命中率约 95%。<b>成本金额 = 成本价 × 解禁股数</b>，即该股东这一部分定增股份的认购成本。首发原股东、股权激励等其他来源不提供成本（原始取得成本无公开权威口径，不做估算）。<br>
 <b>锁定期：</b>该批股份的限售月数，取自东方财富。<b>剩余限售股</b>为该股东本批次解禁后仍处于限售状态的股数。<br>
-<b>批次家数 / 批次合计：</b>同一解禁日同一批次的股东家数与合计解禁股数，用于快速识别「本次是几家一起解禁、总量多大」。
+<b>批次家数 / 批次合计：</b>同一解禁日同一批次的股东家数与合计解禁股数，用于快速识别「本次是几家一起解禁、总量多大」。<br>
+<b>默认排序：</b>解禁日降序 → 公司名称降序 → 股东升序；点击任意表头改为按该列单列排序。
 </div>
 <div class="footer">数据仅供参考，不构成投资建议 · 数据来源：东方财富限售解禁股东明细 / 东方财富定增报表 / 本地日K与腾讯行情</div>
 <script>
@@ -130,7 +131,7 @@ var PACK = {"co":[["688783","西安奕材","xianyicai xayc"],["300498","温氏�
   var srcBtn=document.getElementById('srcBtn'), srcPop=document.getElementById('srcPop'), srcLab=document.getElementById('srcLab');
 
   var state={stock:'',holder:'',from:'',to:'',st:'all',src:null};
-  var sortIdx=1, sortDir='asc', PAGE=100, page=1;
+  var sortIdx=1, sortDir='desc', multiSort=true, PAGE=100, page=1;
 
   function esc(s){ return (''+s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function fmtInt(v){ return v==null?'—':Math.round(v).toLocaleString('en-US'); }
@@ -188,6 +189,15 @@ var PACK = {"co":[["688783","西安奕材","xianyicai xayc"],["300498","温氏�
     return '';
   }
   function cmp(a,b){
+    if(multiSort){
+      // 默认三级排序：解禁日降序 → 公司名称降序 → 股东升序
+      var d1=R[a][1]||'', d2=R[b][1]||'';
+      if(d1!==d2) return d1<d2?1:-1;
+      var n1=CO[R[a][0]][1]||'', n2=CO[R[b][0]][1]||'';
+      var rn=n1.localeCompare(n2,'zh');
+      if(rn!==0) return -rn;
+      return (R[a][2]||'').localeCompare(R[b][2]||'','zh');
+    }
     var x=val(a,sortIdx), y=val(b,sortIdx);
     if(COLS[sortIdx].n){ x=(x==null?-Infinity:x); y=(y==null?-Infinity:y); return sortDir==='asc'?x-y:y-x; }
     x=(x==null?'':(''+x)); y=(y==null?'':(''+y));
@@ -222,6 +232,7 @@ var PACK = {"co":[["688783","西安奕材","xianyicai xayc"],["300498","温氏�
       th.addEventListener('click',function(){
         var i=+th.getAttribute('data-i');
         if(sortIdx===i) sortDir=(sortDir==='asc'?'desc':'asc'); else { sortIdx=i; sortDir=COLS[i].n?'desc':'asc'; }
+        multiSort=false;
         page=1; buildHead(); render();
       });
     });
