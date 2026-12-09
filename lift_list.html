@@ -1070,22 +1070,24 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
     var p=Math.pow(10,dp||0);
     return Math.round(v*p)/p;
   }
+  function xyi(v,dp){ return (v==null||typeof v!=='number')?null:xn(v/1e8,dp); }   // 元 → 亿元，null 必须留空（null/1e8 会变 0）
   var XLS_YI={6:1,9:1,14:1};                     // 明细里的亿元列
   var XLS_PX={5:1,8:1,15:1};                     // 明细里的价格列
+  var XLS_Q=String.fromCharCode(39), XLS_BS=String.fromCharCode(92);   // 单引号 / 反斜杠（模板里不方便写字面量）
+  var XLS_CSS='td,th{font-family:"Microsoft YaHei",sans-serif;font-size:11px;}'
+    +'td.t{text-align:left;mso-number-format:'+XLS_Q+XLS_BS+'@'+XLS_Q+';}'
+    +'td.n{text-align:right;mso-number-format:General;}';
   function xlsTable(head, rows, num){
-    // 文本列用 Excel 的「强制文本」：x:str + mso-number-format:&#92;@（引号/反斜杠运行期拼，避免模板转义）
-    var Q=String.fromCharCode(39), BS=String.fromCharCode(92);
-    var TXT='x:str style="mso-number-format:'+Q+BS+'@'+Q+';text-align:left"';
     var h='<table border="1" cellspacing="0" cellpadding="2"><thead><tr>';
-    for(var i=0;i<head.length;i++) h+='<th style="background:#eef1f8;font-weight:600;">'+xesc(head[i])+'</th>';
+    for(var i=0;i<head.length;i++) h+='<th>'+xesc(head[i])+'</th>';
     h+='</tr></thead><tbody>';
     for(var r=0;r<rows.length;r++){
       h+='<tr>';
-      for(var c=0;c<rows[r].length;c++){
-        var v=rows[r][c];
-        if(num[c] && typeof v==='number' && isFinite(v))
-          h+='<td style="mso-number-format:General;text-align:right;">'+v+'</td>';
-        else h+='<td '+TXT+'>'+xesc(v==null?'':v)+'</td>';
+      var rr=rows[r];
+      for(var c=0;c<rr.length;c++){
+        var v=rr[c];
+        if(num[c] && typeof v==='number' && isFinite(v)) h+='<td class="n">'+v+'</td>';
+        else h+='<td x:str class="t">'+xesc(v==null?'':v)+'</td>';
       }
       h+='</tr>';
     }
@@ -1103,7 +1105,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
           if(f===13) v=(v||[]).join('、');
           else if(f===5) v=xn(v,4);
           else if(f===7) v=xn(v,3);
-          else if(f===6||f===8||f===9) v=xn(v/1e8,4);
+          else if(f===6||f===8||f===9) v=xyi(v,4);
           else if(f===10) v=xn(v,2);
           else if(f===4||f===12) v=xn(v,0);
           a.push(v);
@@ -1119,7 +1121,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
         for(var k2=0;k2<bs.length;k2++){
           var f2=bs[k2], v2=o2[f2];
           if(f2===9) v2=(v2||[]).join('、');
-          else if(f2>=6 && f2<=8) v2=xn(v2/1e8,4);
+          else if(f2>=6 && f2<=8) v2=xyi(v2,4);
           else if(f2>=2 && f2<=5) v2=xn(v2,0);
           a2.push(v2);
         }
@@ -1138,7 +1140,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
           var f3=COLS[j4].f;
           if(f3===0) continue;
           var v3=(f3===3)?rowK[ni].join(' / '):val(ni,f3);
-          if(XLS_YI[f3]) v3=xn(v3/1e8,4);
+          if(XLS_YI[f3]) v3=xyi(v3,4);
           else if(XLS_PX[f3]) v3=xn(v3,3);
           else if(typeof v3==='number') v3=xn(v3,0);
           a3.push(v3);
@@ -1151,7 +1153,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
       +'<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>'
       +'<x:Name>'+xesc(sheet)+'</x:Name><x:WorksheetOptions><x:DisplayGridlines/>'
       +'</x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->'
-      +'<style>td,th{font-family:"Microsoft YaHei",sans-serif;font-size:11px;}</style></head><body>'
+      +'<style>'+XLS_CSS+'</style></head><body>'
       +xlsTable(head,rows,num)
       +'<p style="font-size:11px;color:#777;">数据来源：东方财富限售解禁股东明细 / 东方财富定增报表 / 通达信 vipdoc 日线　导出时间 '
       +new Date().toLocaleString('zh-CN')+'　共 '+rows.length+' 行</p></body></html>';
