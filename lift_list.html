@@ -116,6 +116,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
 .backbar button:hover { background:#1565c0; color:#fff; }
 .up { color:#c62828; }
 .down { color:#16803c; }
+td.num i.wsm { font-style:normal; color:#a16207; font-size:10px; }
 .fut { color:#c62828; font-weight:600; }
 .past { color:#999; }
 .cost { color:#2e7d32; font-weight:600; }
@@ -231,6 +232,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
 <b>浮盈金额（仅定向增发）：</b>＝（<b>解禁日收盘价</b> − 成本价）× 解禁股数，即这批定增股份<b>在解禁那一天、按当日收盘价计算的浮动盈亏金额</b>——回答的是「解禁那一刻是赚是亏、赚亏多少」，属于<b>解禁日口径</b>，不是 12-09 最新价口径。红字为浮盈、绿字为浮亏（颜色遵循 A 股习惯）。解禁日还没到的批次显示「待解禁」（无解禁日收盘价，无法计算）。⚠️ 这不是已实现盈亏，解禁后股价怎么走不影响本列；若想看「按 12-09 最新价的账面盈亏」，用「最新市值 − 成本金额」即可。首发原股东、股权激励等其他来源无成本，本列不提供。<br>
 ⚠️ <b>除权说明（重要）：</b>「解禁日收盘价」「成本价」都是<b>不复权的真实价格</b>，未做除权复权调整。若该股在「发行上市 → 解禁」期间发生过送股/转增，股价会在除权日下跳、而股东持股数同比例增加：此时「解禁股数」是<b>送转后的实际股数</b>，用它乘发行价得到的「成本金额」会偏高，直接相减得到的浮盈会偏低（甚至显示为亏损）。分红除息同理（股东收到现金但股价下跳）。本表不做复权调整，遇到大比例送转的样本请以券商软件为准。<br>
 <b>股东榜（谁参与定增最多）：</b>筛选栏右侧切到「股东榜」，把当前筛选结果按<b>股东（机构）</b>聚合：同一机构的不同产品（「XX基金-某某1号」）按「-」前的主体名合并为一家，并给出<b>定增笔数</b>（参与了几笔不同的定增，按 公司+上市日 去重）、涉及公司数、产品数、累计获配股数、累计成本金额、累计最新市值、累计浮盈。默认按「定增笔数」降序，点表头可改按成本金额、累计获配股数等排序——你想看「谁参加得多」，按笔数看次数、按成本金额看资金量。<b>点股东名下钻</b>可直接跳到明细视图并只看这一家的全部记录，此时表格上方会出现<b>蓝色返回条</b>，点「← 返回股东榜」或再点一次「股东榜」即可原样退回（含下钻前的关键词与方案）。注意<b>「累计浮盈」是解禁日口径</b>（逐批按各自解禁日收盘价算），因此<b>只累加已过解禁日的批次</b>，未来待解禁的批次不计入；「累计最新市值」仍是 12-09 最新价口径，两者不要混看。<br>
+<b>胜率（谁投定增赚钱概率高）：</b>股东榜最后一列「胜率(%)」＝<b>已解禁且能拿到真实解禁日收盘价的定增笔数中，浮盈为正的占比</b>，括号里是「盈利笔数 / 有效笔数」。一笔＝公司＋定增上市日＋解禁日，同一股东在这笔里的多个产品先合并净额再判定；<b>未解禁的批次不参与</b>（还没兑现，不能算赢），无解禁日收盘价的也不算。样本不足 5 笔时括号显示为褐色，参考意义有限——<b>1 笔 100% 不代表水平</b>，看榜单请优先按笔数多的比较。点表头可按胜率降序；配合单元格里的「类别」筛选可单独看个人 / 公募 / 私募等的胜率。<br>
 <b>所投上市公司（股东榜最后一列）：</b>该股东参与过定增的全部上市公司名称，按获配股数从多到少排列。<b>前 5 家直接显示</b>，超过 5 家显示「等 N 家」；<b>鼠标悬浮即可看全部</b>（最多列出 300 家，超出提示还有多少家）。<br>
 <b>展开明细（像数据透视表展开）：</b>股东名前的 <b>▸</b> 点一下即可在该行下方展开这个股东「所投上市公司」的逐家明细——一家一行，给出定增笔数、获配股数、成本金额、最新市值、累计浮盈、<b>定增上市日</b>、<b>定增解禁日</b>；再点 <b>▾</b> 收起。展开小表的表头<b>可点击排序</b>（数字列首次点降序、再点升序；日期列同理），<b>默认按「定增解禁日」降序</b>（最近要解禁的排最前）。同一家若有多笔定增，日期格显示最早那一笔、后面跟 <b>+N</b>，鼠标停在上面可看全部日期。展开区右上角「查看全部记录 →」可直接跳到明细视图看这个股东的原始记录。<br>
 <b>「所投上市公司」列 / 悬浮浮窗：</b>每家公司名后面的<b>括号里是这家公司的定增上市日</b>，只列前 5 家、超出显示「等 N 家」。鼠标停上去弹出的浮窗是<b>固定钉在单元格旁边</b>（不再跟着鼠标跑），所以可以把鼠标移进浮窗里<b>滚轮上下翻</b>看完全部公司，点浮窗右上角 <b>×</b> 或把鼠标移开即关闭；公司多时按两栏排布，行高更省。<br>
@@ -279,7 +281,8 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
     {w:'累计成本金额(亿元)',n:1,f:6},
     {w:'累计最新市值(亿元)',n:1,f:7},
     {w:'累计浮盈(亿元)',n:1,f:8},
-    {w:'所投上市公司',n:0,f:9}
+    {w:'所投上市公司',n:0,f:9},
+    {w:'胜率(%)',n:1,f:10}
   ];
   // 公司榜列（一行＝一笔定增：同一公司、同一「定增上市日＋解禁日」的多家股东合并成一行）
   // 行布局：[公司,代码,定增上市日,定增解禁日,获配股数,发行价,成本金额,参考收盘价,参考市值,浮盈金额,浮盈率,计价口径,参与股东家数,参与股东名数组]
@@ -800,7 +803,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
       if(rowK[ni].indexOf('定向增发')<0) continue;   // 股东榜只看定增参与
       var k=orgNorm(orgKey(r[2]));
       var o=m[k];
-      if(!o){ o=m[k]={name:k,deals:{},cos:{},prods:{},catc:{},ca:{},sh:0,cost:0,mv:0,fv:0,hasCost:0,hasFv:0}; order.push(k); }
+      if(!o){ o=m[k]={name:k,deals:{},cos:{},prods:{},catc:{},ca:{},wd:{},sh:0,cost:0,mv:0,fv:0,hasCost:0,hasFv:0}; order.push(k); }
       o.catc[rowCat[ni]]=(o.catc[rowCat[ni]]||0)+1;
       var sub=(r[0]+'|'+(r[13]||r[1]));
       o.deals[sub]=1; o.cos[r[0]]=1; o.prods[r[2]]=1;
@@ -808,6 +811,9 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
       if(r[9]!=null){ o.cost+=r[9]; o.hasCost=1; }
       if(r[6]!=null) o.mv+=r[6];
       if(r[14]!=null){ o.fv+=r[14]; o.hasFv=1; }
+      // 胜率：按「公司+上市日/解禁日」合并成一笔定增，只有已过解禁日且有真实解禁日收盘价的批次才算（r[14]!=null）
+      // 同一股东同一笔里的多个产品合并后净额 >0 算「赢」一次
+      if(r[14]!=null) o.wd[sub]=(o.wd[sub]||0)+r[14];
       // 公司级聚合（用于「所投上市公司」列与展开明细）
       var ce=CO[r[0]]||['', '—'], ca=o.ca[r[0]];
       if(!ca){ ca=o.ca[r[0]]={nm:ce[1],cd:ce[0],deals:{},sh:0,cost:0,hasCost:0,mv:0,fv:0,hasFv:0,fd1:'',fd2:'',lds:{},fds:{}}; }
@@ -837,8 +843,11 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
       det.sort(xCmp(xSortF, xSortDir));
       boardDet[o2.name]=det; boardLd[o2.name]=ldmap;
       var cosList=det.map(function(x){ return x[0]; });
+      var wk=Object.keys(o2.wd), ww=0;
+      for(var wi=0;wi<wk.length;wi++) if(o2.wd[wk[wi]]>0) ww++;
+      var wrate=wk.length?ww/wk.length:null;
       board.push([o2.name, cat, Object.keys(o2.deals).length, Object.keys(o2.cos).length, Object.keys(o2.prods).length,
-                  o2.sh, o2.hasCost?o2.cost:null, o2.mv||null, o2.hasFv?o2.fv:null, cosList]);
+                  o2.sh, o2.hasCost?o2.cost:null, o2.mv||null, o2.hasFv?o2.fv:null, cosList, wrate, ww, wk.length]);
     }
     var f=boardSort, dir=(boardDir==='asc'?1:-1), isn=bcolDef(boardSort).n;
     board.sort(function(a,b){
@@ -863,6 +872,14 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
       case 7: return '<td class="num">'+fmtYi(o[7])+'</td>';
       case 8: return '<td class="num '+(o[8]==null?'':(o[8]>0?'up':'down'))+'">'+fmtYi(o[8])+'</td>';
       case 9: return '<td class="coscell" data-nm="'+esc(o[0])+'">'+cosBrief(o[9], o[0])+'</td>';
+      case 10: {
+        if(o[10]==null) return '<td class="num dim" title="没有已解禁且有真实解禁日收盘价的定增批次">—</td>';
+        var pc=o[10]*100, cl=pc>=70?'up':(pc<=40?'down':'');
+        var sm=o[12]<5
+          ? '<i class="wsm" title="样本不足 5 笔，胜率参考意义有限">('+o[11]+'/'+o[12]+')</i>'
+          : '<span class="dim">('+o[11]+'/'+o[12]+')</span>';
+        return '<td class="num '+cl+'" title="已解禁且有真实解禁日收盘价的 '+o[12]+' 笔定增中，'+o[11]+' 笔浮盈为正">'+pc.toFixed(1)+'%'+sm+'</td>';
+      }
     }
     return '<td></td>';
   }
@@ -1175,6 +1192,7 @@ tr.xrow > td { background:#f6f9fd; padding:7px 10px 9px 26px; }
         for(var k2=0;k2<bs.length;k2++){
           var f2=bs[k2], v2=o2[f2];
           if(f2===9) v2=(v2||[]).join('、');
+          else if(f2===10) v2=(v2==null?null:xn(v2*100,1));   // 胜率导出百分数
           else if(f2>=6 && f2<=8) v2=xyi(v2,4);
           else if(f2>=2 && f2<=5) v2=xn(v2,0);
           a2.push(v2);
