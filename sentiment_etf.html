@@ -223,21 +223,6 @@ body.sb-etf #sbEtfHd{padding:8px 28px 2px}
 <div class="etfchart-title">宽基 ETF 净申购（全市场净申购）</div>
 <div class="etfchart-sub">全市场 <b>384 只</b>宽基 ETF · <b>23 个</b>宽基指数（13 主指数 + 其余 10 个，全部直接列出）· 逐日净申购（图表与下方表格、「全部股票型 ETF 净申购」页<b>同源同口径</b>）</div>
 </div>
-<div class="rngbar" id="eRng"><div class="rngrow rngrow2"><span class="lbl rng-lbl">时间段：</span>
-<button class="rng-btn" data-range="m1">1个月</button>
-<button class="rng-btn active" data-range="m3">3个月</button>
-<button class="rng-btn" data-range="m6">半年</button>
-<button class="rng-btn" data-range="ytd">今年以来</button>
-<button class="rng-btn" data-range="all">全部</button>
-<button class="cr-btn" id="crBtnE" type="button">指定时间段</button>
-</div>
-<div class="rngrow idx-sel-row"><span class="lbl rng-lbl">对标指数：</span>
-<div class="idxdd" id="idxDd"><button class="idx-btn" id="eIdxBtn" type="button">全部汇总</button>
-<div class="idx-panel" id="eIdxPanel"><div class="idx-pact"><button type="button" data-act="all">全选</button><button type="button" data-act="none">清空</button></div><div class="idx-plist" id="eIdxList"></div><label class="idx-norm"><input type="checkbox" id="eNormChk" checked><span>归一化（基期=100，便于比较涨跌；取消则显示真实点位）</span></label></div>
-<input type="hidden" id="eIdxSel" value="__ALL__">
-</div>
-</div>
-</div>
 <div class="chartbox" id="ebox">
 <svg id="esvg" viewBox="0 0 1000 436" width="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
 <g id="eplot"></g>
@@ -285,6 +270,22 @@ body.sb-etf #sbEtfHd{padding:8px 28px 2px}
 <div class="nl"><b>⑩ 数据来源</b>：份额与净申购＝交易所单只基金份额（沪市 SCALE÷东财单位净值、深市 current_size 万份÷1e4）×东财单位净值，<b>逐只单基金接口</b>取数（批量接口当晚为未定稿初值，已弃用），当晚定稿；指数点位＝通达信本地日线（中证2000 走通达信 932000/setcode=62、科创综指 000680）。</div>
 <div><b>⑤ 最近一日口径例外（2026-12-10）</b>：该交易日因同花顺 iFinD MCP <b>账户请求额度耗尽</b>未能取到净流入额，改用<b>交易所官方规模 ÷ 东财单位净值</b>自算份额法净流入（沪市取上交所 SCALE 亿元、深市取深交所 current_size 万份，净流入额＝份额日变动×当日单位净值）。与历史 iFinD 口径存在偏差（对比 2026-12-09 的 iFinD 口径实测：中位偏差 <b>0.08%</b>，最大 0.36%，样本 n=18；大额样本偏差最小，小额样本因绝对值小而放大），仅供当日趋势参考，<b>非 iFinD 权威值</b>；后续若 iFinD 恢复应改用 iFinD 值覆盖。</div>
 </div></details>
+<div class="rngbar" id="eRng"><div class="rngrow rngrow2"><span class="lbl rng-lbl">时间段：</span>
+<button class="rng-btn" data-range="m1">1个月</button>
+<button class="rng-btn active" data-range="m3">3个月</button>
+<button class="rng-btn" data-range="m6">半年</button>
+<button class="rng-btn" data-range="ytd">今年以来</button>
+<button class="rng-btn" data-range="all">全部</button>
+<button class="cr-btn" id="crBtnE" type="button">指定时间段</button>
+</div>
+<div class="rngrow idx-sel-row"><span class="lbl rng-lbl">对标指数：</span>
+<div class="idxdd" id="idxDd"><button class="idx-btn" id="eIdxBtn" type="button">全部汇总</button>
+<div class="idx-panel" id="eIdxPanel"><div class="idx-pact"><button type="button" data-act="all">全选</button><button type="button" data-act="none">清空</button></div><div class="idx-plist" id="eIdxList"></div><label class="idx-norm"><input type="checkbox" id="eNormChk" checked><span>归一化（基期=100，便于比较涨跌；取消则显示真实点位）</span></label></div>
+<input type="hidden" id="eIdxSel" value="__ALL__">
+</div>
+</div>
+</div>
+
 </div>
 </div>
 <div class="rngbar gran unigran">
