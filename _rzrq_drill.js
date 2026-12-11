@@ -691,7 +691,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
 
   var q = panel.querySelector('.rzq-st-q');
   var ac = panel.querySelector('.rzq-st-ac');
-  var S = { gran: 'd', range: 'm3', code: '', name: '', h: {}, idx: null, sort: { col: 0, asc: false }, busy: false };
+  var S = { gran: 'd', range: 'm3', code: '', name: '', h: {}, idx: null, idxLoaded: false, sort: { col: 0, asc: false }, busy: false };
 
   /* ---------- 走势图悬停明细浮层（表格行不再弹出浮层，2026-11-06 定稿） ---------- */
   var tip = panel.querySelector('.rzq-st-tip');
@@ -744,25 +744,52 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     var cb = panel.querySelector('.rzq-st-chart');
     if (cb) { cb.style.display = 'none'; cb.innerHTML = ''; }
   }
+  /* 搜索索引（代码→名称，~126KB）与历史详情（25MB）分离加载：
+     索引秒级到位 → 搜索立即可用；详情后台慢慢下 → 选中后才用于画图。
+     这样避免「25MB 未加载完时索引为空、输入任何代码都搜不到」的问题。 */
+  var idxPromise = null;
+  function ensureIndex() {
+    if (S.idxLoaded && S.idx) return Promise.resolve(S.idx);
+    if (!idxPromise) {
+      idxPromise = RZQ.load('_rzrq_stock_index.json').then(function (ij) {
+        S.idx = buildIndex(ij);            // ij 结构与 hist 相同：{stocks:{code:{n}}}
+        S.idxLoaded = true;
+        if (q.value.trim() && !S.code) showAc(q.value.trim());
+        return S.idx;
+      }).catch(function () {
+        idxPromise = null;                 // 允许重试；详情加载完会兜底建索引
+        return null;
+      });
+    }
+    return idxPromise;
+  }
   function ensureLoad() {
     S.gran = granNow();
-    if (S.h[S.gran]) { S.idx = buildIndex(S.h[S.gran]); render(); return; }
+    if (S.h[S.gran]) { if (!S.idxLoaded) { S.idx = buildIndex(S.h[S.gran]); S.idxLoaded = true; } render(); return; }
     if (S.busy) return;
     S.busy = true;
-    showMsg('个股历史序列加载中…');
-    RZQ.load('_rzrq_hist_' + S.gran + '.json').then(function (h) {
-      S.busy = false; S.h[S.gran] = h; S.idx = buildIndex(h); S.gran = granNow();
-      render();
-      if (q.value.trim() && !S.code) showAc(q.value.trim());
+    var loadingGran = S.gran;
+    if (!S.code) showMsg('个股历史序列加载中…（搜索可直接使用）');
+    RZQ.load('_rzrq_hist_' + loadingGran + '.json').then(function (h) {
+      S.busy = false; S.h[loadingGran] = h;
+      if (!S.idxLoaded) { S.idx = buildIndex(h); S.idxLoaded = true; }  // 索引文件失败时的兜底
+      else {
+        /* 详情到位后用全量 stocks 补齐索引（覆盖索引文件可能滞后的新股/名称变更）；
+           索引文件只是加速用的快照，详情才是权威全集。 */
+        var have = {}; (S.idx || []).forEach(function (x) { have[x.c] = 1; });
+        buildIndex(h).forEach(function (x) { if (!have[x.c]) S.idx.push(x); });
+      }
+      if (granNow() === loadingGran) { S.gran = loadingGran; render(); }
+      else ensureLoad();
     }).catch(function (e) {
       S.busy = false;
-      showMsg('<span style="color:#e23b3b">数据加载失败：' + esc(e.message) + '</span>');
+      showMsg('<span style="color:#e23b3b">详情数据加载失败：' + esc(e.message) + '（搜索仍可用）</span>');
     });
   }
   function activate(t) {
     document.querySelectorAll('.tbtn').forEach(function (b) { b.classList.toggle('active', b.dataset.t === t); });
     document.querySelectorAll('.tpanel').forEach(function (p) { p.style.display = (p.id === 'tpanel-' + t) ? 'block' : 'none'; });
-    if (t === 's') ensureLoad();
+    if (t === 's') { ensureIndex(); ensureLoad(); }
   }
   btn.addEventListener('click', function () { activate('s'); });
 
@@ -803,7 +830,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     var v = q.value.trim();
     if (qTimer) clearTimeout(qTimer);
     qTimer = setTimeout(function () {
-      if (!S.idx) { ensureLoad(); return; }
+      if (!S.idx) { ensureIndex(); return; }
       if (/^\d{6}$/.test(v) && S.idx.some(function (x) { return x.c === v; })) { pick(v); return; }
       /* 选中后框内是名称，须与 S.name 比对；否则每次 input 都会误把已选标的清掉 */
       if (S.code && v !== S.code && v !== S.name) {
@@ -1000,8 +1027,11 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
 
     if (noPick || !rows.length) {
       chartBox.style.display = 'none'; chartBox.innerHTML = '';
+      var pickMsg;
+      if (S.code && !h) pickMsg = '已选中 <b>' + esc(S.name || S.code) + '</b>，' + G[S.gran] + '度走势数据加载中…（搜索可继续用）';
+      else pickMsg = '输入 6 位代码或名称（支持个股与 ETF）<br>例如 601318 / 中国平安 / 511360 / 短融ETF，选中后展示' + G[S.gran] + '度融资余额明细';
       tbody.innerHTML = '<tr><td colspan="4" class="rzq-st-msg">'
-        + (noPick ? '输入 6 位代码或名称（支持个股与 ETF）<br>例如 601318 / 中国平安 / 511360 / 短融ETF，选中后展示' + G[S.gran] + '度融资余额明细' : '该时间段内暂无数据')
+        + (noPick ? pickMsg : '该时间段内暂无数据')
         + '</td></tr>';
       return;
     }
