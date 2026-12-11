@@ -249,15 +249,15 @@ function render(){
     h+='<tr data-code="'+esc(r.code)+'">';
     visCols.forEach(function(c){ h += '<td'+(c.special?'':(c.num?' class="num"':''))+'>'+cellInner(r,c.id)+'</td>'; });
     h+='</tr>';
-  }
-  // 展开明细行
-  for(var j=0;j<slice.length;j++){
-    var rr=slice[j]; var hd=HOLD[rr.code]; if(!hd) continue;
-    if(expanded[rr.code] && expanded[rr.code].h){
-      h+='<tr class="detail-row"><td colspan="'+visCols.length+'">'+detailTable(rr.code,'h')+'</td></tr>';
-    }
-    if(expanded[rr.code] && expanded[rr.code].f){
-      h+='<tr class="detail-row"><td colspan="'+visCols.length+'">'+detailTable(rr.code,'f')+'</td></tr>';
+    // 展开明细紧跟在所点击行下方，而不是统一追加到表格末尾
+    var hd=HOLD[r.code];
+    if(hd){
+      if(expanded[r.code] && expanded[r.code].h){
+        h+='<tr class="detail-row"><td colspan="'+visCols.length+'">'+detailTable(r.code,'h')+'</td></tr>';
+      }
+      if(expanded[r.code] && expanded[r.code].f){
+        h+='<tr class="detail-row"><td colspan="'+visCols.length+'">'+detailTable(r.code,'f')+'</td></tr>';
+      }
     }
   }
   document.getElementById('tbody').innerHTML = h;
