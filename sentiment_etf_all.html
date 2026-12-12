@@ -377,7 +377,7 @@ details.etf-desc2 b{color:#1e293b}
   <div class="ircur">
     <span class="kindsw"><label><input type="radio" name="chgKind" value="idx" checked>按指数</label><label><input type="radio" name="chgKind" value="etf">按ETF</label></span>
     <label><input type="checkbox" data-m="n" checked>净申购</label>
-    <label><input type="checkbox" data-m="r" checked>涨跌</label>
+    <label><input type="checkbox" data-m="r">涨跌</label>
     <label><input type="checkbox" data-m="s">夏普</label>
     <button class="ircusbtn" id="irCusBtn">自定义 ▸</button>
     <span class="ircusrow" id="irCusRow" hidden><input type="date" id="irFrom"><span>—</span><input type="date" id="irTo"><button class="ircusbtn" id="irAdd">添加</button><button class="ircusbtn" id="irClear">清除</button></span>
@@ -428,7 +428,7 @@ function _inflateIdxd(r){var dts=r.dates,o={dates:dts,idxNet:{},idxPx:{},names:r
 /* 12-02：数据包版本戳（由 _reinject_v16_data.py 每日重写）。
    外置包以前用 force-cache 且文件名不变 → 浏览器可能一直用旧的 rank 包
    （表现：涨跌汇总「归属指数/主题」列里行业主题/策略全是「—」）。 */
-var PACK_TAG="20261211-3c63fe";
+var PACK_TAG="20261211-51c957";
 function _packLoad(u){var v=PACK_TAG?("?v="+PACK_TAG):"";if(!_PACKP[u])_PACKP[u]=fetch(u+v,{cache:"force-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();});return _PACKP[u];}
 function needRANK(){if(RANK)return Promise.resolve(RANK);return _packLoad("_etf_pack_rank.json").then(function(j){RANK=j;_packRepaint();return j;});}
 function needIDXD(){if(IDXD)return Promise.resolve(IDXD);return _packLoad("_etf_pack_idxd.json").then(function(j){IDXD=_inflateIdxd(j);mergeMemIdxd();_packRepaint();return IDXD;});}
@@ -452,7 +452,7 @@ const PARTMAX={bidx:12,theme:12,strat:8};
 let chgKind='idx';                    /* 涨跌汇总：指数 / ETF 单选，默认指数 */
 let chgSort={ci:0,m:'net',asc:false};  /* 涨跌汇总表头排序：默认按「当日」净申购降序 */
 let ixSort=0;                         /* 12-02：「指数」列文本分组排序：0 不排 / 1 升 / -1 降 */
-let chgShow={n:true,r:true,s:false};   /* 涨跌汇总列开关：净申购 / 涨跌 / 夏普（夏普默认关） */
+let chgShow={n:true,r:false,s:false};  /* 涨跌汇总列开关：默认只显示净申购；涨跌/夏普按需勾选 */
 /* 当前可见指标列（至少保留一列，避免整表空掉） */
 function chgCols(){
   const a=[];
@@ -1275,7 +1275,7 @@ function stratSubs(){
 
 function renderChgEtf(keys){
   /* 与「按指数」完全对齐：当日/5/10/20/60/120/今年以来（不再用 250日） */
-  const heads=['当日','5日','10日','20日','60日','120日','今年以来'];
+  const heads=['当日('+ddShort()+')','5日','10日','20日','60日','120日','今年以来'];
   const NC=chgCols().length;
   let h='<thead><tr><th class="l" rowspan="2">ETF</th>'
        +'<th rowspan="2" class="sc">规模</th>'
@@ -1336,8 +1336,18 @@ function cellPair(nm,ds,fixedNet,fixedRet){
 function renderChg(){
   const keys=activeKeys();
   if(chgKind==='etf'){ renderChgEtf(keys); $('#chgTab').textContent=chgTitle(); return; }
-  const periods=['当日','5日','10日','20日','60日','120日','今年以来'];
+  const periods=['当日('+ddShort()+')','5日','10日','20日','60日','120日','今年以来'];
   const lastN=n=>HIST.dates.slice(-n);
+  /* 当日涨跌不再用内联旧快照：IDXD 到位后按最新两个交易日真实收盘计算，
+     与 5/10/... 周期同源；IDXD 未到位时暂用内联快照兜底。 */
+  /* 当日＝末交易日 ÷ 上一交易日 − 1；不能套区间函数（它会多回溯一个基准日） */
+  const dayRet=(nm,fb)=>{
+    const m=((IDXD&&IDXD.idxPx)||{})[nm]||{};
+    const have=HIST.dates.filter(d=>m[d]!==undefined);
+    if(have.length<2)return fb;
+    const a=m[have[have.length-2]], b=m[have[have.length-1]];
+    return (a&&b)?(b/a-1):fb;
+  };
   const ytd=HIST.dates.filter(d=>d.slice(0,4)===HIST.dates[HIST.dates.length-1].slice(0,4));
   const nlist=[lastN(1),lastN(5),lastN(10),lastN(20),lastN(60),lastN(120),ytd];
   const customDs=cusOn?HIST.dates.filter(d=>cusFrom&&cusTo&&d>=cusFrom&&d<=cusTo):null;
@@ -1351,7 +1361,7 @@ function renderChg(){
       nlist.forEach((ds,j)=>{
         const iv=j===0?(IDXNET[nm]||[0,null]):[null,null];
         const net=j===0?iv[0]:(vals[j*2]===undefined?null:Number(String(vals[j*2]).replace(/[,+]/g,'')));
-        const ret=j===0?(iv[1]===null||iv[1]===undefined?null:iv[1]/100):(vals[j*2+1]===undefined?null:parseFloat(String(vals[j*2+1]).replace('%',''))/100);
+        const ret=j===0?dayRet(nm,iv[1]==null?null:iv[1]/100):(vals[j*2+1]===undefined?null:parseFloat(String(vals[j*2+1]).replace('%',''))/100);
         tds+=cellPair(nm,j===0?null:ds,net,ret);
       });
       if(customDs)tds+=cellPair(nm,customDs,null,null);
@@ -1360,7 +1370,7 @@ function renderChg(){
     else if(k==='theme')TH.forEach(x=>{
       const nm=x[0], rs=(THCHG.TH||{})[nm]||[];
       let tds='';
-      nlist.forEach((ds,j)=>tds+=cellPair(nm,j===0?null:ds,j===0?x[3]:null,rs[j]===undefined?null:rs[j]/100));
+      nlist.forEach((ds,j)=>tds+=cellPair(nm,j===0?null:ds,j===0?x[3]:null,j===0?dayRet(nm,rs[0]===undefined?null:rs[0]/100):(rs[j]===undefined?null:rs[j]/100)));
       if(customDs)tds+=cellPair(nm,customDs,null,null);
       h+='<tr><td class="l"><span class="nmwrap"><span class="dot" style="background:'+COLOR.theme+'"></span>'+nm+'</span></td>'+tds+'<td>'+pill(k)+'</td></tr>';
     });
@@ -1369,7 +1379,7 @@ function renderChg(){
       if(ss){                                   /* v17：策略拆子类（红利低波/红利/自由现金流/价值/质量/成长/央企国企/其他） */
         ss.forEach(x=>{
           let tds='';
-          nlist.forEach((ds,j)=>tds+=cellPair(x.name,j===0?null:ds,j===0?x.net:null,j===0?(x.chg==null?null:x.chg/100):null));
+          nlist.forEach((ds,j)=>tds+=cellPair(x.name,j===0?null:ds,j===0?x.net:null,j===0?dayRet(x.name,x.chg==null?null:x.chg/100):null));
           if(customDs)tds+=cellPair(x.name,customDs,null,null);
           h+='<tr><td class="l"><span class="nmwrap"><span class="dot" style="background:'+COLOR.strat+'"></span>'+x.name+'</span></td>'+tds+'<td>'+pill(k)+'</td></tr>';
         });
@@ -1377,7 +1387,7 @@ function renderChg(){
       }
       const rs=THCHG.STRATEGY||[];
       let tds='';
-      nlist.forEach((ds,j)=>tds+=cellPair('策略分类',j===0?null:ds,j===0?STRAT.net:null,rs[j]===undefined?null:rs[j]/100));
+      nlist.forEach((ds,j)=>tds+=cellPair('策略分类',j===0?null:ds,j===0?STRAT.net:null,j===0?dayRet('策略分类',rs[0]===undefined?null:rs[0]/100):(rs[j]===undefined?null:rs[j]/100)));
       if(customDs)tds+=cellPair('策略分类',customDs,null,null);
       h+='<tr><td class="l"><span class="nmwrap"><span class="dot" style="background:'+COLOR.strat+'"></span>策略分类</span></td>'+tds+'<td>'+pill(k)+'</td></tr>';
     }

@@ -2291,7 +2291,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     { k: 'ytd',  n: 0,   label: '今年以来', sh: true, rank: false }
   ];
   var custom = null;                     /* {label, s, e}：s/e 为 D 中的索引 */
-  var showCol = { n: true, r: true, s: false };  /* 列开关：净申购 / 涨跌 / 夏普（夏普默认不勾选） */
+  var showCol = { n: true, r: false, s: false };  /* 列开关：默认只显示净申购；涨跌/夏普按需勾选 */
   var METRICS = [
     { m: 'n', label: '净申购', title: '净申购金额（亿元）', w: 56 },
     { m: 'r', label: '涨跌',   title: '区间涨跌幅（%）',   w: 50 },
@@ -2338,7 +2338,7 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
       '<div class="ir-cur" id="irCur">'
     +   '<span class="ir-kindsw"><label><input type="radio" name="irKind" value="idx" checked>按指数</label><label><input type="radio" name="irKind" value="etf">按ETF</label></span>'
     +   '<label><input type="checkbox" data-m="n" checked>净申购</label>'
-    +   '<label><input type="checkbox" data-m="r" checked>涨跌</label>'
+    +   '<label><input type="checkbox" data-m="r">涨跌</label>'
     +   '<label><input type="checkbox" data-m="s">夏普</label>'
     +   '<button class="ir-cusbtn" type="button" id="irCusBtn" aria-expanded="false" title="点击展开/收起自定义区间">自定义<span class="ir-carc">▸</span></button>'
     +   '<span class="ir-cus" id="irCusRow" hidden>'
@@ -2442,7 +2442,9 @@ window.RZQ = window.RZQ || { unit: 'a', code: '', name: '' };
     var out = [], e = lastIdx();
     RANGES.forEach(function (r) {
       var s = (r.n === 0) ? ytdBaseIdx() : (e - r.n);
-      out.push({ key: r.k, label: r.label, s: s, e: e, sh: !!r.sh });
+      /* 「当日」表头带上真实数据日期，数据更新后无需改文案 */
+      var lb = (r.k === 'r1' && D[e]) ? ('当日(' + D[e].slice(5) + ')') : r.label;
+      out.push({ key: r.k, label: lb, s: s, e: e, sh: !!r.sh });
     });
     if (custom) out.push({ key: 'cus', label: custom.label, s: custom.s, e: custom.e, sh: true, isCustom: true });
     return out;
