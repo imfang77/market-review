@@ -180,9 +180,15 @@ body.sb-etf{padding-top:8px}
 body.sb-etf #sbViewEtf .etfchart-sec{margin-top:0}
 body.sb-etf #sbEtfHd{padding:8px 28px 2px}
 @media(max-width:600px){.sbtop h1{font-size:18px}.hd .asof-line{max-width:calc(100% - 28px);margin-bottom:5px}body.sb-etf{padding-top:6px}body.sb-etf #sbEtfHd{padding:6px 14px 2px}}
+/* 2026-12-13 首帧即正确视图：ETF 页在最底部的 DETAIL_JS 执行前，先用 CSS 隐藏融资 tab 与整条标签栏，避免闪出「每日融资余额/涨跌家数」 */
+body.sb-etf .tbtn[data-t!="e"]{display:none!important}
+body.sb-rz .tbtn[data-t="e"]{display:none!important}
+body.sb-etf .tbltabs{display:none!important}
+/* 2026-12-13 手机端「指定时间段」按钮字号与时间段快捷按钮统一（11.5px），消除大小不一 */
+@media(max-width:600px){.rngrow2 .cr-btn{flex:1;padding:6px 2px;font-size:11.5px;border-radius:8px;text-align:center}}
 </style></head>
-<body><div class="wrap">
-<div id="sbViewRz"><div class="hd">
+<body class="sb-etf"><div class="wrap">
+<div id="sbViewRz" class="sb-hidden"><div class="hd">
 <h1>宽基 ETF 净申购</h1>
 <div class="asof asof-line">行情最新：<b>2026-12-11</b>（涨跌家数）</div><div class="asof asof-line">融资余额最新披露：<b>2026-12-10</b>（两融 T+1 披露）</div>
 <div class="sub">单图双轴：左轴（蓝刻度）=融资余额蓝线（随粒度切快照），右轴（红刻度）=上涨家数红线（恒为每日）。</div>
@@ -218,7 +224,7 @@ body.sb-etf #sbEtfHd{padding:8px 28px 2px}
 <details class="descfold"><summary>统计口径与数据说明（默认折叠，点击展开）</summary><div class="sub">默认区间：<b>3个月</b>（2026-09-14 ~ 2026-12-11，共 59 个交易日）；横轴刻度为完整日期「年-月-日」，最右端为上涨家数最新日。上方<b>明细表直接展示</b>。</div><div class="srcbar"><span class="s">融资余额最新：<b>2026-12-10</b>（东财 T+1 披露，不含融券）</span><span class="s">涨跌家数最新：<b>2026-12-11</b>（沪深京全市场口径）</span><span class="s">图表时间轴最新：<b>2026-12-11</b>（融资余额蓝线停在最近披露日）</span></div><div class="note">① 单图双轴：左轴（蓝刻度）=融资余额蓝线，可切 [日|周|月]，周/月为该周期<b>最后一个交易日的快照</b>（存量指标不做周/月统计加工）；右轴（红刻度）=上涨家数红线，<b>永远按日</b>显示，不设周/月模式；两线共用同一时间轴。<br>② 图表已延伸到 <b>2026-12-11</b>：融资余额 T+1 尚未披露时，蓝线停在 2026-12-10，不以前值填充。<br>③ 2026-12-11 采用全市场沪深京 A 股口径：上涨 <b>2833</b> 家、平盘 510 家、下跌 2223 家、涨跌比 1.274。历史底表由本地 vipdoc 日K重建，已排除深市 399xxx 与北交所 899xxx 指数。<br>④ 全站口径统一为<b>融资余额（不含融券）</b>，与每日图文卡片页一致；下方明细表用标签页在「融资余额 / 涨跌家数」之间切换。融资表随粒度联动：周/月只列周末/月末行，净买入列相应变为<b>「较上周末 / 较上月末」</b>的差额（日粒度仍为当日净买入）。<br>⑤ <b>涨停 / 跌停</b>家数由本地 vipdoc 日K按板块限价阈值判定（主板 ±10%、创业板/科创板 ±20%、北交所 ±30%，容差 0.2pct，剔除 >34% 除权跳变），当日值与复盘摘要同源；ST 股特殊限价及新股无涨跌幅限制日未单独处理，为近似口径，仅供参考。</div></details>
 </div>
 <div id="lsOv"><div id="lsWrap"></div><button id="lsClose" type="button">✕ 退出横屏</button></div>
-<div id="sbViewEtf" class="sb-hidden"><div class="etfchart-sec">
+<div id="sbViewEtf"><div class="etfchart-sec">
 <div class="etfchart-hd">
 <div class="etfchart-title">宽基 ETF 净申购（全市场净申购）</div>
 <div class="etfchart-sub">全市场 <b>384 只</b>宽基 ETF · <b>23 个</b>宽基指数（13 主指数 + 其余 10 个，全部直接列出）· 逐日净申购（图表与下方表格、「全部股票型 ETF 净申购」页<b>同源同口径</b>）</div>
@@ -1418,7 +1424,7 @@ function lsRect(el){var r=el.getBoundingClientRect(),k=lsK(),SW=window.innerWidt
   drawE(cur);
 })();
 </script>
-<script src="_rzrq_drill.js?v=7a2b9efdf43b"></script>
+<script src="_rzrq_drill.js?v=0845846a724a"></script>
 
 <script>
 /* 详情页只展示一种视图；隐藏视图保持可测量宽度（不用 display:none），
