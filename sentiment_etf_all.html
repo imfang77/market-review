@@ -66,28 +66,30 @@ body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacS
   .note{padding:2px 12px 12px}
   .lsrow-out{padding:0 10px 8px!important}
 }
-/* 时间段筛选（对齐宽基 ETF 净申购页：#rngbar 独立于图表卡、居左、带指定时间段） */
+/* 时间段筛选（对齐宽基 ETF 净申购页：字号/尺寸/间距与 sentiment_etf.html #eRng 完全一致；#rngbar 独立于图表卡、居左、带指定时间段） */
 .rngbar{padding:2px 28px 4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;border-bottom:1px solid #eef2f7;background:#fff}
-.rngrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.rngrow2{flex-wrap:wrap}
+.rngrow{display:flex;align-items:center;gap:8px;flex:1 1 100%}
+.rngrow2{flex-wrap:nowrap}
 .rng-lbl{font-size:13px;color:#64748b;margin-right:2px;white-space:nowrap}
-.rng-btn{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:12px;line-height:1.45;padding:4px 10px;border-radius:8px;cursor:pointer;transition:.15s;white-space:nowrap}
+.rng-btn{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:13px;padding:7px 14px;border-radius:9px;cursor:pointer;transition:.15s;white-space:nowrap}
 .rng-btn:hover{border-color:#2f6bff;color:#2f6bff}
 .rng-btn.active{background:#2f6bff;border-color:#2f6bff;color:#fff;font-weight:600}
-.cr-btn{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:12px;line-height:1.45;padding:4px 10px;border-radius:8px;cursor:pointer;transition:.15s;white-space:nowrap}
+.cr-btn{border:1px solid #dbe3ef;background:#fff;color:#475569;font-size:13px;padding:7px 14px;border-radius:9px;cursor:pointer;transition:.15s;white-space:nowrap}
 .cr-btn:hover{border-color:#7c3aed;color:#7c3aed}
 .cr-btn.active{background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:600}
-.cr-dd{position:relative;display:none}
+.cr-dd{position:relative;display:none;width:100%}
 .cr-dd.open{display:block}
-.cr-panel{position:absolute;top:calc(100% + 4px);left:0;z-index:85;background:#fff;border:1px solid #dbe2ec;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.14);padding:12px 14px;width:272px}
+.cr-panel{position:absolute;top:calc(100% + 4px);left:0;z-index:85;background:#fff;border:1px solid #dbe2ec;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.14);padding:12px 14px;width:260px}
 .cr-hd{font-size:13px;font-weight:700;color:#334155;margin-bottom:8px}
-.cr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#475569;margin-bottom:8px}
-.cr-row input{border:1px solid #dbe3ef;border-radius:7px;padding:5px 7px;font-size:12.5px;color:#334155;flex:1;min-width:0}
-.cr-msg{font-size:11.5px;color:#d81e3f;min-height:15px;margin-bottom:4px}
-.cr-act{display:flex;gap:8px;justify-content:flex-end}
-.cr-act button{border:1px solid #dbe3ef;background:#fff;border-radius:7px;padding:5px 14px;font-size:12.5px;color:#475569;cursor:pointer}
-.cr-act button#crApply{background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:600}
-@media(max-width:720px){.rngbar{gap:4px;padding:4px 10px 6px}.rngrow{gap:5px;flex-wrap:wrap}.rngrow2{flex-wrap:wrap;gap:2px}.rngrow2 .rng-btn,.rngrow2 .cr-btn{flex:0 0 auto;min-width:0;padding:4px 4.5px;font-size:10.5px;line-height:1.35;border-radius:7px;text-align:center}.rng-btn,.cr-btn{padding:4px 8px;font-size:11px;letter-spacing:0}.rng-lbl{font-size:11.5px;margin-right:0}.cr-panel{width:min(272px,calc(100vw - 40px))}}
+.cr-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:#64748b;margin:6px 0}
+.cr-row input[type=date]{font-size:12.5px;padding:5px 7px;border:1px solid #dbe2ec;border-radius:7px;color:#334155;width:158px;font-family:inherit}
+.cr-msg{font-size:11.5px;color:#94a3b8;line-height:1.5;margin:6px 0;min-height:15px}
+.cr-msg.err{color:#e24b4a}
+.cr-act{display:flex;gap:8px;margin-top:8px}
+.cr-act button{flex:1;font-size:12.5px;font-weight:600;padding:6px 0;border:1px solid #dbe2ec;background:#f8fafc;border-radius:7px;cursor:pointer}
+.cr-act button:first-child{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.cr-act button:first-child:hover{background:#6d28d9}
+@media(max-width:720px){.rngbar{gap:6px;padding:10px 14px 2px}.rngrow{gap:6px}.rngrow2 .rng-btn{flex:1;padding:6px 2px;font-size:11.5px;border-radius:8px;text-align:center}.rng-lbl{font-size:11px;margin-right:2px}.cr-panel{width:min(260px,calc(100vw - 40px))}}
 /* 对标分类（第一层）+ 对标细分（第二层）：单选某类时柱子按该分类子类拆分 */
 .benchrow{display:flex;align-items:center;gap:8px;padding:5px 28px 6px;background:#fff;border-bottom:1px solid #eef2f7;flex-wrap:wrap;font-size:13px;color:#64748b}
 .benchrow2{padding-top:0;border-bottom:1px solid #eef2f7;align-items:flex-start}
@@ -721,23 +723,23 @@ $$('#rngbar .rng-btn').forEach(b=>b.onclick=()=>{range=b.dataset.range;crOn=fals
   si.min=ei.min=all[0];si.max=ei.max=all[all.length-1];
   const cur=rangeDates();
   function fill(){si.value=cur[0]||all[0];ei.value=cur[cur.length-1]||all[all.length-1];}
-  btn.onclick=e=>{e.stopPropagation();fill();msg.textContent='';dd.classList.toggle('open');};
+  btn.onclick=e=>{e.stopPropagation();fill();msg.textContent='';msg.className='cr-msg';dd.classList.toggle('open');};
   document.addEventListener('click',e=>{if(!dd.contains(e.target)&&e.target!==btn)dd.classList.remove('open');});
   $('#crApply').onclick=()=>{
     const a=si.value,b=ei.value;
-    if(!a||!b){msg.textContent='请先选开始与结束日期';return;}
-    if(a>b){msg.textContent='开始日期不能晚于结束日期';return;}
+    if(!a||!b){msg.textContent='请先选开始与结束日期';msg.className='cr-msg err';return;}
+    if(a>b){msg.textContent='开始日期不能晚于结束日期';msg.className='cr-msg err';return;}
     const hit=all.filter(d=>d>=a&&d<=b);
-    if(!hit.length){msg.textContent='区间内无交易日';return;}
+    if(!hit.length){msg.textContent='区间内无交易日';msg.className='cr-msg err';return;}
     crOn=true;crFrom=hit[0];crTo=hit[hit.length-1];
     $$('#rngbar .rng-btn').forEach(x=>x.classList.remove('active'));
-    btn.classList.add('active');dd.classList.remove('open');msg.textContent='';
+    btn.classList.add('active');dd.classList.remove('open');msg.textContent='';msg.className='cr-msg';
     expanded=null;expandedIdx=null;renderAll();
   };
   $('#crReset').onclick=()=>{
     crOn=false;crFrom=crTo=null;range='m3';
     $$('#rngbar .rng-btn').forEach(x=>x.classList.toggle('active',x.dataset.range==='m3'));
-    btn.classList.remove('active');dd.classList.remove('open');msg.textContent='';
+    btn.classList.remove('active');dd.classList.remove('open');msg.textContent='';msg.className='cr-msg';
     expanded=null;expandedIdx=null;renderAll();
   };
 })();
