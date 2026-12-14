@@ -867,7 +867,7 @@ function renderDate(){
   const plabelC=gran==='day'?'当日':'周期';
   const phead=(gran==='day'?'日期':gran==='week'?'周':'月');
   let h='<thead><tr><th class="l" rowspan="2">'+phead+'</th>'
-    +'<th class="grandrow" colspan="4">全部股票型 ETF · '+(gran==='day'?dnHead():'周期净申购(亿元)')+'</th>'
+    +'<th class="grandrow" colspan="4">全部股票型 ETF · '+(gran==='day'?dnHead(null):'周期净申购(亿元)')+'</th>'
     +'<th rowspan="2">当日份额增减(亿份)</th><th rowspan="2">份额存量(亿份)</th><th rowspan="2">纳入指数</th></tr>';
   h+='<tr><th>合计</th>'+keys.map(k=>'<th>'+SHORT[k]+'</th>').join('')+'</tr></thead><tbody>';
   ps.forEach((p,i)=>{
@@ -890,24 +890,46 @@ function drillCatsHtml(){
     +'</span>';
 }
 /* 按日期下钻的策略分类明细：与「按指数」口径一致，拆成 8 个策略子类逐行（净申购按所选日期/周期由子类逐日序列求和） */
-function stratDateRows(p,ic){
-  const fb=[{name:'策略分类',net:netOf('strat',p),share:null,hold:HOLD.strategy,n:STRAT.n}];
-  if(!MEM||!MEM.grp)return fb;
-  const gs=Object.keys(MEM.grp).filter(g=>MEM.grp[g].k==='strat');
-  if(!gs.length)return fb;
-  const arr=gs.map(g=>{
-    const o=MEM.grp[g];
-    const m=((MEM.net||{})[g])||((IDXD&&IDXD.idxNet)||{})[g]||{};
-    let sum=0,has=false;
-    p.dates.forEach(dd=>{if(m[dd]!==undefined){sum+=m[dd];has=true;}});
-    const net=has?Math.round(sum*100)/100:null;
-    let sh=null;
-    if(ic&&ic[g]!==undefined)sh=ic[g];
-    else if(p.latest===LASTD&&typeof o.dsh==='number')sh=o.dsh;
-    return {name:g,net:net,share:sh,hold:o.sh,n:o.cnt};
-  });
-  arr.sort((a,b)=>(b.net==null?-Infinity:b.net)-(a.net==null?-Infinity:a.net));
-  return arr;
+/* 按日期下钻的类别明细（宽基/行业主题/策略子类统一口径）：
+   净申购按所选日期（周/月=区间求和）从逐日序列取数——
+   宽基：IDXD.idxNet（_etf_pack_idxd.json 逐日）；行业主题/策略子类：MEM.net（_etf_member.json 逐日）；
+   序列不可用时才回退当日定稿常量。与表头日期严格一致。 */
+function catDateRows(k,p,ic){
+  ic=ic||{};
+  const sumSeries=ser=>{let sum=0,has=false;p.dates.forEach(dd=>{const v=ser?ser[dd]:undefined;if(v!==undefined&&v!==null){sum+=v;has=true;}});return has?Math.round(sum*100)/100:null;};
+  if(k==='bidx'){
+    const netMap=(typeof IDXD!=='undefined'&&IDXD&&IDXD.idxNet)||{};
+    const arr=BIDX.map(x=>{
+      const ser=netMap[x[0]];
+      let net=ser?sumSeries(ser):null;
+      if(net===null&&!ser&&p.latest===LASTD)net=x[3];
+      const sh=(ic&&ic[x[0]]!==undefined)?ic[x[0]]:null;
+      return {name:x[0],net:net,share:sh,hold:x[2],n:x[1]};
+    });
+    arr.sort((a,b)=>(b.net==null?-Infinity:b.net)-(a.net==null?-Infinity:a.net));
+    return arr;
+  }
+  const cat=k==='theme'?'theme':'strat';
+  if(MEM&&MEM.grp){
+    const gs=Object.keys(MEM.grp).filter(g=>MEM.grp[g].k===cat);
+    if(gs.length){
+      const netMap=MEM.net||{};
+      const idxNetMap=(typeof IDXD!=='undefined'&&IDXD&&IDXD.idxNet)||{};
+      const arr=gs.map(g=>{
+        const o=MEM.grp[g];
+        const ser=netMap[g]||idxNetMap[g]||null;
+        const net=ser?sumSeries(ser):null;
+        let sh=null;
+        if(ic&&ic[g]!==undefined)sh=ic[g];
+        else if(p.latest===LASTD&&typeof o.dsh==='number')sh=o.dsh;
+        return {name:g,net:net,share:sh,hold:o.sh,n:o.cnt};
+      });
+      arr.sort((a,b)=>(b.net==null?-Infinity:b.net)-(a.net==null?-Infinity:a.net));
+      return arr;
+    }
+  }
+  if(k==='theme')return TH.map(x=>({name:x[0],net:x[3],share:ic[x[0]],hold:x[2],n:x[1]}));
+  return [{name:'策略分类',net:netOf('strat',p),share:null,hold:HOLD.strategy,n:STRAT.n}];
 }
 function drillDateHtml(i,p){
   const d=p.latest;
@@ -921,11 +943,9 @@ function drillDateHtml(i,p){
   keys.forEach(k=>{
     const net=netOf(k,p);
     h+='<div class="subsec"><h4 data-fromdate="1"><span class="dot" style="background:'+COLOR[k]+'"></span> '+SHORT[k]+' · '+(gran==='day'?'当日':'周期')+'净申购 <b class="'+cls(net)+'">'+f(net)+'</b> 亿（全部股票型合计 <b class="'+cls(allNet)+'">'+f(allNet)+'</b> 亿）</h4>';
-    h+='<table><thead><tr>'+[SHORT[k],(gran==='day'?dnHead():'周期净申购(亿元)'),'当日份额增减(亿份)','份额存量(亿份)','ETF数','类别'].map(x=>'<th data-sk="1">'+x+'</th>').join('')+'</tr></thead><tbody>';
+    h+='<table><thead><tr>'+[SHORT[k],(gran==='day'?dnHead(d):'周期净申购(亿元)'),'当日份额增减(亿份)','份额存量(亿份)','ETF数','类别'].map(x=>'<th data-sk="1">'+x+'</th>').join('')+'</tr></thead><tbody>';
     const ic=(SHARE.idxChange||{})[d]||{};
-    const rows=k==='bidx'?BIDX.map(x=>({name:x[0],net:x[3],share:ic[x[0]],hold:x[2],n:x[1]}))
-      :k==='theme'?TH.map(x=>({name:x[0],net:x[3],share:ic[x[0]],hold:x[2],n:x[1]}))
-      :stratDateRows(p,ic);
+    const rows=catDateRows(k,p,ic);
     rows.forEach(x=>{
       h+='<tr class="idxrow" data-name="'+x.name+'" data-k="'+k+'"><td class="l"><span class="lk">'+x.name+'</span></td><td class="'+cls(x.net)+'">'+f(x.net)+'</td>'+
         '<td>'+(x.share===null?'—':f(x.share))+'</td><td>'+(typeof x.hold==='number'?x.hold.toFixed(2):x.hold)+'</td><td>'+x.n+'</td><td>'+pill(k)+'</td></tr>';
@@ -1160,7 +1180,7 @@ function renderEtf(){
    改为把日期写进「当日净申购」表头的括号里：当日净申购(12-01·亿元)，一眼看清是哪一天的值 */
 function dShort(d){return d?String(d).slice(5):'';}
 function ddShort(){const A=(typeof ASOF!=='undefined'&&ASOF)||{};return dShort(A.all||LASTD);}
-function dnHead(){return '<span class="h-long">当日净申购('+ddShort()+'·亿元)</span><span class="h-short">当日净申购('+ddShort()+')</span>';}
+function dnHead(d){if(d===null)return '<span class="h-long">当日净申购(亿元)</span><span class="h-short">当日净申购</span>';const ds=d?dShort(d):ddShort();return '<span class="h-long">当日净申购('+ds+'·亿元)</span><span class="h-short">当日净申购('+ds+')</span>';}
 function renderIdx(){
   const keys=activeKeys(), multi=keys.length>1;
   const head=multi?'指数':SHORT[keys[0]];
@@ -1811,7 +1831,7 @@ $('#tbl').onclick=e=>{
   }
   if(e.target.closest('[data-oth]')){expanded=(expanded&&expanded.type==='oth')?null:{type:'oth'};renderAll();return;}
   let r=e.target.closest('.daterow');
-  if(r){const i=+r.dataset.i;expanded=(expanded&&expanded.type==='date'&&expanded.i===i)?null:{type:'date',i};renderAll();return;}
+  if(r){const i=+r.dataset.i;expanded=(expanded&&expanded.type==='date'&&expanded.i===i)?null:{type:'date',i};needIDXD().catch(()=>{});renderAll();return;}
   r=e.target.closest('.idxrow');
   if(r){const kk=r.dataset.k,n=r.dataset.name,key=kk+'|'+n;expandedIdx=(expandedIdx===key)?null:key;renderAll();return;}
   r=e.target.closest('.etfdrill');
