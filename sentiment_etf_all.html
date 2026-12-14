@@ -889,6 +889,26 @@ function drillCatsHtml(){
     +['bidx','theme','strat'].map(k=>'<label class="ck"><input type="checkbox" data-dc="'+k+'" '+(drillCats.has(k)?'checked':'')+'>'+SHORT[k]+'</label>').join('')
     +'</span>';
 }
+/* 按日期下钻的策略分类明细：与「按指数」口径一致，拆成 8 个策略子类逐行（净申购按所选日期/周期由子类逐日序列求和） */
+function stratDateRows(p,ic){
+  const fb=[{name:'策略分类',net:netOf('strat',p),share:null,hold:HOLD.strategy,n:STRAT.n}];
+  if(!MEM||!MEM.grp)return fb;
+  const gs=Object.keys(MEM.grp).filter(g=>MEM.grp[g].k==='strat');
+  if(!gs.length)return fb;
+  const arr=gs.map(g=>{
+    const o=MEM.grp[g];
+    const m=((MEM.net||{})[g])||((IDXD&&IDXD.idxNet)||{})[g]||{};
+    let sum=0,has=false;
+    p.dates.forEach(dd=>{if(m[dd]!==undefined){sum+=m[dd];has=true;}});
+    const net=has?Math.round(sum*100)/100:null;
+    let sh=null;
+    if(ic&&ic[g]!==undefined)sh=ic[g];
+    else if(p.latest===LASTD&&typeof o.dsh==='number')sh=o.dsh;
+    return {name:g,net:net,share:sh,hold:o.sh,n:o.cnt};
+  });
+  arr.sort((a,b)=>(b.net==null?-Infinity:b.net)-(a.net==null?-Infinity:a.net));
+  return arr;
+}
 function drillDateHtml(i,p){
   const d=p.latest;
   const dk=['bidx','theme','strat'].filter(k=>drillCats.has(k));
@@ -905,7 +925,7 @@ function drillDateHtml(i,p){
     const ic=(SHARE.idxChange||{})[d]||{};
     const rows=k==='bidx'?BIDX.map(x=>({name:x[0],net:x[3],share:ic[x[0]],hold:x[2],n:x[1]}))
       :k==='theme'?TH.map(x=>({name:x[0],net:x[3],share:ic[x[0]],hold:x[2],n:x[1]}))
-      :[{name:'策略分类',net:STRAT.net,share:null,hold:HOLD.strategy,n:STRAT.n}];
+      :stratDateRows(p,ic);
     rows.forEach(x=>{
       h+='<tr class="idxrow" data-name="'+x.name+'" data-k="'+k+'"><td class="l"><span class="lk">'+x.name+'</span></td><td class="'+cls(x.net)+'">'+f(x.net)+'</td>'+
         '<td>'+(x.share===null?'—':f(x.share))+'</td><td>'+(typeof x.hold==='number'?x.hold.toFixed(2):x.hold)+'</td><td>'+x.n+'</td><td>'+pill(k)+'</td></tr>';
