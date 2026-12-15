@@ -605,3 +605,26 @@ grep -c '<YYYY-MM-DD>' sentiment_etf.html                    # 内联 ETF_D 末�
   派生的情绪页由 `_build_sentiment_board.py` 从 MR 源页重建，页签自动带上。
 - 回归：`node _rzq_fa_prod_test.js`（走 http，含页签命名/两入口/弹窗双轴）；
   发布前 `curl` 校验 `_rzrq_fa.js` / `_rzrq_fa_data.json` 均 200。
+
+### Step 12e: ETF 份额定稿夜间链（23:30 · 入口 `_etf_nightly_finalize.py <T>`，WS2）
+
+- 脚本在 WS2 `C:/Users/15921/WorkBuddy/2026-08-30-12-04-45`，checkpoint `.ck_etf_nightly_<T8>/`，
+  19 步失败即停可续跑（12-15 新增 02b_warm_hist_cache）。退出码：0 完成 / 1 某步失败 / 2 末门禁未过 / **3 深交所探针判 blocked**。
+- **01 前探针 `_szse_probe.py`**（2026-12-15 新增，加固于 A+B 之一）：
+  1 页列表接口 ~10~40s，依次试 `SZSE_SRC_IP` → IPv6 → IPv4；通 → 把出口 env 传给 01；
+  不通 → 写 `01_szse_blocked.signal` + **退出码 3**（不跑 01）。
+  01 超时 `STEP_TIMEOUT['01_fetch_shares'] = 1200s`（`ETF_STEP01_TIMEOUT_S` 可覆盖）。
+- **WebFetch 兜底**（深交所按出口段封禁时唯一可行通道，12-15 实证）：
+  WebFetch 抓 `https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=scsj_fund_jjgm&jjlb=ETF&txtDm=15&txtStart=<T>&txtEnd=<T>&PAGENO=<1..40>&PAGESIZE=20`
+  → 每页取 `fund_code=current_size` 写 `_sz_pages_*.txt`（每行 `code=size`）→
+  沪市 `"$PY" _fetch_sh_only.py <T> <P>` → `"$PY" _merge_sz_pages.py <T>`（合并 raw + 写 01.done）
+  → 重跑 `_etf_nightly_finalize.py <T>`（SKIP 00/01 从 02 续）。全程 ~20~40 分钟。
+- **02b 历史缓存预热 `_warm_hist_cache.py <T>`**（2026-12-15 新增，固化 03 步 82 秒）：
+  在 02 定稿后、03 之前自动跑。把 raw 的 share 全历史 + `_etf_all_final_latest.json` 的 nav[T]
+  合并进 `_hist_long_cache/<code>.json`，**share[T] 与 nav[T] 齐全才设 end=T**（缺者保持原
+  end 交 03 网络兜底；12-14 实测 1397/1401 命中、缺值 4 只 159528/512970/530080/563280）。
+  03 的 job() 命中条件即「share/nav 都覆盖到 T」→ 命中 0 网络 ~82s；未命中沪市 `fetch_sh`
+  全量重抓（769 只）+ nav 全量 → 27~38 分钟（12-08/10/11 实测 2310/1668/1656s）。
+  幂等（重跑 1401 只 0 写盘，~3s）；`--dry-run` 只统计。查看 `.ck_etf_nightly_<T8>/02b_warm_hist_cache.done`。
+- 禁止：东财 push2 的 ETF 规模是前一日快照，不可当当日；出口被封时硬试直连/换源/代理均无效（12-14 实证）。
+- 详见汇总文档 12.5；23:30 自动化 prompt 已内嵌同名段落「01 通道探针与 WebFetch 兜底」。
