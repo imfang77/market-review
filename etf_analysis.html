@@ -161,6 +161,36 @@ details.descfold b{color:var(--ink)}
         </select>
       </div>
       <div class="fgroup">
+        <span class="lb">规模</span>
+        <select id="minmc" title="规模下限（亿元，东财总市值口径）；先按规模与当日成交过滤 ETF 池，再在池内做同源分组">
+          <option value="0">不限</option>
+          <option value="1" selected>≥1 亿</option>
+          <option value="2">≥2 亿</option>
+          <option value="3">≥3 亿</option>
+          <option value="4">≥4 亿</option>
+          <option value="5">≥5 亿</option>
+          <option value="6">≥6 亿</option>
+          <option value="7">≥7 亿</option>
+          <option value="8">≥8 亿</option>
+          <option value="9">≥9 亿</option>
+          <option value="10">≥10 亿</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <span class="lb">当日成交</span>
+        <select id="minamt" title="当日成交额下限（亿元，东财口径）；先按规模与当日成交过滤 ETF 池，再在池内做同源分组">
+          <option value="0">不限</option>
+          <option value="0.2" selected>≥0.2 亿</option>
+          <option value="0.3">≥0.3 亿</option>
+          <option value="0.4">≥0.4 亿</option>
+          <option value="0.5">≥0.5 亿</option>
+          <option value="0.8">≥0.8 亿</option>
+          <option value="1">≥1 亿</option>
+          <option value="1.5">≥1.5 亿</option>
+          <option value="2">≥2 亿</option>
+        </select>
+      </div>
+      <div class="fgroup">
         <span class="lb">筛选</span>
         <input class="search" id="q" type="search" autocomplete="off" placeholder="代码 / 名称 / 归属">
       </div>
@@ -230,7 +260,7 @@ details.descfold b{color:var(--ink)}
 </div>
 
 <script>
-var DATA=null, KL={}, GROUPS=[], LAST={byCode:null,pool:null}, state={cats:{theme:1,bidx:1,strat:1},lvl:5,period:0,sortKey:-1,sortDir:-1,q:''};
+var DATA=null, KL={}, GROUPS=[], LAST={byCode:null,pool:null}, state={cats:{theme:1,bidx:1,strat:1},lvl:5,period:0,minMc:1,minAmt:0.2,sortKey:-1,sortDir:-1,q:''};
 var mtx={members:[],sortKey:-1,sortDir:-1}, curDet=null;
 
 function fmt(v){return v==null?'<span class="flat">—</span>':(v>0?'<span class="up">+'+v.toFixed(2)+'</span>':v<0?'<span class="dn">'+v.toFixed(2)+'</span>':'<span class="flat">0.00</span>')}
@@ -276,7 +306,14 @@ function sortKeyVal(e,sk){
 function recompute(){
   if(!DATA)return;
   var p=state.period, lvl=state.lvl;
-  var pool=DATA.etf.filter(function(e){return state.cats[e.cat]});
+  // 筛选条件（分类 / 规模 / 当日成交）先过滤 ETF 池，再在池内做同源分组；缺值视为不满足下限
+  var mc0=state.minMc||0, amt0=state.minAmt||0;
+  var pool=DATA.etf.filter(function(e){
+    if(!state.cats[e.cat])return false;
+    if(mc0>0&&!(e.mc!=null&&e.mc>=mc0))return false;
+    if(amt0>0&&!(e.amt!=null&&e.amt>=amt0))return false;
+    return true;
+  });
   var byCode={}; pool.forEach(function(e){byCode[e.c]=e});
   var holdSet={}; pool.forEach(function(e){holdSet[e.c]=new Set(e.h||[])});
   // 倒排：股票 -> ETF 代码数组
@@ -355,7 +392,10 @@ function refreshView(){
   var slice=PG.size>0?list.slice((PG.page-1)*PG.size,PG.page*PG.size):list;
   renderMain(LAST.byCode,slice,raw);
   renderPager(total,pages);
-  var s='选中 <b>'+LAST.pool.length+'</b> 只 · 归并成 <b>'+GROUPS.length+'</b> 组 · 当前按「<b>'+DATA.periods[state.period]+'</b>」涨幅选组长';
+  var conds=[];
+  if(state.minMc>0)conds.push('规模≥'+(+state.minMc)+'亿');
+  if(state.minAmt>0)conds.push('当日成交≥'+(+state.minAmt)+'亿');
+  var s='选中 <b>'+LAST.pool.length+'</b> 只'+(conds.length?'（全市场 '+DATA.etf.length+' 只，已过滤 '+conds.join(' · ')+'）':'')+' · 归并成 <b>'+GROUPS.length+'</b> 组 · 当前按「<b>'+DATA.periods[state.period]+'</b>」涨幅选组长';
   if(q){
     var hit=0,gs=0;
     GROUPS.forEach(function(g){var n=0;g.members.forEach(function(c){if(LAST.byCode[c]&&hitE(LAST.byCode[c],q))n++});if(n){gs++;hit+=n}});
@@ -687,6 +727,7 @@ function buildDesc(){
    '<div class="nl"><b>⑥ 详情浮层</b>：点任一 ETF 名称可看 K 线（1 月 / 3 月 / 半年 / 1 年，<b>默认 3 个月</b>）与十大持仓。K 线为不复权日线，红涨绿跌，<b>高清渲染</b>，叠加 <b>MA5 / MA10 / MA20 / MA60 / MA120 / MA250</b> 均线（图例显示数值，悬停时随光标所在交易日更新）；鼠标移入显示十字线与开/高/低/收/涨跌幅浮窗，图上可<b>拖拽平移、滚轮缩放</b>，下方蓝色窗口可拖动平移、拉两端缩放。持仓来自基金最新披露季报，<b>与同源组其他 ETF 共同持有的股票黄色高亮</b>并标注共有只数。</div>'+
    '<div class="nl"><b>⑦ 数据来源</b>：涨幅、分类、规模与当日成交取东财口径 ETF 排名包；持仓取东财最新季报十大持仓（缺最新则回退上一季度）；跟踪指数取东财基金档案；K 线取本机通达信日线（OHLC 均为 ×1000 原始值）。数据仅供参考，不构成投资建议。</div>'+
    '<div class="nl"><b>⑧ 跟踪指数</b>：主表与同源矩阵末列为各 ETF 基金合同约定的<b>标的指数</b>（东财基金档案 INDEXNAME，悬停可见指数代码）。同属一个主题但标的指数不同（如机器人分「国证机器人产业指数」与「中证机器人指数」，通信分「中证5G通信主题指数」「中证全指通信设备指数」「国证通信指数」等），底层权重股差异大、前十大持仓重合天然偏低，是同源分为多行的根本原因；可结合该列与矩阵判断两只 ETF 是否真正同源。</div>'+
+   '<div class="nl"><b>⑩ 筛选条件（分类 / 规模 / 当日成交 / 关键词）</b>：<b>分类复选框、规模下限「≥1~10 亿」、当日成交下限「≥0.2~2 亿」</b>均为<b>选池条件</b>——先过滤出符合条件的 ETF 池，再在池内做同源分组与选组长，因此调整阈值会同时改变选中只数、分组数与组长；缺值（无成交数据等）视为不满足下限；两项下拉最上方均有「不限」，全选不限即恢复全市场。默认 <b>规模 ≥1 亿、当日成交 ≥0.2 亿</b>（东财 mcap / amt 口径，单位亿元）。关键词筛选（代码 / 名称 / 归属 / 跟踪指数）只决定显示哪些组长行，不改变分组本身。</div>'+
    '<div class="nl"><b>⑨ 规模与当日成交</b>：主表与同源矩阵在名称列后新增两列，<b>单位均为亿元</b>（单位写在表上方说明，不写在列名与单元格里）。<b>规模</b>取东财总市值口径（份额 × 最新价，日频估算，非基金季报净资产）；<b>当日成交</b>为东财当日成交额；均取自 ETF 排名包 <code>mcap</code> / <code>amt</code> 字段，缺值显示「—」并恒排末尾；两列与涨跌幅列同样可点表头排序（首次点击降序）。</div>';
 }
 
@@ -694,6 +735,8 @@ function bind(){
   document.querySelectorAll('#cat-opts input').forEach(function(el){el.addEventListener('change',function(){state.cats[el.value]=el.checked?1:0;recompute()})});
   document.getElementById('lvl').addEventListener('change',function(){state.lvl=+this.value;recompute()});
   document.getElementById('period').addEventListener('change',function(){state.period=+this.value;state.sortKey=-1;state.sortDir=-1;recompute()});
+  document.getElementById('minmc').addEventListener('change',function(){state.minMc=+this.value;recompute()});
+  document.getElementById('minamt').addEventListener('change',function(){state.minAmt=+this.value;recompute()});
   document.querySelector('#main-tbl thead').addEventListener('click',function(ev){
     var th=ev.target.closest('th[data-k]');if(!th)return;
     var raw=th.dataset.k, k=/^\d+$/.test(raw)?+raw:raw;
