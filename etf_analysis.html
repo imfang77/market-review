@@ -168,7 +168,7 @@ details.descfold b{color:var(--ink)}
     <div class="stat" id="stat">加载中…</div>
   </div>
 
-  <div class="matrix-note" id="mtx-note">每组显示该周期涨幅最高的组长；<b>点击名称</b>展开同源组全部 ETF 的多周期矩阵。各涨幅列数值单位均为 <b>%</b>。</div>
+  <div class="matrix-note" id="mtx-note">每组显示该周期涨幅最高的组长；<b>点击名称</b>展开同源组全部 ETF 的多周期矩阵。涨幅列单位为 <b>%</b>，<b>规模 / 当日成交</b>单位为 <b>亿元</b>。</div>
   <div class="tblwrap" id="main-wrap">
     <table id="main-tbl"><thead></thead><tbody></tbody></table>
   </div>
@@ -234,6 +234,7 @@ var DATA=null, KL={}, GROUPS=[], LAST={byCode:null,pool:null}, state={cats:{them
 var mtx={members:[],sortKey:-1,sortDir:-1}, curDet=null;
 
 function fmt(v){return v==null?'<span class="flat">—</span>':(v>0?'<span class="up">+'+v.toFixed(2)+'</span>':v<0?'<span class="dn">'+v.toFixed(2)+'</span>':'<span class="flat">0.00</span>')}
+function fmty(v){return v==null?'<span class="flat">—</span>':(v>=100?v.toFixed(1):v.toFixed(2))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function chgOf(e,p){var v=e.chg[p];return v==null?-1e9:v}
 
@@ -250,7 +251,7 @@ function init(){
 }
 
 function buildMainHead(){
-  var h='<tr><th class="l no-sort">ETF 名称 / 代码</th>';
+  var h='<tr><th class="l no-sort">ETF 名称 / 代码</th><th data-k="mc" title="点击按规模排序（亿元，默认降序，缺值末尾）">规模</th><th data-k="amt" title="点击按当日成交额排序（亿元，默认降序，缺值末尾）">当日成交</th>';
   DATA.periods.forEach(function(p,i){h+='<th data-k="'+i+'">'+p+'%</th>'});
   h+='<th class="l no-sort">同源</th><th class="l" data-k="cat" title="点击按类别排序（宽基指数→行业主题→策略分类）">类别</th><th class="l" data-k="idx" title="点击按归属排序（拼音）">归属</th><th class="l" data-k="ti" title="点击按跟踪指数排序（拼音）">跟踪指数</th></tr>';
   document.querySelector('#main-tbl thead').innerHTML=h;
@@ -267,6 +268,7 @@ function sortKeyVal(e,sk){
   if(sk==='cat')return CATRANK[e.cat]==null?9:CATRANK[e.cat];
   if(sk==='idx')return e.idx||'';
   if(sk==='ti')return e.ti||'';
+  if(sk==='mc'||sk==='amt')return e[sk]==null?null:e[sk];
   return 0;
 }
 
@@ -326,6 +328,10 @@ function recompute(){
     var ea=byCode[a.code],eb=byCode[b.code];
     if(sk===-1)return dir*(chgOf(ea,p)-chgOf(eb,p))||ea.c.localeCompare(eb.c);
     var va=sortKeyVal(ea,sk),vb=sortKeyVal(eb,sk);
+    if(va===null||vb===null){ // 规模/成交缺值恒排末尾
+      if(va===null&&vb===null)return ea.c.localeCompare(eb.c);
+      return va===null?1:-1;
+    }
     if(typeof va==='string'||typeof vb==='string'){
       va=String(va);vb=String(vb);
       if(!va||!vb)return va?-1:vb?1:0; // 空值恒排末尾
@@ -377,11 +383,12 @@ function renderMain(byCode,list,raw){
     var e=byCode[g.code], tn=(e.cat==='theme'?'行业主题':e.cat==='strat'?'策略分类':'宽基指数');
     var noHold=!(e.h&&e.h.length);
     html+='<tr><td class="l nmcell"><span class="nm" data-open="'+g.code+'">'+esc(e.n)+'</span><div class="code">'+e.c+'</div></td>';
+    html+='<td title="规模 '+(e.mc!=null?e.mc.toFixed(2):'—')+' 亿元">'+fmty(e.mc)+'</td><td title="当日成交额 '+(e.amt!=null?e.amt.toFixed(2):'—')+' 亿元">'+fmty(e.amt)+'</td>';
     e.chg.forEach(function(v){html+='<td>'+fmt(v)+'</td>'});
     html+='<td class="l">'+(noHold?'<span class="hint" title="基金季报十大持仓未披露（合同生效不足 2 个月可免披当期季报，多为新上市 ETF），暂不参与同源判定">待披露</span>':'<span class="nm" data-open="'+g.code+'">'+(g.members.length>1?g.members.length+' 只 ›':'单只')+'</span>')+'</td>';
     html+='<td class="l"><span class="tag '+e.cat+'">'+tn+'</span></td><td class="l">'+(e.idx?esc(e.idx):'—')+'</td><td class="l ti" title="'+(e.tix?esc(e.tix):'')+'">'+(e.ti?esc(e.ti):'<span class="flat">—</span>')+'</td></tr>';
   });
-  if(!list.length)html='<tr><td colspan="12" class="l" style="text-align:center;color:var(--sub);padding:18px 8px">没有匹配「'+esc(raw||'')+'」的 ETF（可输入代码、名称或归属，如 半导体 / 宽基）</td></tr>';
+  if(!list.length)html='<tr><td colspan="14" class="l" style="text-align:center;color:var(--sub);padding:18px 8px">没有匹配「'+esc(raw||'')+'」的 ETF（可输入代码、名称或归属，如 半导体 / 宽基）</td></tr>';
   tb.innerHTML=html;
   var act=state.sortKey===-1?String(state.period):String(state.sortKey);
   document.querySelectorAll('#main-tbl th[data-k]').forEach(function(th){
@@ -396,7 +403,7 @@ function openMatrix(code){
   mtx.members=g.members.slice(); mtx.sortKey=0; mtx.sortDir=-1;
   var lead=DATA.etf.find(function(e){return e.c===g.code});
   document.getElementById('mtx-title').textContent='同源组全景 · '+(g.idx?g.idx:lead.n);
-  document.getElementById('mtx-sub').innerHTML='共 <b>'+g.members.length+'</b> 只 · 单位 <b>%</b> · 默认当日降序，点列头切周期 / 升降序 · 点名称看详情 · <span class="crown">▲</span>=该档最高 · 末列为各成员跟踪指数';
+  document.getElementById('mtx-sub').innerHTML='共 <b>'+g.members.length+'</b> 只 · 涨幅单位 <b>%</b>，规模 / 当日成交单位 <b>亿元</b> · 默认当日降序，点列头切周期 / 升降序 · 点名称看详情 · <span class="crown">▲</span>=该档最高 · 末列为各成员跟踪指数';
   renderMatrix();
   document.getElementById('mask-mtx').classList.add('show');
   document.getElementById('mtx-search').value='';
@@ -407,12 +414,21 @@ function renderMatrix(){
     var q=(document.getElementById('mtx-search').value||'').trim().toLowerCase();
     return !q||e.c.indexOf(q)>=0||e.n.toLowerCase().indexOf(q)>=0;
   });
-  if(mtx.sortKey>=0) ms.sort(function(a,b){return mtx.sortDir*((a.chg[mtx.sortKey]==null?-1e9:a.chg[mtx.sortKey])-(b.chg[mtx.sortKey]==null?-1e9:b.chg[mtx.sortKey]))||a.c.localeCompare(b.c)});
+  if(typeof mtx.sortKey==='number') ms.sort(function(a,b){return mtx.sortDir*((a.chg[mtx.sortKey]==null?-1e9:a.chg[mtx.sortKey])-(b.chg[mtx.sortKey]==null?-1e9:b.chg[mtx.sortKey]))||a.c.localeCompare(b.c)});
+  else if(mtx.sortKey==='mc'||mtx.sortKey==='amt') ms.sort(function(a,b){
+    var av=a[mtx.sortKey],bv=b[mtx.sortKey];
+    if(av==null||bv==null){if(av==null&&bv==null)return a.c.localeCompare(b.c);return av==null?1:-1}
+    return mtx.sortDir*(av-bv)||a.c.localeCompare(b.c);
+  });
   else ms.sort(function(a,b){return chgOf(b,0)-chgOf(a,0)||a.c.localeCompare(b.c)}); // 默认固定按当日降序
   // 各档同源组最高
   var best=[];
   for(var i=0;i<7;i++){var mx=-1e9;ms.forEach(function(e){if(e.chg[i]!=null&&e.chg[i]>mx)mx=e.chg[i]});best.push(mx)}
   var h='<tr><th class="l no-sort">名称 / 代码</th>';
+  [['mc','规模'],['amt','当日成交']].forEach(function(cf){
+    var on=mtx.sortKey===cf[0];
+    h+='<th data-k="'+cf[0]+'" class="l'+(on?(' sorted'+(mtx.sortDir>0?' asc':'')):'')+'" title="点击按'+cf[1]+'排序（亿元，默认降序，缺值末尾）">'+cf[1]+'</th>';
+  });
   DATA.periods.forEach(function(pn,i){h+='<th data-k="'+i+'" class="'+(i===mtx.sortKey?('sorted'+(mtx.sortDir>0?' asc':'')):'')+'">'+pn+'%</th>'});
   h+='<th class="l no-sort">跟踪指数</th></tr>';
   var body='';
@@ -421,6 +437,7 @@ function renderMatrix(){
   ms.forEach(function(e){
     var isLead=e.c===leadCode;
     body+='<tr'+(isLead?' class="lead"':'')+'><td class="l nmcell"><span class="nm" data-det="'+e.c+'"'+(isLead?' title="组长"':'')+'>'+esc(e.n)+'</span><div class="code">'+e.c+(isLead?'<span class="lead-tag">组长</span>':'')+'</div></td>';
+    body+='<td title="规模 '+(e.mc!=null?e.mc.toFixed(2):'—')+' 亿元">'+fmty(e.mc)+'</td><td title="当日成交额 '+(e.amt!=null?e.amt.toFixed(2):'—')+' 亿元">'+fmty(e.amt)+'</td>';
     e.chg.forEach(function(v,i){var cr=(v!=null&&v===best[i]&&ms.length>1)?'<span class="crown">▲</span>':'';body+='<td>'+cr+fmt(v)+'</td>'});
     body+='<td class="l ti" title="'+(e.tix?esc(e.tix):'')+'">'+(e.ti?esc(e.ti):'<span class="flat">—</span>')+'</td></tr>';
   });
@@ -665,11 +682,12 @@ function buildDesc(){
    '<div class="nl"><b>② 涨幅口径</b>：当日 / 5 / 10 / 20 / 60 / 120 / 250 日，均为<b>交易日回溯</b>（东财口径，非自然日）。250 日为约一年，颜色遵循 <span class="up">红涨</span> / <span class="dn">绿跌</span>。</div>'+
    '<div class="nl"><b>③ 同源分组 · 行业主题与策略</b>：以前十大持仓重合只数判定，采用<b>贪心星型</b>——按当前周期涨幅从高到低，取最高者为组长，把与之重合达标的 ETF 收入同组，每只只属一组。档位可在「宽松 ≥3 / 标准 ≥5 / 严格 ≥7」切换，<b>默认 ≥5</b>；卫星之间不一定两两达标（星型本质）。<b>成组附加约束：仅「同类别 + 同归属主题」的 ETF 才允许互相收编</b>（宽基指数不参与跨类收编），避免通信组长把消费电子 / 云计算 / 宽基指数等不同归属的 ETF 吸进同一组。尚无季报十大持仓的 ETF（基金合同生效不足 2 个月可免披当期季报，如 158037 机器人ETF博时 2026-09-30 成立、首份季报为 2026 四季报，2027-01 下旬披露）暂不参与同源判定，同源列显示「待披露」，首份季报披露后自动纳入；抓取时若最新季报缺失会自动回退沿用上一季度已披露持仓。</div>'+
    '<div class="nl"><b>④ 同源分组 · 宽基指数</b>：<b>恒定按跟踪指数名分组</b>（如创业板指、沪深300、中证A500），不受档位影响。宽基指数之间天然共享权重股，按持仓重合会产生伪同源，故改用指数名这一更严格的同源定义。</div>'+
-   '<div class="nl"><b>⑤ 组长、排序与筛选</b>：每组默认显示所选周期涨幅最高者（即“组长”），其余成员收进该组、不在主表单列，点名称即可展开。切换「组长排序」周期时，组长与主表排序同步按该周期重算。主表表头可点击排序：7 档涨幅列（默认降序，再点切升序）、<b>类别</b>（按 宽基指数 → 行业主题 → 策略分类 顺序，默认升序）、<b>归属</b> / <b>跟踪指数</b>（按拼音升序，空值恒排末尾）；同归属内再按当前周期涨幅降序。表头 <b>↓</b>=降序 / <b>↑</b>=升序，与矩阵内 <span class="crown">▲</span>（该档最高）区分。筛选框可按<b>代码 / 名称 / 归属 / 跟踪指数</b>模糊匹配（不区分大小写）：命中组内任一成员即显示该组<b>组长行</b>（如输入「半导体」列出归属为半导体芯片的各组，输入「159994」定位到通信ETF华夏所在组）。点击名称展开同源组<b>多周期矩阵</b>（<b>默认按当日降序</b>，与主表周期无关，点列头可切任意周期排序），<span class="crown">▲</span> 标出该周期同源组最高者。表格中涨幅单元格不重复写 %，<b>表头已统一标明单位为 %</b>。</div>'+
+   '<div class="nl"><b>⑤ 组长、排序与筛选</b>：每组默认显示所选周期涨幅最高者（即“组长”），其余成员收进该组、不在主表单列，点名称即可展开。切换「组长排序」周期时，组长与主表排序同步按该周期重算。主表表头可点击排序：7 档涨幅列、<b>规模</b>、<b>当日成交</b>（默认降序，再点切升序；规模/成交缺值恒排末尾）、<b>类别</b>（按 宽基指数 → 行业主题 → 策略分类 顺序，默认升序）、<b>归属</b> / <b>跟踪指数</b>（按拼音升序，空值恒排末尾）；同归属内再按当前周期涨幅降序。表头 <b>↓</b>=降序 / <b>↑</b>=升序，与矩阵内 <span class="crown">▲</span>（该档最高）区分。筛选框可按<b>代码 / 名称 / 归属 / 跟踪指数</b>模糊匹配（不区分大小写）：命中组内任一成员即显示该组<b>组长行</b>（如输入「半导体」列出归属为半导体芯片的各组，输入「159994」定位到通信ETF华夏所在组）。点击名称展开同源组<b>多周期矩阵</b>（<b>默认按当日降序</b>，与主表周期无关，点列头可切任意周期排序），<span class="crown">▲</span> 标出该周期同源组最高者。表格中涨幅单元格不重复写 %，<b>表头已统一标明单位为 %</b>。</div>'+
    '<div class="nl"><b>⑤-附 统计行释义</b>：统计行「选中 N 只 · 归并成 M 组 · 当前按「X」涨幅选组长」= 当前分类复选框选中的 ETF 总数、按同源规则合并后的组数（主表每组 1 行）、以及当前用于选组长与排序的周期；输入筛选后追加「命中 K 只 · 分布在 G 组（仅列各组组长行）」。组内成员明细请点组长行的名称或「N 只 ›」查看。<b>分页</b>：主表默认每页 20 组，分页条可切 20 / 50 / 100 / 全部（每页 N 组）；表头排序与筛选均作用于<b>全部分组</b>，先完整排序、过滤后再分页显示，翻页不改变全局名次，重新排序后自动回到第 1 页。</div>'+
    '<div class="nl"><b>⑥ 详情浮层</b>：点任一 ETF 名称可看 K 线（1 月 / 3 月 / 半年 / 1 年，<b>默认 3 个月</b>）与十大持仓。K 线为不复权日线，红涨绿跌，<b>高清渲染</b>，叠加 <b>MA5 / MA10 / MA20 / MA60 / MA120 / MA250</b> 均线（图例显示数值，悬停时随光标所在交易日更新）；鼠标移入显示十字线与开/高/低/收/涨跌幅浮窗，图上可<b>拖拽平移、滚轮缩放</b>，下方蓝色窗口可拖动平移、拉两端缩放。持仓来自基金最新披露季报，<b>与同源组其他 ETF 共同持有的股票黄色高亮</b>并标注共有只数。</div>'+
-   '<div class="nl"><b>⑦ 数据来源</b>：涨幅与分类取东财口径 ETF 排名包；持仓取东财最新季报十大持仓（缺最新则回退上一季度）；跟踪指数取东财基金档案；K 线取本机通达信日线（OHLC 均为 ×1000 原始值）。数据仅供参考，不构成投资建议。</div>'+
-   '<div class="nl"><b>⑧ 跟踪指数</b>：主表与同源矩阵末列为各 ETF 基金合同约定的<b>标的指数</b>（东财基金档案 INDEXNAME，悬停可见指数代码）。同属一个主题但标的指数不同（如机器人分「国证机器人产业指数」与「中证机器人指数」，通信分「中证5G通信主题指数」「中证全指通信设备指数」「国证通信指数」等），底层权重股差异大、前十大持仓重合天然偏低，是同源分为多行的根本原因；可结合该列与矩阵判断两只 ETF 是否真正同源。</div>';
+   '<div class="nl"><b>⑦ 数据来源</b>：涨幅、分类、规模与当日成交取东财口径 ETF 排名包；持仓取东财最新季报十大持仓（缺最新则回退上一季度）；跟踪指数取东财基金档案；K 线取本机通达信日线（OHLC 均为 ×1000 原始值）。数据仅供参考，不构成投资建议。</div>'+
+   '<div class="nl"><b>⑧ 跟踪指数</b>：主表与同源矩阵末列为各 ETF 基金合同约定的<b>标的指数</b>（东财基金档案 INDEXNAME，悬停可见指数代码）。同属一个主题但标的指数不同（如机器人分「国证机器人产业指数」与「中证机器人指数」，通信分「中证5G通信主题指数」「中证全指通信设备指数」「国证通信指数」等），底层权重股差异大、前十大持仓重合天然偏低，是同源分为多行的根本原因；可结合该列与矩阵判断两只 ETF 是否真正同源。</div>'+
+   '<div class="nl"><b>⑨ 规模与当日成交</b>：主表与同源矩阵在名称列后新增两列，<b>单位均为亿元</b>（单位写在表上方说明，不写在列名与单元格里）。<b>规模</b>取东财总市值口径（份额 × 最新价，日频估算，非基金季报净资产）；<b>当日成交</b>为东财当日成交额；均取自 ETF 排名包 <code>mcap</code> / <code>amt</code> 字段，缺值显示「—」并恒排末尾；两列与涨跌幅列同样可点表头排序（首次点击降序）。</div>';
 }
 
 function bind(){
@@ -680,7 +698,7 @@ function bind(){
     var th=ev.target.closest('th[data-k]');if(!th)return;
     var raw=th.dataset.k, k=/^\d+$/.test(raw)?+raw:raw;
     if(state.sortKey===k)state.sortDir*=-1;
-    else{state.sortKey=k;state.sortDir=typeof k==='string'?1:-1} // 文本列默认升序（A→Z / 类别顺序），涨幅列默认降序
+    else{state.sortKey=k;state.sortDir=(k==='cat'||k==='idx'||k==='ti')?1:-1} // 文本列默认升序（A→Z / 类别顺序），涨幅/规模/成交列默认降序
     recompute();
   });
   document.getElementById('q').addEventListener('input',function(){state.q=this.value;PG.page=1;refreshView()});
@@ -693,7 +711,7 @@ function bind(){
     PG.size=+ev.target.value; PG.page=1; refreshView();
   });
   document.querySelector('#main-tbl tbody').addEventListener('click',function(ev){var n=ev.target.closest('[data-open]');if(n)openMatrix(n.dataset.open)});
-  document.querySelector('#mtx-tbl thead').addEventListener('click',function(ev){var th=ev.target.closest('th[data-k]');if(!th)return;var k=+th.dataset.k;if(mtx.sortKey===k)mtx.sortDir*=-1;else{mtx.sortKey=k;mtx.sortDir=-1}renderMatrix()});
+  document.querySelector('#mtx-tbl thead').addEventListener('click',function(ev){var th=ev.target.closest('th[data-k]');if(!th)return;var rk=th.dataset.k,k=/^\d+$/.test(rk)?+rk:rk;if(mtx.sortKey===k)mtx.sortDir*=-1;else{mtx.sortKey=k;mtx.sortDir=-1}renderMatrix()});
   document.querySelector('#mtx-tbl tbody').addEventListener('click',function(ev){var n=ev.target.closest('[data-det]');if(n)openDetail(n.dataset.det)});
   document.getElementById('mtx-search').addEventListener('input',renderMatrix);
   document.querySelectorAll('#k-range button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('#k-range button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');if(curDet)drawK(curDet,+b.dataset.v)})});
