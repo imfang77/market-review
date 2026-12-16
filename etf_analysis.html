@@ -240,6 +240,7 @@ function chgOf(e,p){var v=e.chg[p];return v==null?-1e9:v}
 function init(){
   fetch('etf_analysis_data.json?v='+Date.now()).then(function(r){return r.json()}).then(function(d){
     DATA=d;
+    try{localStorage.setItem('etf_analysis_lastviewed', d.date)}catch(e){}
     document.getElementById('anchor-date').textContent=d.date;
     buildDesc();
     buildMainHead();
