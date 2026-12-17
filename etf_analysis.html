@@ -36,7 +36,6 @@ body{margin:0;font:13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .fgroup{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .fgroup.fg-q{flex:0 1 auto}
 .fgroup.fg-q input.search{width:160px}
-#filter-wrap.qnext .fgroup.fg-q{flex:1 1 100%}
 .fgroup.dim{opacity:.45}
 .fgroup.dim select,.fgroup.dim input{background:#f3f4f6;color:#9ca3af;cursor:not-allowed}
 .fgroup .lb{font-weight:600;font-size:12px;color:#374151;white-space:nowrap}
@@ -69,6 +68,7 @@ body{margin:0;font:13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .matrix-note .sep{display:none}
 }
 .top1{display:inline-block;margin-left:3px;font-size:10px;line-height:1.45;font-weight:700;color:#b45309;background:#fef3c7;border-radius:4px;padding:0 4px;vertical-align:1px;white-space:nowrap}
+.conm{display:flex;flex-wrap:wrap;align-items:center;gap:1px 2px}.conm .top1{margin-left:0}
 select,input[type=number]{font:12px inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{border:0;background:#fff;padding:5px 11px;font-size:12px;cursor:pointer;color:#374151;border-right:1px solid var(--line)}
@@ -145,7 +145,7 @@ details.descfold b{color:var(--ink)}
 .kwrap{background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:10px}
 .kctl{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .kctl .seg button{padding:4px 10px}
-.kinfo{color:var(--sub);font-size:12px;margin-left:auto}
+.kinfo{color:var(--sub);font-size:12px;margin-left:2px}
 .kleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#475569;margin:-2px 0 6px;min-height:16px;align-items:center}
 .kleg .it{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .kleg .ln{display:inline-block;width:12px;height:2px;border-radius:1px}
@@ -156,11 +156,11 @@ details.descfold b{color:var(--ink)}
 .ktip b{font-weight:600}
 .ktip .r{color:#ff8a80}.ktip .g{color:#69f0ae}
 .krange{display:flex;align-items:center;gap:10px;margin-top:8px}
-.ktrack{position:relative;flex:1;height:34px;background:#eef1f4;border:1px solid var(--line);border-radius:5px;overflow:hidden;cursor:pointer}
+.ktrack{position:relative;flex:1;height:34px;background:#eef1f4;border:1px solid var(--line);border-radius:5px;overflow:hidden;cursor:pointer;touch-action:none}
 #kmini{display:block;width:100%;height:100%}
-.kwin{position:absolute;top:0;bottom:0;background:rgba(25,118,210,.14);border-left:2px solid var(--accent);border-right:2px solid var(--accent);box-sizing:border-box;cursor:move}
-.kh{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize}
-.kh.l{left:-5px}.kh.r{right:-5px}
+.kwin{position:absolute;top:0;bottom:0;background:rgba(25,118,210,.14);border-left:2px solid var(--accent);border-right:2px solid var(--accent);box-sizing:border-box;cursor:move;touch-action:none}
+.kh{position:absolute;top:0;bottom:0;width:14px;cursor:ew-resize;touch-action:none}
+.kh.l{left:-7px}.kh.r{right:-7px}
 .krange .hint{white-space:nowrap}
 .kzoom{font-size:11px;color:var(--sub)}
 .hold-tbl td,.hold-tbl th{text-align:left;padding:5px 8px}
@@ -190,7 +190,7 @@ details.descfold b{color:var(--ink)}
 .co-row-focus{background:#fffbeb}
 .sec-t{font-weight:600;font-size:13px;margin:14px 0 6px;padding-left:8px;border-left:3px solid var(--accent)}
 .hint{color:var(--sub);font-size:11px}
-@media(max-width:720px){#cat-opts{flex:1;flex-wrap:nowrap;white-space:nowrap;gap:6px;justify-content:space-between}#wrap-mc-amt{flex:1 1 100%;gap:4px;justify-content:space-between}.etf-tabs{gap:4px;margin-bottom:10px}.etf-tabs button{padding:6px 8px;font-size:12px;margin-bottom:4px}.etf-tabs button.on{padding:8px 9px}.fgroup:has(#cat-opts){flex:1 1 100%;white-space:nowrap}#cat-opts label{gap:4px}#cat-opts input{margin:0}.wrap{padding:12px 10px 40px}.header{padding:10px 12px;gap:8px}.header h1{font-size:14px;letter-spacing:-.2px}.header .anchor{font-size:11px}.frow{gap:7px 12px}.fgroup{gap:5px}.fgroup input.search{width:126px}th,td{padding:5px 6px}#main-tbl th:first-child,#main-tbl td:first-child{min-width:112px;max-width:140px}#main-tbl.sh-frz th:first-child,#main-tbl.sh-frz td:first-child{min-width:32px;max-width:32px;width:32px;padding:5px 1px;left:0}#main-tbl.sh-frz th:nth-child(2),#main-tbl.sh-frz td:nth-child(2){left:32px;min-width:104px;max-width:140px}.nmcell .nm{max-width:132px}.stat{font-size:11px;white-space:normal;overflow-x:visible;line-height:1.75}.stat .sd{display:none}.stat .sm{display:inline}
+@media(max-width:720px){.ktrack{height:40px}.krange{flex-wrap:wrap;gap:6px 8px}.krange .ktrack{flex:1 1 100%;order:2}.krange .hint{order:3;flex:1 1 100%;white-space:normal;line-height:1.5}.krange .kzoom{order:1}#cat-opts{flex:1;flex-wrap:nowrap;white-space:nowrap;gap:6px;justify-content:space-between}#wrap-mc-amt{flex:1 1 100%;gap:4px;justify-content:space-between}.etf-tabs{gap:4px;margin-bottom:10px}.etf-tabs button{padding:6px 8px;font-size:12px;margin-bottom:4px}.etf-tabs button.on{padding:8px 9px}.fgroup:has(#cat-opts){flex:1 1 100%;white-space:nowrap}#cat-opts label{gap:4px}#cat-opts input{margin:0}.wrap{padding:12px 10px 40px}.header{padding:10px 12px;gap:8px}.header h1{font-size:14px;letter-spacing:-.2px}.header .anchor{font-size:11px}.frow{gap:7px 12px}.fgroup{gap:5px}.fgroup input.search{width:126px}th,td{padding:5px 6px}#main-tbl th:first-child,#main-tbl td:first-child{min-width:112px;max-width:140px}#main-tbl.sh-frz th:first-child,#main-tbl.sh-frz td:first-child{min-width:32px;max-width:32px;width:32px;padding:5px 1px;left:0}#main-tbl.sh-frz th:nth-child(2),#main-tbl.sh-frz td:nth-child(2){left:32px;min-width:104px;max-width:140px}.nmcell .nm{max-width:132px}.stat{font-size:11px;white-space:normal;overflow-x:visible;line-height:1.75}.stat .sd{display:none}.stat .sm{display:inline}
 #mtx-tbl{font-size:11px}
 .pager{gap:6px;font-size:11px}.pgbtn{padding:3px 8px}
 #mtx-tbl th,#mtx-tbl td{padding:4px 5px}
@@ -287,6 +287,10 @@ details.descfold b{color:var(--ink)}
           </select>
         </div>
       </div>
+      <div class="fgroup fg-q" id="fg-q">
+        <span class="lb">筛选</span>
+        <input class="search" id="q" type="search" autocomplete="off" placeholder="代码 / 名称 / 归属">
+      </div>
       <div class="fgroup dimrow" id="dimrow" hidden>
         <span class="dim-sw" id="dim-sw"><button type="button" data-dim="etf" class="on">按 ETF</button><button type="button" data-dim="co">按上市公司</button></span>
         <div class="fgroup dim" id="fg-hp">
@@ -305,10 +309,6 @@ details.descfold b{color:var(--ink)}
             <option value="10">≥10%</option>
           </select>
         </div>
-      </div>
-      <div class="fgroup fg-q" id="fg-q">
-        <span class="lb">筛选</span>
-        <input class="search" id="q" type="search" autocomplete="off" placeholder="代码 / 名称 / 归属">
       </div>
     </div>
     <div class="fcontents sh-row" id="sh-row" hidden>
@@ -384,7 +384,7 @@ details.descfold b{color:var(--ink)}
       <button class="x" data-close="mask-det">&#10005;</button>
     </div>
     <div class="mbd">
-      <div class="sec-t">K 线走势（红涨绿跌 · 不复权）</div>
+      <div class="sec-t">K 线走势（红涨绿跌 · 前复权）</div>
       <div class="kwrap">
         <div class="kctl">
           <div class="seg" id="k-range">
@@ -392,6 +392,7 @@ details.descfold b{color:var(--ink)}
             <button data-v="60" class="on">3 个月</button>
             <button data-v="120">半年</button>
             <button data-v="250">1 年</button>
+            <button data-v="0">全部</button>
           </div>
           <span class="kinfo" id="k-info"></span>
         </div>
@@ -504,6 +505,8 @@ function hitHld(e,q){
   return rs.some(function(s){return s.code.indexOf(q)>=0||sname(s.code).toLowerCase().indexOf(q)>=0});
 }
 
+var MASKZ=50;
+function showMask(id){var m=document.getElementById(id);if(!m)return;m.style.zIndex=String(++MASKZ);m.classList.add('show')}
 function openCo(code){
   var co=COROWS.find(function(x){return x.c===code}); if(!co)return;
   var rows=(co.etfs||[]).slice();
@@ -515,7 +518,7 @@ function openCo(code){
   document.getElementById('co-foot').innerHTML='数据来源：东财 F10 十大股东（RPT_F10_EH_HOLDERS），占总股本口径；持股市值 = 报告期持股数 × 最新价。合计占总股本% 与「持股市值 ÷ 总市值」为同一数值，故只列其一。指数 ETF 持股变动多来自指数调权与份额申赎，非主动增减持。';
   document.getElementById('co-search').value='';
   renderCoDetail();
-  document.getElementById('mask-co').classList.add('show');
+  showMask('mask-co');
 }
 function renderCoDetail(){
   if(!coCtx)return;
@@ -581,7 +584,7 @@ function openHld(code){
   document.getElementById('hld-foot').innerHTML='数据来源：东财 F10 十大股东（RPT_F10_EH_HOLDERS），多期披露；ETF 代码由机构持股明细 FUND_CODE 与股东全称匹配。指数 ETF 持股变动多来自指数调权与份额申赎，非主动增减持；未进入前十的期次不披露持股数。';
   document.getElementById('hld-search').value=isCoQuery?(state.q||'').trim():'';
   renderHld();
-  document.getElementById('mask-hld').classList.add('show');
+  showMask('mask-hld');
 }
 function renderHld(){
   if(!hldCtx)return;
@@ -653,15 +656,14 @@ function buildMainHead(){
     }else{
       hs+='<th data-k="ret" title="所选区间累计收益率">区间收益</th><th data-k="ytd" title="今年以来累计收益率（截至最新交易日，不随所选区间变化）">今年收益</th>';
     }
-    hs+='<th data-k="n" title="参与夏普计算的有效交易日数">有效交易日</th><th class="l" data-k="cat" title="点击按类别排序">类别</th></tr>';
+    hs+='<th data-k="n" title="参与夏普计算的有效交易日数">有效交易日</th><th class="l" data-k="cat" title="点击按类别排序">类别</th>'+
+        '<th class="l" data-k="est" title="基金成立日期；成立晚于所选区间起点的不参与排名">成立日期</th></tr>';
     document.querySelector('#main-tbl thead').innerHTML=hs;
     var note=document.getElementById('mtx-note');
     if(note)note.innerHTML='<span class="ni"><b>夏普比率（年化）</b> = 日均收益 ÷ 日收益标准差 × √252</span><span class="sep">；</span>'+
       '<span class="ni"><b>年化收益</b> = (1+区间收益)^(252/交易日数) − 1</span><span class="sep">；</span>'+
       '<span class="ni"><b>最大回撤</b>越接近 0 越好</span><span class="sep">；</span>'+
-      '<span class="ni">5 / 10 / 20 / 60 / 120 / 250 日为最近 N 个交易日涨幅</span><span class="sep">；</span>'+
-      '<span class="ni">时间范围选「今年」时「区间收益」即今年收益，选其他区间时另列「今年收益」</span><span class="sep">；</span>'+
-      '<span class="ni">区间交易日不足 60% 的新 ETF 不参与排名</span>';
+      '<span class="ni">仅列出<b>成立日期早于所选区间起点</b>的 ETF（成立日期见末列）</span>';
     return;
   }
   var h='';
@@ -672,8 +674,8 @@ function buildMainHead(){
        '<th data-k="hmv" title="所有买入 ETF 合计持股市值（亿元）= 持股数 × 现价">ETF持股市值</th>';
     CPD.forEach(function(p){
       h+='<th data-k="hc'+p+'" title="近'+p+'个交易日 ETF 合计持股数变动（万股），按 ETF 每日份额变动 × 最新季报持仓比例估算">'+p+'日增减股份</th>'+
-         '<th data-k="hcmv'+p+'" title="近'+p+'个交易日增减股份 × 最新价（亿元）；红增绿减">'+p+'日增减市值</th>'+
-         '<th data-k="hcr'+p+'" title="近'+p+'个交易日增减股份 ÷ 公司总股本（%）">'+p+'日增减占总股本</th>';
+         '<th data-k="hcmv'+p+'" title="近'+p+'个交易日增减股份 × 最新价（亿元）；红增绿减">'+p+'日增减市值</th>';
+      if(p!==5)h+='<th data-k="hcr'+p+'" title="近'+p+'个交易日增减股份 ÷ 公司总股本（%）">'+p+'日增减占总股本</th>';
     });
     DATA.periods.forEach(function(p,i){h+='<th data-k="'+i+'" title="上市公司'+p+'涨幅（本机日线收盘价计算）">'+p+'%</th>'});
     h+='<th data-k="hn" title="有多少只 ETF 把该公司买进十大股东">持有 ETF</th>'+
@@ -696,7 +698,7 @@ function buildMainHead(){
   var note=document.getElementById('mtx-note');
   if(note){
     if(state.hld&&state.dim==='co')
-      note.innerHTML='每行=<b>一家被 ETF 买进十大股东的上市公司</b>（默认按<b>20日增减市值</b>降序）。总市值 / 增减市值 / ETF持股市值单位 <b>亿元</b>，增减股份单位 <b>万股</b>；增减按 ETF 每日份额变动 × 最新季报持仓比例估算。各增减列第 1 名标 <span class="top1">20日①</span> 样式标签。';
+      note.innerHTML='每行=<b>一家被 ETF 买进十大股东的上市公司</b>（默认按<b>20日增减市值</b>降序）。总市值 / 增减市值 / ETF持股市值单位 <b>亿元</b>，增减股份单位 <b>万股</b>；增减按 ETF 每日份额变动 × 最新季报持仓比例估算。5 / 20 / 60 / 120 / 240日<b>增减市值</b>第 1 名的，公司名称后标 <span class="top1">20日①</span> 样式标签。';
     else if(state.hld)
       note.innerHTML='每行=<b>一只被买成上市公司十大股东的 ETF</b>。涨幅 / 规模 / 当日单位 <b>%、亿元</b>，本期增减单位 <b>万股</b>；占比筛选=该 ETF 在任一公司十大股东中占总股本的比例。';
     else
@@ -710,7 +712,7 @@ function hitE(e,q){
   return e.c.indexOf(q)>=0||e.n.toLowerCase().indexOf(q)>=0||(e.idx||'').toLowerCase().indexOf(q)>=0||(e.ti||'').toLowerCase().indexOf(q)>=0;
 }
 var CATRANK={bidx:0,theme:1,strat:2,cross:3,cmdty:4,bond:5};
-var CPD=[20,60,120,240];
+var CPD=[5,20,60,120,240];
 var CATN={bidx:'宽基',theme:'行业',strat:'策略',cross:'跨境',cmdty:'商品',bond:'债券'};
 var CONSTCAT={bidx:1,cross:1,cmdty:1,bond:1}; // 恒定按归属（指数名）分组，不受同源档位影响
 function sortKeyVal(e,sk){
@@ -925,12 +927,7 @@ function applyTabUI(){
   document.getElementById('pager').style.display=(t==='sharpe')?'none':'';
   document.getElementById('main-tbl').classList.toggle('sh-frz',t==='sharpe');
   if(t!=='sharpe'){var mw=document.getElementById('sh-more');if(mw)mw.hidden=true}
-  // 筛选框：夏普页移到「查询排名」之后，其余标签页放回筛选区末尾
-  var fq=document.getElementById('fg-q');
-  if(t==='sharpe')document.getElementById('sh-row').appendChild(fq);
-  else document.getElementById('frow-main').appendChild(fq);
-  // 夏普页/十大股东页：筛选独占下一行（当日下方），与「当日」行间距与其他行一致；同源 ETF 分析页保持与筛选区同一行
-  document.getElementById('filter-wrap').classList.toggle('qnext',t==='sharpe'||t==='hld');
+  // 筛选框固定在「当日」之后：PC 与当日同一行，手机端自动独占「当日」下一行（CSS fg-q flex:1 1 100%）
   var q=document.getElementById('q');
   q.placeholder=t==='sharpe'?'代码 / 名称 / 归属 / 类别':
     (t==='hld'?(state.dim==='co'?'公司 / 代码 / 行业 / 题材 / ETF':'代码 / 名称 / 上市公司'):'代码 / 名称 / 归属');
@@ -958,7 +955,7 @@ function setTab(tab){
   }
 }
 var SHM={sh:'夏普比率（年化）',ret:'区间收益率',ann:'年化收益率',mdd:'最大回撤（小优先）'};
-var SHKEY={cat:'类别',mc:'规模',amt:'当日',sh:'夏普比率',ann:'年化收益',mdd:'最大回撤',c5:'5日涨幅',c10:'10日涨幅',c20:'20日涨幅',c60:'60日涨幅',c120:'120日涨幅',c250:'250日涨幅',mddS:'回撤起始',mddE:'回撤结束',ret:'区间收益',ytd:'今年收益',n:'有效交易日'};
+var SHKEY={cat:'类别',mc:'规模',amt:'当日',sh:'夏普比率',ann:'年化收益',mdd:'最大回撤',c5:'5日涨幅',c10:'10日涨幅',c20:'20日涨幅',c60:'60日涨幅',c120:'120日涨幅',c250:'250日涨幅',mddS:'回撤起始',mddE:'回撤结束',ret:'区间收益',ytd:'今年收益',n:'有效交易日',est:'成立日期'};
 var MIRROR='https://cdn.jsdmirror.com/gh/imfang77/market-review@main/';
 var IS_LOCAL=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 function ensureSharpeMeta(){
@@ -1042,7 +1039,18 @@ function shYtdFromRange(){
   var ds=SH.meta.dates,last=ds.length-1;
   return ix[0]===shAlignStart(cy+'-01-01')&&ix[1]===last;
 }
-function shCols(){return shYtdFromRange()?18:19}
+function shCols(){return shYtdFromRange()?19:20}
+function shRangeStartDate(){
+  if(!SH.meta)return null;
+  var a=SH.meta.dates,r=state.range;
+  var yrs={y1:0,y2:1,y3:2,y4:3,y5:4,y6:5,y7:6,y8:7,y9:8,y10:9,y15:14,y20:19};
+  if(r in yrs){
+    var year=parseInt(a[a.length-1].slice(0,4),10)-yrs[r],ys=year+'-01-01';
+    return ys>a[0]?ys:a[0]; // 区间起点（早于数据起点的按数据首日）
+  }
+  if(r==='custom'){var d1=document.getElementById('sh-d1').value;return d1||a[SH.s]||a[0];}
+  return a[SH.s]||a[0];
+}
 function shYtdMap(){
   if(SH.ytdMap)return Promise.resolve(SH.ytdMap);
   if(SH.ytdP)return SH.ytdP;
@@ -1096,7 +1104,7 @@ function shCompute(s,e){
       var ret=mul[k2]-1;
       var ann=(1+ret>0)?Math.pow(1+ret,252/nday)-1:null;
       var code=SH.meta.codes[k2][0],e0=byCode[code];
-      out.push({k:k2,code:code,e:e0,name:e0?e0.n:code,cat:e0?e0.cat:'',mc:e0?e0.mc:null,amt:e0?e0.amt:null,
+      out.push({k:k2,code:code,e:e0,name:e0?e0.n:code,cat:e0?e0.cat:'',est:e0?e0.est:'',mc:e0?e0.mc:null,amt:e0?e0.amt:null,
         c5:e0?e0.chg[1]:null,c10:e0?e0.chg[2]:null,c20:e0?e0.chg[3]:null,
         c60:e0?e0.chg[4]:null,c120:e0?e0.chg[5]:null,c250:e0?e0.chg[6]:null,
         sh:sh,ret:ret,ann:ann,mdd:mdd[k2],mddS:mdd[k2]>0?SH.meta.dates[ddS[k2]]:'—',mddE:mdd[k2]>0?SH.meta.dates[ddE[k2]]:'—',
@@ -1157,11 +1165,13 @@ function renderSharpe(){
   if(SH.headMode!==(ytdMode?'ytd':'range'))buildMainHead();
   var q=(state.q||'').trim().toLowerCase();
   var mc0=state.minMc||0,amt0=state.minAmt||0;
+  var startD=shRangeStartDate();
   var filtered=SH.rows.filter(function(r){
     var e=r.e;if(!e)return false;
     if(!state.cats[e.cat])return false;
     if(mc0>0&&!(e.mc!=null&&e.mc>=mc0))return false;
     if(amt0>0&&!(e.amt!=null&&e.amt>=amt0))return false;
+    if(r.est&&startD&&r.est>startD)return false; // 成立晚于所选区间起点：不参与排名
     if(q&&!hitE(e,q))return false;
     return true;
   });
@@ -1212,7 +1222,8 @@ function renderSharpe(){
       '<td class="code">'+r.mddS+'</td><td class="code">'+r.mddE+'</td>'+
       '<td>'+shPct(r.ret)+'</td>'+(ytdMode?'':'<td>'+shPct(r.ytd)+'</td>')+
       '<td>'+r.n+'</td>'+
-      '<td class="l"><span class="tag '+(e.cat||'')+'">'+esc(tn)+'</span></td></tr>';
+      '<td class="l"><span class="tag '+(e.cat||'')+'">'+esc(tn)+'</span></td>'+
+      '<td class="l code">'+(r.est||'—')+'</td></tr>';
   });
   if(!shown.length)html='<tr><td colspan="'+shCols()+'" class="sh-empty">没有符合条件的 ETF（可调整类别 / 规模 / 当日 / 筛选条件）</td></tr>';
   tb.innerHTML=html;
@@ -1356,29 +1367,32 @@ function renderMain(byCode,list,raw){
 
 function renderCo(list,raw,total){
   var tb=document.querySelector('#main-tbl tbody'), html='';
-  // 各增减列全表第 1 名（按当前类别/占比筛选后的 COROWS，正值才标）
+  // 5/20/60/120/240日「增减市值」全表第 1 名（正值才标），标在公司名称之后
   var tops={};
   CPD.forEach(function(p){
-    ['hc','hcmv','hcr'].forEach(function(k){
-      var key=k+p,mx=null;
-      COROWS.forEach(function(c){var v=c[key];if(v!=null&&(mx==null||v>mx))mx=v});
-      tops[key]=mx;
-    });
+    var key='hcmv'+p,mx=null;
+    COROWS.forEach(function(c){var v=c[key];if(v!=null&&(mx==null||v>mx))mx=v});
+    tops[key]=mx;
   });
-  function topTag(key,p,v){
-    return (tops[key]!=null&&tops[key]>0&&v!=null&&v===tops[key])?'<span class="top1">'+p+'日①</span>':'';
+  function badgesOf(co){
+    var s='';
+    CPD.forEach(function(p){
+      var v=co['hcmv'+p];
+      if(tops['hcmv'+p]!=null&&tops['hcmv'+p]>0&&v!=null&&v===tops['hcmv'+p])s+='<span class="top1">'+p+'日①</span>';
+    });
+    return s;
   }
   list.forEach(function(co){
     var th=(co.th||[]).slice(0,3).map(function(t){return '<span class="tagco">'+esc(t)+'</span>'}).join('');
     var thMore=(co.th||[]).length>3?'<span class="hint" title="'+esc((co.th||[]).join(' / '))+'">+'+((co.th||[]).length-3)+'</span>':'';
-    html+='<tr><td class="l nmcell"><span class="nm" data-co="'+co.c+'">'+esc(co.n)+'</span><div class="code">'+co.c+(co.mkt?' · '+co.mkt.toUpperCase():'')+'</div></td>';
+    html+='<tr><td class="l nmcell"><div class="conm"><span class="nm" data-co="'+co.c+'">'+esc(co.n)+'</span>'+badgesOf(co)+'</div><div class="code">'+co.c+(co.mkt?' · '+co.mkt.toUpperCase():'')+'</div></td>';
     html+='<td title="总市值 '+(co.mc!=null?co.mc.toFixed(2):'—')+' 亿元">'+fmty(co.mc)+'</td>'+
           '<td>'+(co.hp>0?co.hp.toFixed(2):'<span class="flat">—</span>')+'</td>'+
           '<td title="合计持股市值 '+(co.hmv!=null?co.hmv.toFixed(2):'—')+' 亿元">'+fmty(co.hmv)+'</td>';
     CPD.forEach(function(p){
-      html+='<td title="近'+p+'个交易日增减股份 '+(co['hc'+p]!=null?co['hc'+p].toFixed(1)+' 万股':'—')+'">'+fmtChgWanCell(co['hc'+p])+topTag('hc'+p,p,co['hc'+p])+'</td>'+
-            '<td title="近'+p+'个交易日增减市值 '+(co['hcmv'+p]!=null?co['hcmv'+p].toFixed(2)+' 亿元':'—')+' = 增减股份 × 最新价">'+fmtSignedYi(co['hcmv'+p])+topTag('hcmv'+p,p,co['hcmv'+p])+'</td>'+
-            '<td title="近'+p+'个交易日增减股份占总股本 '+(co['hcr'+p]!=null?co['hcr'+p].toFixed(2)+'%':'—')+'">'+fmtSignedPct(co['hcr'+p])+topTag('hcr'+p,p,co['hcr'+p])+'</td>';
+      html+='<td title="近'+p+'个交易日增减股份 '+(co['hc'+p]!=null?co['hc'+p].toFixed(1)+' 万股':'—')+'">'+fmtChgWanCell(co['hc'+p])+'</td>'+
+            '<td title="近'+p+'个交易日增减市值 '+(co['hcmv'+p]!=null?co['hcmv'+p].toFixed(2)+' 亿元':'—')+' = 增减股份 × 最新价">'+fmtSignedYi(co['hcmv'+p])+'</td>';
+      if(p!==5)html+='<td title="近'+p+'个交易日增减股份占总股本 '+(co['hcr'+p]!=null?co['hcr'+p].toFixed(2)+'%':'—')+'">'+fmtSignedPct(co['hcr'+p])+'</td>';
     });
     co.chg.forEach(function(v){html+='<td>'+fmt(v)+'</td>'});
     html+='<td><span class="hldbtn" data-co="'+co.c+'" title="点击查看持有它的 ETF 明细">'+co.hn+' 只 ›</span></td>'+
@@ -1386,7 +1400,7 @@ function renderCo(list,raw,total){
           '<td class="l" title="行业：'+esc(co.ind||'')+'">'+(co.ind?esc(co.ind):'<span class="flat">—</span>')+'</td>'+
           '<td class="l th-cell" title="题材：'+esc((co.th||[]).join(' / '))+'">'+(th||'<span class="flat">—</span>')+thMore+'</td></tr>';
   });
-  var cspan=27;
+  var cspan=29;
   if(!list.length)html='<tr><td colspan="'+cspan+'" class="l" style="text-align:center;color:var(--sub);padding:18px 8px">没有匹配「'+esc(raw||'')+'」的上市公司（可输入公司名 / 代码 / 行业 / 题材 / ETF 名称）</td></tr>';
   tb.innerHTML=html;
   var act=state.sortKey===-1?String(state.period):String(state.sortKey);
@@ -1404,7 +1418,7 @@ function openMatrix(code){
   document.getElementById('mtx-title').textContent='同源组全景 · '+(g.idx?g.idx:lead.n);
   document.getElementById('mtx-sub').innerHTML='共 <b>'+g.members.length+'</b> 只 · 涨幅单位 <b>%</b>，规模 / 当日单位 <b>亿元</b> · 默认当日降序 · <span class="crown">▲</span>=该档最高 · 末列为各成员跟踪指数';
   renderMatrix();
-  document.getElementById('mask-mtx').classList.add('show');
+  showMask('mask-mtx');
   document.getElementById('mtx-search').value='';
 }
 function renderMatrix(){
@@ -1449,7 +1463,7 @@ function openDetail(code){
   curDet=e;
   document.getElementById('det-title').textContent=e.n+'（'+e.c+'）'+(e.ti?' · 跟踪 '+e.ti:'');
   document.getElementById('k-info').textContent='';
-  document.getElementById('mask-det').classList.add('show');
+  showMask('mask-det');
   renderHoldings(e);
   loadKL(e,function(){drawK(e,60)});
   document.querySelectorAll('#k-range button').forEach(function(b){b.classList.toggle('on',+b.dataset.v===60)});
@@ -1503,12 +1517,67 @@ function loadKL(e,cb){
   document.getElementById('k-info').textContent='K 线加载中…';
   fetch('_etf_kl/'+k).then(function(r){return r.json()}).then(function(d){KL[k]=d;cb()}).catch(function(){document.getElementById('k-info').textContent='K 线数据缺失'});
 }
+var KHF={}; // 全历史分片缓存：ks -> {code: bars}
+function loadKHist(ks,cb,err){
+  if(KHF[ks]){cb();return}
+  var sid=String(ks).padStart(2,'0'),fname='_etf_kl_hist/k'+sid+'.json.gz';
+  var srcs=IS_LOCAL?[fname]:[MIRROR+fname,fname];
+  function get(url){
+    return shFetchBuf(url,IS_LOCAL?60000:30000).then(function(buf){
+      function parse(raw){return JSON.parse(new TextDecoder().decode(raw))}
+      var u8=new Uint8Array(buf.slice(0,2));
+      var gz=u8.length>=2&&u8[0]===0x1f&&u8[1]===0x8b;
+      if(!gz||typeof DecompressionStream==='undefined')return parse(buf); // 已被浏览器解压 / 非 gzip
+      return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(parse);
+    });
+  }
+  function attempt(i){
+    if(i>=srcs.length){err&&err();return}
+    get(srcs[i]).then(function(obj){KHF[ks]=obj;cb()},function(){attempt(i+1)});
+  }
+  attempt(0);
+}
+function mergeKHist(tail,hist){
+  if(!hist||!hist.length)return tail.slice();
+  var byDate={};hist.forEach(function(b){byDate[b[0]]=b});
+  var k=1,hit=false;
+  for(var i=tail.length-1;i>=0;i--){var hb=byDate[tail[i][0]];if(hb&&hb[4]>0){k=tail[i][4]/hb[4];hit=true;break}}
+  if(!hit){
+    // 无重叠日（历史分片太久未重建）：按边界价差试整数倍拆分/合并因子
+    var hl=hist[hist.length-1][4],tf=tail[0][4];
+    if(hl>0&&tf>0&&Math.abs(tf/hl-1)>=0.25){
+      var best=null,bf=1;
+      for(var q=2;q<=20;q++){
+        if(Math.abs(tf*q/hl-1)<=0.22&&(best===null||Math.abs(tf*q/hl-1)<Math.abs(best))){best=tf*q/hl-1;bf=1/q}
+        if(Math.abs(tf/(hl*q)-1)<=0.22&&(best===null||Math.abs(tf/(hl*q)-1)<Math.abs(best))){best=tf/(hl*q)-1;bf=q}
+      }
+      k=bf;
+    }
+  }
+  var out=[];
+  hist.forEach(function(b){
+    if(b[0]>=tail[0][0])return; // 与近端分片重叠的日期丢弃（近端更新、已含复权）
+    out.push([b[0],Math.round(b[1]*k*1000)/1000,Math.round(b[2]*k*1000)/1000,Math.round(b[3]*k*1000)/1000,Math.round(b[4]*k*1000)/1000]);
+  });
+  return out.concat(tail);
+}
 function drawK(e,n){
   if(!e)return;
   var k=KL['k'+String(e.ks).padStart(2,'0')+'.json'];
-  var all=k&&k[e.c];
-  if(!all||!all.length){KV.all=null;KV.ma=null;updateLeg(-1);var cv0=document.getElementById('kcv'),c0=cv0.getContext('2d');c0.clearRect(0,0,cv0.width,cv0.height);document.getElementById('k-info').textContent='无本地日线（新上市或数据缺失）';document.getElementById('kmini').getContext('2d').clearRect(0,0,800,34);return}
-  KV.all=all;KV.ma=calcMA(all);KV.count=Math.min(n,all.length);KV.view=all.length-KV.count;KV.hover=-1;
+  var tail=k&&k[e.c];
+  if(!tail||!tail.length){KV.all=null;KV.ma=null;updateLeg(-1);var cv0=document.getElementById('kcv'),c0=cv0.getContext('2d');c0.clearRect(0,0,cv0.width,cv0.height);document.getElementById('k-info').textContent='无本地日线（新上市或数据缺失）';document.getElementById('kmini').getContext('2d').clearRect(0,0,800,34);return}
+  if(n===0){ // 全部：按需加载历史分片并与近端合并（前复权对齐）
+    if(!KHF[e.ks]){
+      document.getElementById('k-info').textContent='正在加载全部历史 K 线…';
+      loadKHist(e.ks,function(){if(curDet===e)drawK(e,0)},function(){if(curDet===e)document.getElementById('k-info').textContent='历史 K 线加载失败（仅显示近一年）'});
+      return;
+    }
+    KV.all=mergeKHist(tail,KHF[e.ks][e.c]);
+  }else{
+    KV.all=tail;
+  }
+  KV.ma=calcMA(KV.all);KV.count=(n===0)?KV.all.length:Math.min(n,KV.all.length);
+  KV.view=KV.all.length-KV.count;KV.hover=-1;
   document.getElementById('ktip').style.display='none';
   drawKMain();drawMini();updateWin();
 }
@@ -1618,18 +1687,26 @@ function updateWin(){
 function fmtDate(d){d=String(d);return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8)}
 function bindK(){
   var cv=document.getElementById('kcv'),track=document.getElementById('ktrack');
-  // 图上悬停十字线
-  cv.addEventListener('mousemove',function(ev){
-    if(!KV.all||KV.drag==='pan')return;
-    var rect=cv.getBoundingClientRect(),x=ev.clientX-rect.left,g=KV.geo;
-    if(!g)return;
-    var idx=Math.floor((x-g.PL)/g.cw);
+  function cvX(ev){var rect=cv.getBoundingClientRect();return ev.clientX-rect.left}
+  // 图上悬停十字线（鼠标 / 笔）
+  cv.addEventListener('pointermove',function(ev){
+    if(ev.pointerType==='touch'||!KV.all||KV.drag)return;
+    var g=KV.geo;if(!g)return;
+    var idx=Math.floor((cvX(ev)-g.PL)/g.cw);
     KV.hover=idx>=0&&idx<KV.count?idx:-1;
     drawKMain();
   });
-  cv.addEventListener('mouseleave',function(){if(!KV.drag){KV.hover=-1;drawKMain()}});
-  // 图上拖拽平移
-  cv.addEventListener('mousedown',function(ev){if(!KV.all)return;KV.drag={x:ev.clientX,view:KV.view,type:'pan'};cv.style.cursor='grabbing'});
+  cv.addEventListener('pointerleave',function(){if(!KV.drag&&KV.hover>=0){KV.hover=-1;drawKMain()}});
+  // 图上拖动平移（鼠标 / 触摸）
+  cv.addEventListener('pointerdown',function(ev){
+    if(!KV.all)return;ev.preventDefault();
+    KV.drag={x:ev.clientX,view:KV.view,type:'pan',id:ev.pointerId};
+    cv.style.cursor='grabbing';
+    if(ev.pointerType==='touch'){
+      var g=KV.geo;if(g){var idx=Math.floor((cvX(ev)-g.PL)/g.cw);KV.hover=idx>=0&&idx<KV.count?idx:-1}
+      drawKMain();
+    }
+  });
   // 滚轮缩放（以鼠标位置为锚）
   cv.addEventListener('wheel',function(ev){
     if(!KV.all)return;ev.preventDefault();
@@ -1642,21 +1719,23 @@ function bindK(){
     nv=Math.max(0,Math.min(KV.all.length-nc,nv));
     KV.count=nc;KV.view=nv;KV.hover=-1;drawKMain();updateWin();
   },{passive:false});
-  // 区间滑块：拖窗口平移 / 拉两端缩放 / 点空白跳转
+  // 区间滑块：拖窗口平移 / 拉两端缩放 / 点空白跳转（Pointer 事件：鼠标、触摸通用）
   var win=document.getElementById('kwin');
-  win.addEventListener('mousedown',function(ev){
-    if(!KV.all)return;ev.stopPropagation();
+  win.addEventListener('pointerdown',function(ev){
+    if(!KV.all)return;ev.stopPropagation();ev.preventDefault();
     var h=ev.target.closest('.kh'),type=h?h.dataset.h:'move';
-    KV.drag={x:ev.clientX,view:KV.view,count:KV.count,type:type,trackW:track.clientWidth,total:KV.all.length};
+    KV.drag={x:ev.clientX,view:KV.view,count:KV.count,type:type,trackW:track.clientWidth,total:KV.all.length,id:ev.pointerId};
   });
-  track.addEventListener('mousedown',function(ev){
-    if(!KV.all||ev.target.closest('.kwin'))return;
+  track.addEventListener('pointerdown',function(ev){
+    if(!KV.all||ev.target.closest('.kwin'))return;ev.preventDefault();
     var rect=track.getBoundingClientRect(),frac=(ev.clientX-rect.left)/rect.width;
     var nv=Math.round(frac*KV.all.length-KV.count/2);
     KV.view=Math.max(0,Math.min(KV.all.length-KV.count,nv));drawKMain();updateWin();
   });
-  window.addEventListener('mousemove',function(ev){
+  window.addEventListener('pointermove',function(ev){
     if(!KV.drag)return;
+    if(KV.drag.id!=null&&ev.pointerId!=null&&ev.pointerId!==KV.drag.id)return;
+    if(ev.cancelable)ev.preventDefault();
     var d=KV.drag;
     if(d.type==='pan'){
       var g=KV.geo;if(!g)return;
@@ -1676,25 +1755,27 @@ function bindK(){
       }
       drawKMain();updateWin();
     }
-  });
-  window.addEventListener('mouseup',function(){if(KV.drag){KV.drag=null;cv.style.cursor='crosshair'}});
+  },{passive:false});
+  function endDrag(){if(KV.drag){KV.drag=null;cv.style.cursor='crosshair'}}
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',endDrag);
 }
 function buildDesc(){
   document.getElementById('desc-body').innerHTML=
    '<div class="dsec">一、数据范围</div>'+
    '<div class="nl">全市场 <b>'+DATA.n+' 只</b> ETF（数据日 <b>'+DATA.date+'</b>）：股票型按 <b>宽基 / 行业 / 策略</b>，另加 <b>跨境 247 只</b>（纳指、标普500、恒生科技、港股通系列、日经225、中韩半导体等，东财跨境板块）、<b>商品 17 只</b>（黄金 / 上海金 14 只及豆粕、能源化工、有色期货）、<b>债券 53 只</b>（科创债、信用债、国债、30年国债、地方债、国开债、可转债等）；<b>货币型不纳入</b>（净值几乎恒定，无分析意义）。<b>类别默认只选 宽基 / 行业 / 策略，跨境 / 商品 / 债券默认不选</b>，按需勾选。</div>'+
-   '<div class="nl"><b>涨幅口径</b>：当日 / 5 / 10 / 20 / 60 / 120 / 250 日为<b>交易日回溯</b>（非自然日），<span class="up">红涨</span> / <span class="dn">绿跌</span>。均按本机通达信日线收盘计算（未复权）；<b>份额拆分 / 合并日</b>（单日 |涨跌|≥25%，ETF 有涨跌幅限制不可能真实发生）按整数倍因子还原当日真实收益（如 1 拆 3：收盘×3÷前收−1），不再把除权跳空算成亏损；缺失的新代码（581xxx / 526xxx 等）用腾讯日 K 补齐。主表与矩阵的涨幅列单位均为 <b>%</b>。</div>'+
+   '<div class="nl"><b>涨幅口径</b>：当日 / 5 / 10 / 20 / 60 / 120 / 250 日为<b>交易日回溯</b>（非自然日），<span class="up">红涨</span> / <span class="dn">绿跌</span>。按本机通达信日线收盘计算；<b>份额拆分 / 合并日</b>（单日 |涨跌|≥25%，ETF 有涨跌幅限制不可能真实发生）按整数倍因子还原真实收益（如 1 拆 3：收盘×3÷前收−1），不再把除权跳空算成亏损；缺失的新代码（581xxx / 526xxx 等）用腾讯日 K 补齐。主表与矩阵的涨幅列单位均为 <b>%</b>。</div>'+
    '<div class="dsec">二、同源分组</div>'+
    '<div class="nl"><b>行业 / 策略</b>：按<b>前十大持仓重合只数</b>判定，<b>贪心星型</b>分组——当前周期涨幅从高到低取最高者为组长，把与之重合达标的 ETF 收进同组，每只只属一组；档位 宽松≥3 / 标准≥5 / 严格≥7，<b>默认 ≥5</b>。约束：仅「同类别 + 同归属」才允许互相收编，避免跨主题误并。尚无季报持仓的（合同生效不足 2 个月可免披当期季报，如 158037 机器人ETF博时，首份季报 2026 四季报）显示「待披露」，披露后自动纳入；抓取时最新季报缺失自动回退上一季度。</div>'+
    '<div class="nl"><b>宽基 / 跨境 / 商品 / 债券</b>：<b>恒定按「归属」（跟踪指数 / 品种名）分组</b>，不受档位影响，组长取该归属当前周期涨幅最高者（宽基指数、恒生科技、科创债、黄金…）。宽基天然共享权重股，跨境 / 商品 / 债券持仓与 A 股行业对不上，按持仓重合会成伪同源，故改用指数名 / 品种名。<b>跟踪指数</b>列为基金合同约定的标的指数（悬停见指数代码）；同主题但标的指数不同（如机器人分国证 vs 中证）是同源分为多行的根本原因。</div>'+
    '<div class="dsec">三、三个标签页</div>'+
-   '<div class="nl"><b>① 同源 ETF 分析</b>：筛选项 = 类别 / 同源档位 / 规模 / 当日（同一行，手机三档同一行）+ 筛选（下一行）；同源档位仅本页可选。每组一行显示该周期涨幅最高的组长（默认按当日）；列含 5 / 10 / 20 / 60 / 120 / 250 日涨幅。</div>'+
-   '<div class="nl"><b>② 按夏普 / 收益率选 ETF</b>：筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 排序指标 / 排名前 N（默认 20）/ 时间范围（近1月、3月、6月、今年 2026/1/1 起、近2年 2025/1/1 起…近20年 2007/1/1 起及自定义日期）/ 查询排名（与类别、三档同一行，放不下自动换行）/ 筛选（在下一行，切换标签不跳动）；手机端说明逐条换行、行距统一。默认显示前 N 名，表下方「显示更多」每次 +20。排序指标可选 夏普比率（年化，默认）/ 区间收益率 / 年化收益率 / 最大回撤（小优先）；列含 5 / 10 / 20 / 60 / 120 / 250 日涨幅，<b>类别列排在最后</b>；时间范围选今年时「区间收益」即今年收益，选其他区间时另列「今年收益」（截至最新交易日）。<b>口径</b>：夏普比率（年化）= 日均收益 ÷ 日收益标准差 × √252（无风险利率按 0）；年化收益 = (1+区间收益)^(252/交易日数) − 1；最大回撤为区间累计净值最大回落（给出峰值日 / 谷底日）；区间交易日不足 60%（且不少于 20 个）的新 ETF 不参与排名。数据取本机 vipdoc 日线（2015 起），份额拆分 / 合并日按复权还原收益，2026 新上市 18 只用腾讯日 K 补齐。</div>'+
-   '<div class="nl"><b>③ 被买成十大股东</b>：筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日（同一行）/ 筛选（下一行）+「按 ETF｜按上市公司」+ 占比（两维度都生效，默认 ≥5%：按 ETF = 该 ETF 在任一公司十大股东中占总股本 ≥ 阈值；按上市公司 = 所有买入 ETF 合计占总股本 ≥ 阈值）。<b>口径</b>：东财 F10 十大股东（非十大流通股东），比例 <code>HOLD_NUM_RATIO</code> = <b>占总股本</b>；扫描全市场 6021 只股票，凡十大股东名单含 ETF 者，按机构持股明细 <code>FUND_CODE</code> 与股东全称归回 ETF。<b>按 ETF</b>：每行一只被买成十大股东的 ETF，追加 十大股东（家数）/ 最佳排位（前 3 红底）/ 最高占比% / 本期增减（万股）共 4 列；明细里「N 期 ›」展开历期轨迹（最多 10 期，掉出前十的期次不披露持股数，轨迹有断点；指数 ETF 变动多来自调权与申赎，非主动增减持）。<b>按上市公司</b>：每家一行，列为 总市值 / 合计占总股本% / ETF持股市值 / <b>20日、60日、120日、240日</b> 各三列（增减股份 万股 / 增减市值 亿元 / 增减占总股本%）/ 七档涨幅 / 持有 ETF / 最佳排位 / 行业 / 题材概念，默认按<b>20日增减市值</b>降序；各增减列全表第 1 名（正值）标 20日① / 60日① / 120日① / 240日①。<b>短周期增减口径</b>：按各 ETF 每日份额变动 × 最新季报该股持股比例估算——报告期持股数 ÷ 报告期份额 ×（当前份额 − N 交易日前份额）；增减市值 = 增减股份 × 最新价，增减占总股本% = 增减股份 ÷ 公司总股本；ETF持股市值 = 报告期持股数 × 最新价；公司涨幅按本机日线。此维度下 规模 / 当日 与同源档位一样置灰禁用；筛选框同时认公司名 / 代码 / 行业 / 题材 / ETF 名。</div>'+
+   '<div class="nl"><b>① 同源 ETF 分析</b>：筛选项 = 类别 / 同源档位 / 规模 / 当日 / 筛选（PC 同一行，筛选紧跟「当日」；手机端三档同一行，筛选在「当日」下一行）；同源档位仅本页可选。每组一行显示该周期涨幅最高的组长（默认按当日）；列含 5 / 10 / 20 / 60 / 120 / 250 日涨幅。</div>'+
+   '<div class="nl"><b>② 按夏普 / 收益率选 ETF</b>：筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 筛选 / 排序指标 / 排名前 N（默认 20）/ 时间范围（近1月、3月、6月、今年 2026/1/1 起、近2年 2025/1/1 起…近20年 2007/1/1 起及自定义日期）/ 查询排名；筛选紧跟「当日」（PC 同一行、放不下自动换行，手机端独占「当日」下一行），三个标签页位置一致、切换不跳动；手机端说明逐条换行。默认显示前 N 名，表下方「显示更多」每次 +20。排序指标可选 夏普比率（年化，默认）/ 区间收益率 / 年化收益率 / 最大回撤（小优先）；列含 5 / 10 / 20 / 60 / 120 / 250 日涨幅，末两列为 <b>类别</b> 与 <b>成立日期</b>；时间范围选今年时「区间收益」即今年收益，选其他区间时另列「今年收益」（截至最新交易日）。<b>成立日期筛选</b>：只列成立日期早于所选区间起点的 ETF（例如选 2026/1/1 起，2026 年才成立的 ETF 不参与排名；选 2018/1/1 起则要求 2018/1/1 前成立）。<b>口径</b>：夏普比率（年化）= 日均收益 ÷ 日收益标准差 × √252（无风险利率按 0）；年化收益 = (1+区间收益)^(252/交易日数) − 1；最大回撤为区间累计净值最大回落（给出峰值日 / 谷底日）；区间有效交易日不足 60%（且不少于 20 个）的不参与排名。数据取本机 vipdoc 日线（2015 起），份额拆分 / 合并日按复权还原收益，2026 新上市 18 只用腾讯日 K 补齐。</div>'+
+   '<div class="nl"><b>③ 被买成十大股东</b>：筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 筛选（PC 同一行，手机端下一行）+「按 ETF｜按上市公司」+ 占比（两维度都生效，默认 ≥5%：按 ETF = 该 ETF 在任一公司十大股东中占总股本 ≥ 阈值；按上市公司 = 所有买入 ETF 合计占总股本 ≥ 阈值）。<b>口径</b>：东财 F10 十大股东（非十大流通股东），比例 <code>HOLD_NUM_RATIO</code> = <b>占总股本</b>；扫描全市场 6021 只股票，凡十大股东名单含 ETF 者，按机构持股明细 <code>FUND_CODE</code> 与股东全称归回 ETF。<b>按 ETF</b>：每行一只被买成十大股东的 ETF，追加 十大股东（家数）/ 最佳排位（前 3 红底）/ 最高占比% / 本期增减（万股）共 4 列；明细里「N 期 ›」展开历期轨迹（最多 10 期，掉出前十的期次不披露持股数，轨迹有断点；指数 ETF 变动多来自调权与申赎，非主动增减持）。<b>按上市公司</b>：每家一行，列为 总市值 / 合计占总股本% / ETF持股市值 / <b>5日</b>（增减股份、增减市值两列）/ <b>20日、60日、120日、240日</b> 各三列（增减股份 万股 / 增减市值 亿元 / 增减占总股本%）/ 七档涨幅 / 持有 ETF / 最佳排位 / 行业 / 题材概念，默认按<b>20日增减市值</b>降序；<b>按增减市值</b>看，5 / 20 / 60 / 120 / 240日各档全表第 1 名（正值）在<b>公司名称后面</b>标 5日① / 20日① / 60日① / 120日① / 240日①（增减股份与占总股本列不参与标注）。<b>短周期增减口径</b>：按各 ETF 每日份额变动 × 最新季报该股持股比例估算——报告期持股数 ÷ 报告期份额 ×（当前份额 − N 交易日前份额）；增减市值 = 增减股份 × 最新价，增减占总股本% = 增减股份 ÷ 公司总股本；ETF持股市值 = 报告期持股数 × 最新价；公司涨幅按本机日线。此维度下 规模 / 当日 与同源档位一样置灰禁用；筛选框同时认公司名 / 代码 / 行业 / 题材 / ETF 名。点公司名看持有它的 ETF 明细，再点 ETF 名打开的详情弹窗会<b>置顶</b>显示。</div>'+
    '<div class="dsec">四、筛选、排序与交互</div>'+
    '<div class="nl"><b>选池条件</b>：类别复选框、规模 不限 / ≥1~10 亿、当日 不限 / ≥0.2~2（含 0.2/0.3/0.4/0.5/0.8/1/1.5/2）/ ≥3~10 亿 逐亿——先过滤 ETF 池，再在池内分组选组长，因此阈值会改变选中只数、组数与组长；缺值视为不满足下限。<b>默认 规模≥1 亿、当日≥0.5 亿、占比≥5%</b>，各项最上方「不限」可恢复全市场。筛选框按 代码 / 名称 / 归属 / 跟踪指数 模糊匹配（不区分大小写），只决定显示哪些行、不改分组。</div>'+
    '<div class="nl"><b>排序与分页</b>：数值列默认降序，类别 / 归属 / 跟踪指数 / 行业等文本列默认升序，缺值恒排末尾；表头 <b>↓</b> 降序、<b>↑</b> 升序，与矩阵 <span class="crown">▲</span> 区分。主表默认每页 20 组，可切 20 / 50 / 100 / 全部；排序与筛选覆盖全部后再分页，翻页不改变全局名次。<b>统计行</b>「选中 N 只（全市场 1718 只）· 归并成 G 组 · 当前按「X」涨幅选组长」= 池内只数、归并组数、选组长所用周期，输入关键词后追加「命中 K 只 · 分布在 G 组」。</div>'+
-   '<div class="nl"><b>详情与来源</b>：ETF 详情含 K 线（1 月 / 3 月 / 半年 / 1 年，默认 3 个月；不复权，支持拖拽平移、滚轮缩放、下方蓝窗平移缩放）与十大持仓（最新季报，同源组共有股票黄色高亮），K 线叠加 MA5 / 10 / 20 / 60 / 120 / 250 均线，悬停显示开高低收与均线数值。规模 = 总份额 × 最新价（东财总市值口径，亿元），当日 = 东财成交额（亿元）；跨境 / 商品 / 债券规模 = 腾讯总市值 × 收盘价 / 现价，成交额取本机日线 amount；跟踪指数取东财基金档案。数据仅供参考，不构成投资建议。</div>';
+   '<div class="nl"><b>详情与来源</b>：ETF 详情含 K 线（1 月 / 3 月 / 半年 / 1 年 / <b>全部</b>，默认 3 个月；<b>前复权</b>，份额拆分 / 合并日按整数倍因子还原历史价；「全部」按需加载截至 2025 年底的历史分片并与近端分片按重叠日对齐复权，手机端支持触摸拖动区间滑块、图上拖动平移）与十大持仓（最新季报，同源组共有股票黄色高亮），K 线叠加 MA5 / 10 / 20 / 60 / 120 / 250 均线，悬停显示开高低收与均线数值；区间交易日文字居左显示。弹窗一律置于最新打开层级（先点公司名再点 ETF 名，ETF 详情不会被压在下面）。规模 = 总份额 × 最新价（东财总市值口径，亿元），当日 = 东财成交额（亿元）；跨境 / 商品 / 债券规模 = 腾讯总市值 × 收盘价 / 现价，成交额取本机日线 amount；跟踪指数取东财基金档案。数据仅供参考，不构成投资建议。</div>';
 }
 function bind(){
   document.querySelectorAll('#cat-opts input').forEach(function(el){el.addEventListener('change',function(){state.cats[el.value]=el.checked?1:0;recompute()})});
