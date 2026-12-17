@@ -14,10 +14,10 @@ body{margin:0;font:13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .header .anchor{margin-left:auto;color:var(--sub);font-size:12px;white-space:nowrap}
 .wrap{max-width:1360px;margin:0 auto;padding:16px 18px 60px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
-.frow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
-.fgroup{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.frow{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
+.fgroup{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .fgroup .lb{font-weight:600;font-size:12px;color:#374151;white-space:nowrap}
-.fgroup .opts{display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap}
+.fgroup .opts{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
 .fgroup .opts label{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
 .fgroup input.search{width:118px;padding:4px 8px}
 .fgroup .hint{font-size:11px;white-space:nowrap}
@@ -28,6 +28,7 @@ select,input[type=number]{font:12px inherit;padding:5px 8px;border:1px solid var
 .seg button.on{background:var(--accent);color:#fff}
 .stat{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);color:var(--sub);font-size:12px;white-space:nowrap;overflow-x:auto}
 .stat b{color:var(--ink);font-weight:600}
+.stat .sm{display:none}
 .pager{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--sub);flex-wrap:wrap}
 .pager b{color:var(--ink);font-weight:600}
 .pager select{font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#374151}
@@ -109,7 +110,7 @@ details.descfold b{color:var(--ink)}
 .common-mark{color:#b45309;font-size:10px;margin-left:4px}
 .sec-t{font-weight:600;font-size:13px;margin:14px 0 6px;padding-left:8px;border-left:3px solid var(--accent)}
 .hint{color:var(--sub);font-size:11px}
-@media(max-width:720px){#cat-opts{flex-wrap:wrap;white-space:normal;row-gap:5px}.fgroup:has(#cat-opts){max-width:100%;white-space:normal}.wrap{padding:12px 10px 40px}.header{padding:10px 12px}.header h1{font-size:15px}.frow{gap:7px 12px}.fgroup{gap:5px}.fgroup input.search{width:126px}th,td{padding:5px 6px}#main-tbl th:first-child,#main-tbl td:first-child{min-width:112px;max-width:140px}.nmcell .nm{max-width:132px}.stat{font-size:11px}
+@media(max-width:720px){#cat-opts{flex-wrap:wrap;white-space:normal;row-gap:5px}.fgroup:has(#cat-opts){max-width:100%;white-space:normal}.wrap{padding:12px 10px 40px}.header{padding:10px 12px}.header h1{font-size:15px}.frow{gap:7px 12px}.fgroup{gap:5px}.fgroup input.search{width:126px}th,td{padding:5px 6px}#main-tbl th:first-child,#main-tbl td:first-child{min-width:112px;max-width:140px}.nmcell .nm{max-width:132px}.stat{font-size:11px;white-space:normal;overflow-x:visible;line-height:1.75}.stat .sd{display:none}.stat .sm{display:inline}
 #mtx-tbl{font-size:11px}
 .pager{gap:6px;font-size:11px}.pgbtn{padding:3px 8px}
 #mtx-tbl th,#mtx-tbl td{padding:4px 5px}
@@ -135,6 +136,7 @@ details.descfold b{color:var(--ink)}
   <div class="panel">
     <div class="frow">
       <div class="fgroup">
+        <span class="lb">类别</span>
         <div class="opts" id="cat-opts">
           <label><input type="checkbox" value="bidx" checked> 宽基</label>
           <label><input type="checkbox" value="theme" checked> 行业</label>
@@ -401,13 +403,15 @@ function refreshView(){
   var conds=[];
   if(state.minMc>0)conds.push('规模≥'+(+state.minMc)+'亿');
   if(state.minAmt>0)conds.push('当日成交≥'+(+state.minAmt)+'亿');
-  var s='选中 <b>'+LAST.pool.length+'</b> 只'+(conds.length?'（全市场 '+DATA.etf.length+' 只，已过滤 '+conds.join(' · ')+'）':'')+' · 归并成 <b>'+GROUPS.length+'</b> 组 · 当前按「<b>'+DATA.periods[state.period]+'</b>」涨幅选组长';
+  var s='选中 <b>'+LAST.pool.length+'</b> 只'+(conds.length?'（全市场 '+DATA.etf.length+' 只，已过滤 '+conds.join(' · ')+'）':'（全市场 '+DATA.etf.length+' 只）')+' · 归并成 <b>'+GROUPS.length+'</b> 组 · 当前按「<b>'+DATA.periods[state.period]+'</b>」涨幅选组长';
+  var sm='选中 <b>'+LAST.pool.length+'</b> 只（全市场 '+DATA.etf.length+' 只 · 归并成 <b>'+GROUPS.length+'</b> 组 · 当前按「<b>'+DATA.periods[state.period]+'</b>」涨幅选组长）';
   if(q){
     var hit=0,gs=0;
     GROUPS.forEach(function(g){var n=0;g.members.forEach(function(c){if(LAST.byCode[c]&&hitE(LAST.byCode[c],q))n++});if(n){gs++;hit+=n}});
-    s+=' · 筛选「<b>'+esc(raw)+'</b>」命中 <b>'+hit+'</b> 只 · 分布在 <b>'+gs+'</b> 组（仅列各组组长行）';
+    var qs=' · 筛选「<b>'+esc(raw)+'</b>」命中 <b>'+hit+'</b> 只 · 分布在 <b>'+gs+'</b> 组（仅列各组组长行）';
+    s+=qs; sm+=qs;
   }
-  document.getElementById('stat').innerHTML=s;
+  document.getElementById('stat').innerHTML='<span class="sd">'+s+'</span><span class="sm">'+sm+'</span>';
 }
 
 function renderPager(total,pages){
