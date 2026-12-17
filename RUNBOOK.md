@@ -609,17 +609,19 @@ grep -c '<YYYY-MM-DD>' sentiment_etf.html                    # 内联 ETF_D 末�
 ### Step 12e: ETF 份额定稿夜间链（23:30 · 入口 `_etf_nightly_finalize.py <T>`，WS2）
 
 - 脚本在 WS2 `C:/Users/15921/WorkBuddy/2026-08-30-12-04-45`，checkpoint `.ck_etf_nightly_<T8>/`，
-  19 步失败即停可续跑（12-15 新增 02b_warm_hist_cache）。退出码：0 完成 / 1 某步失败 / 2 末门禁未过 / **3 深交所探针判 blocked**。
-- **01 前探针 `_szse_probe.py`**（2026-12-15 新增，加固于 A+B 之一）：
+  19 步失败即停可续跑（12-15 新增 02b_warm_hist_cache）。退出码：0 完成 / 1 某步失败 / 2 末门禁未过 / **3 深交所探针判 blocked（仅直连兜底路径；默认 WebFetch 不经此路）**。
+- 🔴 **2026-12-17 策略变更：01 默认走 WebFetch，不再「探针通过就直连」**。12-16 实证探针假阳性（列表接口 rows=1 通、逐只接口 4 并发全空体）→ 直连 20min 超时 + watchdog 又白跑 20min，最后 WebFetch 40 页 6'41" 救回（全程约 11min）。故正常路径见下方「01 默认路径」，直连仅作 WebFetch 也失败时的最后兜底，且必须 `ETF_STEP01_TIMEOUT_S=300` + `ETF_FETCH_WORKERS_FORCE=1` 单线程、最多 1 次。
+- **01 前探针 `_szse_probe.py`**（2026-12-15 新增；仅供诊断，不作直连放行依据）：
   1 页列表接口 ~10~40s，依次试 `SZSE_SRC_IP` → IPv6 → IPv4；通 → 把出口 env 传给 01；
   不通 → 写 `01_szse_blocked.signal` + **退出码 3**（不跑 01）。
   01 超时 `STEP_TIMEOUT['01_fetch_shares'] = 1200s`（`ETF_STEP01_TIMEOUT_S` 可覆盖）。
   🔴 **2026-12-16：探针通过后脚本强制 01 用 4 线程**（`_env['ETF_FETCH_WORKERS']='4'`，覆盖会话携带的 =1；12-15 单线程 1045s、4 线程深市实测 50/50 成功仅 23s）；一键降级 `ETF_FETCH_WORKERS_FORCE=1`。
-- **WebFetch 兜底**（深交所按出口段封禁时唯一可行通道，12-15 实证）：
+- **01 默认路径：WebFetch 服务端出口分页**（12-17 起为默认；12-15/16 实证可行通道）：
   WebFetch 抓 `https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=scsj_fund_jjgm&jjlb=ETF&txtDm=15&txtStart=<T>&txtEnd=<T>&PAGENO=<1..40>&PAGESIZE=20`
-  → 每页取 `fund_code=current_size` 写 `_sz_pages_*.txt`（每行 `code=size`）→
-  沪市 `"$PY" _fetch_sh_only.py <T> <P>` → `"$PY" _merge_sz_pages.py <T>`（合并 raw + 写 01.done）
-  → 重跑 `_etf_nightly_finalize.py <T>`（SKIP 00/01 从 02 续）。全程 ~20~40 分钟。
+  → 每页取 `fund_code=current_size` 写 `_sz_pages_<T8>_p<n>.txt`（每行 `code=size`，4~8 页一批并行）→
+  沪市 `"$PY" _fetch_sh_only.py <T> <P>` → **`"$PY" _merge_all_shares.py <T>`**（通用合并：沪+深一起写 raw 的 d[T] + 写 01.done + 删 signal；旧 `_merge_sz_pages.py` 只合深市会漏沪市）
+  → 重跑 `_etf_nightly_finalize.py <T>`（SKIP 00/01 从 02 续）。全程约 10~11 分钟。
+  🔴 `_merge_all_shares.py` 只认带当日 T8 的页文件且 mtime 必须落 T 当天，覆盖 <93% 拒写；`--dry-run` 只统计。12-16 副本验证：沪 769/769、深 631/632。
 - **02b 历史缓存预热 `_warm_hist_cache.py <T>`**（2026-12-15 新增，固化 03 步 82 秒）：
   在 02 定稿后、03 之前自动跑。把 raw 的 share 全历史 + `_etf_all_final_latest.json` 的 nav[T]
   合并进 `_hist_long_cache/<code>.json`，**share[T] 与 nav[T] 齐全才设 end=T**（缺者保持原
@@ -629,4 +631,4 @@ grep -c '<YYYY-MM-DD>' sentiment_etf.html                    # 内联 ETF_D 末�
   幂等（重跑 1401 只 0 写盘，~3s）；`--dry-run` 只统计。查看 `.ck_etf_nightly_<T8>/02b_warm_hist_cache.done`。
 - **12 十大持仓 `_fetch_top10.py`**（2026-12-16 修突发并发限流，东财 jjcc 前10只/季度口径不变）：旧版 14 线程无间隔 → 557/1401 失败（实测串行 30/30、8线程无错峰仅 5/30，确认是限流非数据缺失）。改为①季度缓存复用（h 非空直接沿用，避免每晚重抓千余只）②只抓缺口、中心调度按固定 0.35s 均匀 submit 给 8 worker（**不可用递增错峰 i×GAP**——随 N² 增长，557 只需约 64 分钟）③首轮失败东财串行补漏。12-16 实测 1382/1401 成功约 195s（此前 844/1401）；剩 19 只新成立 ETF 东财季报持仓尚未更新（腾讯当日申赎清单有，但口径不同**禁止混用**），如实留 fail。`ETF_TOP10_FORCE=1` 强制全量重抓；`ETF_TOP10_GAP`/`ETF_TOP10_WORKERS` 调参。注意 fetch 返回 `(code, dict)`，写盘前须取 `[1]`（曾因直接存整个元组导致 557 个 list 值、二次运行不幂等，已修）。
 - 禁止：东财 push2 的 ETF 规模是前一日快照，不可当当日；出口被封时硬试直连/换源/代理均无效（12-14 实证）。
-- 详见汇总文档 12.5；23:30 自动化 prompt 已内嵌同名段落「01 通道探针与 WebFetch 兜底」。
+- 详见汇总文档 12.5；23:30 自动化 prompt 已内嵌同名段落「01 份额抓取：默认 WebFetch 分页」（12-17 回读逐字符一致）。
