@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ETF 分析 · 全市场同源涨幅</title>
+<title>ETF 分析 · 同源 / 夏普 / 十大股东</title>
 <style>
 :root{--up:#d32f2f;--dn:#2e7d32;--flat:#666;--line:#e3e6ea;--bg:#f5f6f8;--card:#fff;--ink:#1f2430;--sub:#6b7280;--accent:#1976d2;--hl:#fff6d6}
 *{box-sizing:border-box}
@@ -18,10 +18,10 @@ body{margin:0;font:13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .frow select{padding:4px 6px}
 .frow .sw-toggle{padding:4px 8px}
 [hidden]{display:none!important}
-.etf-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.etf-tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;font-family:inherit;white-space:nowrap}
-.etf-tabs button:hover{border-color:#b9c4d4;color:#374151}
-.etf-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.etf-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:flex-end}
+.etf-tabs button{border:1px solid #dbe3ef;background:#f1f5f9;color:#64748b;padding:8px 16px;border-radius:10px 10px 0 0;font-size:13px;font-weight:500;line-height:1.4;cursor:pointer;font-family:inherit;white-space:nowrap;transition:.15s;margin-bottom:5px}
+.etf-tabs button:hover{border-color:#2f6bff;color:#2f6bff}
+.etf-tabs button.on{background:#1f2937;border-color:#1f2937;color:#fff;font-weight:600;margin-bottom:0;padding:10px 18px;box-shadow:0 3px 10px rgba(31,41,55,.18)}
 .fwrap{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .dimrow{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .num-in{width:56px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:12px inherit;text-align:center}
@@ -64,6 +64,17 @@ th.no-sort{cursor:default}
 #main-tbl th:first-child{left:0;z-index:8;min-width:140px;max-width:200px;box-shadow:2px 0 5px rgba(0,0,0,.08)}
 #main-tbl td:first-child{position:sticky;left:0;z-index:3;background:#fff;min-width:140px;max-width:200px;box-shadow:2px 0 5px rgba(0,0,0,.06)}
 #main-tbl tbody tr:hover td:first-child{background:#f8fafc}
+/* 夏普排名：第 1 列（排名，收窄）与第 2 列（名称/代码）一起冻结 */
+#main-tbl.sh-frz th:first-child,#main-tbl.sh-frz td:first-child{min-width:40px;max-width:40px;width:40px;left:0;text-align:center;padding:6px 2px;box-shadow:none}
+#main-tbl.sh-frz th:nth-child(2),#main-tbl.sh-frz td:nth-child(2){position:sticky;left:40px;z-index:4;background:#fff;min-width:126px;max-width:170px;box-shadow:2px 0 5px rgba(0,0,0,.08)}
+#main-tbl.sh-frz thead th:nth-child(2){z-index:8;background:#fafbfc}
+#main-tbl.sh-frz tbody tr:hover td:nth-child(2){background:#f8fafc}
+.more-wrap{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 0 0}
+.btn-more{border:1px solid var(--line);background:#fff;color:#374151;border-radius:8px;padding:6px 16px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn-more:hover{border-color:var(--accent);color:var(--accent)}
+.more-wrap .hint{font-size:12px}
+details.descfold .dsec{margin:14px 0 4px;font-weight:700;color:#1f2430;font-size:12px;padding-left:8px;border-left:3px solid var(--accent)}
+details.descfold .dsec:first-child{margin-top:4px}
 .nmcell .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
 .nmcell .code{margin-top:1px;line-height:1.3}
 th.sorted::after{content:" ↓";color:var(--accent);font-size:12px;font-weight:400}
@@ -153,7 +164,7 @@ details.descfold b{color:var(--ink)}
 .co-row-focus{background:#fffbeb}
 .sec-t{font-weight:600;font-size:13px;margin:14px 0 6px;padding-left:8px;border-left:3px solid var(--accent)}
 .hint{color:var(--sub);font-size:11px}
-@media(max-width:720px){#cat-opts{flex:1;flex-wrap:nowrap;white-space:nowrap;gap:6px;justify-content:space-between}#wrap-mc-amt{flex:1 1 100%}#sh-row{gap:7px 12px}.etf-tabs{gap:5px;margin-bottom:10px}.etf-tabs button{padding:6px 8px;font-size:12px}.fgroup:has(#cat-opts){flex:1 1 100%;white-space:nowrap}#cat-opts label{gap:4px}#cat-opts input{margin:0}.wrap{padding:12px 10px 40px}.header{padding:10px 12px}.header h1{font-size:15px}.frow{gap:7px 12px}.fgroup{gap:5px}.fgroup input.search{width:126px}th,td{padding:5px 6px}#main-tbl th:first-child,#main-tbl td:first-child{min-width:112px;max-width:140px}.nmcell .nm{max-width:132px}.stat{font-size:11px;white-space:normal;overflow-x:visible;line-height:1.75}.stat .sd{display:none}.stat .sm{display:inline}
+@media(max-width:720px){#cat-opts{flex:1;flex-wrap:nowrap;white-space:nowrap;gap:6px;justify-content:space-between}#wrap-mc-amt{flex:1 1 100%}#sh-row{gap:7px 12px}.etf-tabs{gap:4px;margin-bottom:10px}.etf-tabs button{padding:6px 8px;font-size:12px;margin-bottom:4px}.etf-tabs button.on{padding:8px 9px}.fgroup:has(#cat-opts){flex:1 1 100%;white-space:nowrap}#cat-opts label{gap:4px}#cat-opts input{margin:0}.wrap{padding:12px 10px 40px}.header{padding:10px 12px;gap:8px}.header h1{font-size:14px;letter-spacing:-.2px}.header .anchor{font-size:11px}.frow{gap:7px 12px}.fgroup{gap:5px}.fgroup input.search{width:126px}th,td{padding:5px 6px}#main-tbl th:first-child,#main-tbl td:first-child{min-width:112px;max-width:140px}#main-tbl.sh-frz th:first-child,#main-tbl.sh-frz td:first-child{min-width:32px;max-width:32px;width:32px;padding:5px 1px;left:0}#main-tbl.sh-frz th:nth-child(2),#main-tbl.sh-frz td:nth-child(2){left:32px;min-width:104px;max-width:140px}.nmcell .nm{max-width:132px}.stat{font-size:11px;white-space:normal;overflow-x:visible;line-height:1.75}.stat .sd{display:none}.stat .sm{display:inline}
 #mtx-tbl{font-size:11px}
 .pager{gap:6px;font-size:11px}.pgbtn{padding:3px 8px}
 #mtx-tbl th,#mtx-tbl td{padding:4px 5px}
@@ -172,20 +183,21 @@ details.descfold b{color:var(--ink)}
 .fgroup.fg-q{flex:1 1 100%}
 .fgroup.fg-q input.search{flex:1 1 auto;width:auto;min-width:0}
 #lvl-hint{display:none}}
+@media(max-width:380px){.header{gap:6px;padding:10px 10px}.header h1{font-size:13px}.header .anchor{font-size:10.5px}.etf-tabs button{padding:6px 5px;font-size:11.5px}.etf-tabs button.on{padding:8px 6px}}
 </style>
 </head>
 <body>
 <div class="header">
   <a class="back" href="mainlines_concept.html">&#8592; 返回</a>
-  <h1>ETF 分析 · 全市场同源涨幅</h1>
+  <h1>ETF 分析 · 同源 / 夏普 / 十大股东</h1>
   <div class="anchor">数据日 <b id="anchor-date" style="color:var(--accent)">—</b></div>
 </div>
 <div class="wrap">
   <div class="panel">
     <div class="etf-tabs" id="etf-tabs">
-      <button type="button" data-tab="src" class="on">同源 ETF 汇总</button>
-      <button type="button" data-tab="hld" title="被买成上市公司十大股东">被买成十大股东</button>
+      <button type="button" data-tab="src" class="on">同源 ETF 分析</button>
       <button type="button" data-tab="sharpe">按夏普/收益率选 ETF</button>
+      <button type="button" data-tab="hld" title="被买成上市公司十大股东">被买成十大股东</button>
     </div>
     <div class="frow" id="frow-main">
       <div class="fgroup" id="fg-cat">
@@ -314,6 +326,7 @@ details.descfold b{color:var(--ink)}
   <div class="tblwrap" id="main-wrap">
     <table id="main-tbl"><thead></thead><tbody></tbody></table>
   </div>
+  <div class="more-wrap" id="sh-more" hidden><button type="button" class="btn-more" id="sh-more-btn">显示更多（+20）</button><span class="hint" id="sh-more-info"></span></div>
   <div class="pager" id="pager"></div>
 
   <details class="descfold">
@@ -607,21 +620,21 @@ function buildMainHead(){
       '<th data-k="ret" title="区间累计收益率">区间收益</th><th data-k="n" title="参与夏普计算的有效交易日数">有效交易日</th></tr>';
     document.querySelector('#main-tbl thead').innerHTML=hs;
     var note=document.getElementById('mtx-note');
-    if(note)note.innerHTML='按所选时间范围计算：<b>夏普比率（年化）</b>=日均收益÷日收益标准差×√252（无风险利率按 0）；<b>年化收益</b>=(1+区间收益)^(252/交易日数)−1；<b>最大回撤</b>为区间累计净值最大回落（越接近 0 越好）。<b>点击 ETF 名称</b>看 K 线与十大持仓；点表头可切换排序字段。区间交易日不足 60% 的新 ETF 不参与排名。';
+    if(note)note.innerHTML='<b>夏普比率（年化）</b> = 日均收益 ÷ 日收益标准差 × √252；<b>年化收益</b> = (1+区间收益)^(252/交易日数) − 1；<b>最大回撤</b>越接近 0 越好。<b>点表头</b>切换排序，<b>点 ETF 名称</b>看 K 线与十大持仓；区间交易日不足 60% 的新 ETF 不参与排名。';
     return;
   }
   var h='';
   if(state.hld&&state.dim==='co'){
-    // 上市公司维度：名称/总市值 + 本期增减(股数/市值/占总股本%) + 7周期涨幅 + ETF持有聚合 + 行业/题材
+    // 上市公司维度：名称/总市值 + ETF合计占总股本%/ETF持股市值 + 本期增减(股数/市值/占总股本%) + 7周期涨幅 + 持有ETF/最佳排位 + 行业/题材
     h='<tr><th class="l no-sort">上市公司 / 代码</th><th data-k="mc" title="点击按总市值排序（亿元，默认降序）">总市值</th>'+
+       '<th data-k="hp" title="所有买入 ETF 合计持股占总股本比例（%）">合计占总股本%</th>'+
+       '<th data-k="hmv" title="所有买入 ETF 合计持股市值（亿元）= 持股数 × 现价">ETF持股市值</th>'+
        '<th data-k="hc" title="最新报告期较上一期持股变动合计（万股）；红增绿减">本期增减</th>'+
        '<th data-k="hcmv" title="增减股数 × 最新价（亿元）；红增绿减；本维度默认按此降序">增减市值</th>'+
        '<th data-k="hcr" title="增减股数 ÷ 公司总股本（%）；红增绿减">增减占总股本%</th>';
     DATA.periods.forEach(function(p,i){h+='<th data-k="'+i+'" title="上市公司'+p+'涨幅（本机日线收盘价计算）">'+p+'%</th>'});
     h+='<th data-k="hn" title="有多少只 ETF 把该公司买进十大股东；点击看明细">持有 ETF</th>'+
        '<th data-k="hr" title="所有买入 ETF 中最靠前的股东排位">最佳排位</th>'+
-       '<th data-k="hp" title="所有买入 ETF 合计持股占总股本比例（%）">合计占总股本%</th>'+
-       '<th data-k="hmv" title="所有买入 ETF 合计持股市值（亿元）= 持股数 × 现价">ETF持股市值</th>'+
        '<th class="l" data-k="ind" title="点击按行业排序（拼音）">行业</th>'+
        '<th class="l no-sort">题材概念</th></tr>';
   }else{
@@ -640,11 +653,11 @@ function buildMainHead(){
   var note=document.getElementById('mtx-note');
   if(note){
     if(state.hld&&state.dim==='co')
-      note.innerHTML='每行=<b>一家被 ETF 买进十大股东的上市公司</b>（默认按<b>增减市值</b>降序）；<b>点击公司名 / 持有 ETF 数</b>看买入它的 ETF 明细与历期轨迹。涨幅列为公司区间涨幅（本机日线未复权），<b>总市值 / 增减市值 / ETF持股市值</b>单位为 <b>亿元</b>，<b>本期增减</b>单位为 <b>万股</b>。';
+      note.innerHTML='每行=<b>一家被 ETF 买进十大股东的上市公司</b>（默认按<b>增减市值</b>降序）；<b>点公司名 / 持有 ETF 数</b>看明细。总市值 / 增减市值 / ETF持股市值单位 <b>亿元</b>，本期增减单位 <b>万股</b>。';
     else if(state.hld)
-      note.innerHTML='每行=<b>一只被买成上市公司十大股东的 ETF</b>（组员独立成行）；<b>点击名称</b>看同源组矩阵，<b>点击十大股东家数</b>看被买进的公司明细。涨幅列单位为 <b>%</b>，规模 / 当日单位为 <b>亿元</b>，<b>本期增减</b>单位为 <b>万股</b>。';
+      note.innerHTML='每行=<b>一只被买成上市公司十大股东的 ETF</b>；<b>点名称</b>看同源组，<b>点股东家数</b>看公司明细。涨幅 / 规模 / 当日单位 <b>%、亿元</b>，本期增减单位 <b>万股</b>。';
     else
-      note.innerHTML='每组显示该周期涨幅最高的组长；<b>点击名称</b>展开同源组全部 ETF 的多周期矩阵。涨幅列单位为 <b>%</b>，<b>规模 / 当日</b>单位为 <b>亿元</b>。';
+      note.innerHTML='每组显示该周期涨幅最高的组长；<b>点名称</b>展开同源组全部 ETF。涨幅 / 规模 / 当日单位 <b>%、亿元</b>。';
   }
 }
 
@@ -839,7 +852,7 @@ function syncHpCtrl(){
 }
 
 
-// ===== 三个标签页：同源 ETF / 被买成十大股东 / 按夏普收益率选 ETF =====
+// ===== 三个标签页：同源 ETF 分析 / 按夏普收益率选 ETF / 被买成十大股东 =====
 function applyTabUI(){
   var t=state.tab;
   document.querySelectorAll('#etf-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
@@ -847,6 +860,12 @@ function applyTabUI(){
   document.getElementById('dimrow').hidden=(t!=='hld');
   document.getElementById('sh-row').hidden=(t!=='sharpe');
   document.getElementById('pager').style.display=(t==='sharpe')?'none':'';
+  document.getElementById('main-tbl').classList.toggle('sh-frz',t==='sharpe');
+  if(t!=='sharpe'){var mw=document.getElementById('sh-more');if(mw)mw.hidden=true}
+  // 筛选框：夏普页移到「查询排名」之后，其余标签页放回筛选区末尾
+  var fq=document.getElementById('fg-q');
+  if(t==='sharpe')document.getElementById('sh-row').appendChild(fq);
+  else document.getElementById('frow-main').appendChild(fq);
   var q=document.getElementById('q');
   q.placeholder=t==='sharpe'?'代码 / 名称 / 归属 / 类别':
     (t==='hld'?(state.dim==='co'?'公司 / 代码 / 行业 / 题材 / ETF':'代码 / 名称 / 上市公司'):'代码 / 名称 / 归属');
@@ -1015,6 +1034,7 @@ function shRun(force){
     if(SH.rows&&SH.key===key&&!force){renderSharpe();return}
     SH.loading=true;SH.err=null;
     stat.textContent='正在加载 ETF 区间数据并计算「'+SHM[state.metric]+'」排名…';
+    var mw=document.getElementById('sh-more');if(mw)mw.hidden=true;
     document.querySelector('#main-tbl tbody').innerHTML='<tr><td colspan="15" class="sh-empty">指标计算中…</td></tr>';
     document.getElementById('pager').style.display='none';
     return shCompute(s,e).then(function(rows){
@@ -1061,7 +1081,10 @@ function renderSharpe(){
   var topEl=document.getElementById('topn');
   var topn=parseInt(topEl.value,10);if(!topn||topn<1)topn=20;if(topn>500)topn=500;
   state.topN=topn;
-  var shown=filtered.slice(0,topn);
+  // 条件 / 指标 / 前 N 变化时回到默认前 N；排序只重排不收起
+  var sig=[SH.key,state.metric,topn,state.minMc||0,state.minAmt||0,(state.q||'').trim(),Object.keys(state.cats).filter(function(k){return state.cats[k]}).join('')].join('|');
+  if(sig!==SH.moreSig){SH.moreSig=sig;SH.more=0}
+  var shown=filtered.slice(0,topn+(SH.more||0));
   SH.matched=filtered.length;SH.shown=shown.length;
   var conds=[];
   if(mc0>0)conds.push('规模≥'+(+mc0)+'亿');
@@ -1071,9 +1094,9 @@ function renderSharpe(){
   var pos=filtered.length?filtered.filter(function(r){return r.ret>0}).length/filtered.length*100:null;
   var label=SHKEY[key]||key;
   var s1=ri+' · 有效样本 <b>'+SH.rows.length+'</b> 只 · 符合当前筛选 <b>'+filtered.length+'</b> 只'+(conds.length?'（'+conds.join(' · ')+'）':'')+
-    ' · 按「<b>'+label+'</b>」'+(asc?'升序':'降序')+' · 显示前 <b>'+shown.length+'</b> 名 · 夏普中位 <b>'+(med==null?'—':med.toFixed(2))+'</b> · 正收益 <b>'+(pos==null?'—':pos.toFixed(1)+'%')+'</b>';
+    ' · 按「<b>'+label+'</b>」'+(asc?'升序':'降序')+' · 已显示 <b>'+shown.length+'</b> / <b>'+filtered.length+'</b> 只 · 夏普中位 <b>'+(med==null?'—':med.toFixed(2))+'</b> · 正收益 <b>'+(pos==null?'—':pos.toFixed(1)+'%')+'</b>';
   if(q)s1+=' · 筛选「<b>'+esc(state.q.trim())+'</b>」命中 <b>'+filtered.length+'</b> 只';
-  var s2=d[SH.s]+' ~ '+d[SH.e]+' · 有效 '+SH.rows.length+' 只 · 筛选后 '+filtered.length+' 只 · 前 '+shown.length+' 名';
+  var s2=d[SH.s]+' ~ '+d[SH.e]+' · 已显示 '+shown.length+' / '+filtered.length+' 只 · 按「'+label+'」'+(asc?'升序':'降序');
   document.getElementById('stat').innerHTML='<span class="sd">'+s1+'</span><span class="sm">'+s2+'</span>';
   var tb=document.querySelector('#main-tbl tbody'),html='';
   shown.forEach(function(r,i){
@@ -1091,6 +1114,16 @@ function renderSharpe(){
   });
   if(!shown.length)html='<tr><td colspan="15" class="sh-empty">没有符合条件的 ETF（可调整类别 / 规模 / 当日 / 筛选条件）</td></tr>';
   tb.innerHTML=html;
+  var moreEl=document.getElementById('sh-more');
+  if(moreEl){
+    var rest=filtered.length-shown.length;
+    moreEl.hidden=!filtered.length;
+    var mbtn=document.getElementById('sh-more-btn'),minfo=document.getElementById('sh-more-info');
+    if(mbtn&&minfo){
+      mbtn.hidden=!(rest>0);
+      minfo.textContent=rest>0?('已显示 '+shown.length+' / '+filtered.length+' 只'):('已显示全部 '+filtered.length+' 只');
+    }
+  }
   document.querySelectorAll('#main-tbl th[data-k]').forEach(function(th){
     var on=th.dataset.k===key;
     th.classList.toggle('sorted',on);
@@ -1224,14 +1257,14 @@ function renderCo(list,raw,total){
     var thMore=(co.th||[]).length>3?'<span class="hint" title="'+esc((co.th||[]).join(' / '))+'">+'+((co.th||[]).length-3)+'</span>':'';
     html+='<tr><td class="l nmcell"><span class="nm" data-co="'+co.c+'">'+esc(co.n)+'</span><div class="code">'+co.c+(co.mkt?' · '+co.mkt.toUpperCase():'')+'</div></td>';
     html+='<td title="总市值 '+(co.mc!=null?co.mc.toFixed(2):'—')+' 亿元">'+fmty(co.mc)+'</td>'+
+          '<td>'+(co.hp>0?co.hp.toFixed(2):'<span class="flat">—</span>')+'</td>'+
+          '<td title="合计持股市值 '+(co.hmv!=null?co.hmv.toFixed(2):'—')+' 亿元">'+fmty(co.hmv)+'</td>'+
           '<td title="最新报告期较上一期持股变动合计 '+(co.hc!=null?co.hc.toFixed(1)+' 万股':'—')+'">'+fmtChgWanCell(co.hc)+'</td>'+
           '<td title="增减市值 '+(co.hcmv!=null?co.hcmv.toFixed(2)+' 亿元':'—')+' = 增减股数 × 最新价">'+fmtSignedYi(co.hcmv)+'</td>'+
           '<td title="增减占总股本 '+(co.hcr!=null?co.hcr.toFixed(2)+'%':'—')+'">'+fmtSignedPct(co.hcr)+'</td>';
     co.chg.forEach(function(v){html+='<td>'+fmt(v)+'</td>'});
     html+='<td><span class="hldbtn" data-co="'+co.c+'" title="点击查看持有它的 ETF 明细">'+co.hn+' 只 ›</span></td>'+
           '<td>'+(co.hr!=null?'<span class="hld-rank'+(co.hr<=3?' top3':'')+'">第'+co.hr+'</span>':'<span class="flat">—</span>')+'</td>'+
-          '<td>'+(co.hp>0?co.hp.toFixed(2):'<span class="flat">—</span>')+'</td>'+
-          '<td title="合计持股市值 '+(co.hmv!=null?co.hmv.toFixed(2):'—')+' 亿元">'+fmty(co.hmv)+'</td>'+
           '<td class="l" title="行业：'+esc(co.ind||'')+'">'+(co.ind?esc(co.ind):'<span class="flat">—</span>')+'</td>'+
           '<td class="l th-cell" title="题材：'+esc((co.th||[]).join(' / '))+'">'+(th||'<span class="flat">—</span>')+thMore+'</td></tr>';
   });
@@ -1530,21 +1563,20 @@ function bindK(){
 }
 function buildDesc(){
   document.getElementById('desc-body').innerHTML=
-   '<div class="nl"><b>① 覆盖范围</b>：全市场 '+DATA.n+' 只 ETF（<b>股票型</b>按 宽基 / 行业 / 策略，另加 <b>跨境</b> / <b>商品</b> / <b>债券</b> 三类；<b>货币型 ETF 不纳入</b>——净值几乎恒定、涨跌无分析意义），数据日 <b>'+DATA.date+'</b>。新上市无 K 线的 ETF 涨幅照常有值，仅 K 线图显示「无本地日线」。</div>'+
-   '<div class="nl"><b>② 涨幅口径</b>：当日 / 5 / 10 / 20 / 60 / 120 / 250 日，均为<b>交易日回溯</b>（东财口径，非自然日）。250 日为约一年，颜色遵循 <span class="up">红涨</span> / <span class="dn">绿跌</span>。</div>'+
-   '<div class="nl"><b>③ 同源分组 · 行业与策略</b>：以前十大持仓重合只数判定，采用<b>贪心星型</b>——按当前周期涨幅从高到低，取最高者为组长，把与之重合达标的 ETF 收入同组，每只只属一组。档位可在「宽松 ≥3 / 标准 ≥5 / 严格 ≥7」切换，<b>默认 ≥5</b>；卫星之间不一定两两达标（星型本质）。<b>成组附加约束：仅「同类别 + 同归属主题」的 ETF 才允许互相收编</b>（宽基不参与跨类收编），避免通信组长把消费电子 / 云计算 / 宽基等不同归属的 ETF 吸进同一组。尚无季报十大持仓的 ETF（基金合同生效不足 2 个月可免披当期季报，如 158037 机器人ETF博时 2026-09-30 成立、首份季报为 2026 四季报，2027-01 下旬披露）暂不参与同源判定，同源列显示「待披露」，首份季报披露后自动纳入；抓取时若最新季报缺失会自动回退沿用上一季度已披露持仓。</div>'+
-   '<div class="nl"><b>④ 同源分组 · 宽基 / 跨境 / 商品 / 债券</b>：<b>恒定按「归属」（跟踪指数 / 品种名）分组</b>，不受同源档位影响，组长取该归属当前周期涨幅最高者。宽基按指数名（如创业板指、沪深300、中证A500）；跨境 247 只按跟踪指数名（恒生科技、纳斯达克100、中证港股通互联网…）；商品按品种（黄金 / 豆粕 / 能源化工 / 有色期货）；债券按品种（科创债 / 信用债 / 国债 / 30年国债 / 地方债 / 国开债 / 可转债…）。宽基之间天然共享权重股、跨境 / 商品 / 债券与 A 股行业持仓天然对不上，按持仓重合会产生伪同源或永远成不了组，故改用指数名 / 品种名这一更严格的同源定义。</div>'+
-   '<div class="nl"><b>⑤ 组长、排序与筛选</b>：每组默认显示<b>当日涨幅最高者</b>（即“组长”），其余成员收进该组、不在主表单列，点名称即可展开。主表默认按当日涨幅排序；要看 5 / 10 / 20 / 60 / 120 / 250 日排序，直接<b>点对应表头涨幅列</b>即可（再点切换升 / 降序）。主表表头可点击排序：7 档涨幅列、<b>规模</b>、<b>当日</b>（默认降序，再点切升序；规模/当日缺值恒排末尾）、<b>类别</b>（按 宽基 → 行业 → 策略 → 跨境 → 商品 → 债券 顺序，默认升序）、<b>归属</b> / <b>跟踪指数</b>（按拼音升序，空值恒排末尾）；同归属内再按当前周期涨幅降序。表头 <b>↓</b>=降序 / <b>↑</b>=升序，与矩阵内 <span class="crown">▲</span>（该档最高）区分。筛选框可按<b>代码 / 名称 / 归属 / 跟踪指数</b>模糊匹配（不区分大小写）：命中组内任一成员即显示该组<b>组长行</b>（如输入「半导体」列出归属为半导体芯片的各组，输入「159994」定位到通信ETF华夏所在组）。点击名称展开同源组<b>多周期矩阵</b>（<b>默认按当日降序</b>，与主表周期无关，点列头可切任意周期排序），<span class="crown">▲</span> 标出该周期同源组最高者。表格中涨幅单元格不重复写 %，<b>表头已统一标明单位为 %</b>。</div>'+
-   '<div class="nl"><b>⑤-附 统计行释义</b>：统计行「选中 N 只 · 归并成 M 组 · 当前按「X」涨幅选组长」= 当前分类复选框选中的 ETF 总数、按同源规则合并后的组数（主表每组 1 行）、以及当前用于选组长与排序的周期；输入筛选后追加「命中 K 只 · 分布在 G 组（仅列各组组长行）」。组内成员明细请点组长行的名称或「N 只 ›」查看。<b>分页</b>：主表默认每页 20 组，分页条可切 20 / 50 / 100 / 全部（每页 N 组）；表头排序与筛选均作用于<b>全部分组</b>，先完整排序、过滤后再分页显示，翻页不改变全局名次，重新排序后自动回到第 1 页。</div>'+
-   '<div class="nl"><b>⑥ 详情浮层</b>：点任一 ETF 名称可看 K 线（1 月 / 3 月 / 半年 / 1 年，<b>默认 3 个月</b>）与十大持仓。K 线为不复权日线，红涨绿跌，<b>高清渲染</b>，叠加 <b>MA5 / MA10 / MA20 / MA60 / MA120 / MA250</b> 均线（图例显示数值，悬停时随光标所在交易日更新）；鼠标移入显示十字线与开/高/低/收/涨跌幅浮窗，图上可<b>拖拽平移、滚轮缩放</b>，下方蓝色窗口可拖动平移、拉两端缩放。持仓来自基金最新披露季报，<b>与同源组其他 ETF 共同持有的股票黄色高亮</b>并标注共有只数。</div>'+
-   '<div class="nl"><b>⑦ 数据来源</b>：股票型 ETF 的涨幅、分类、规模与当日成交取东财口径 ETF 排名包；<b>跨境 / 商品 / 债券</b> 三类的数量与名单取东财行情中心板块（跨境 247）+ 天天基金分类（债券 53、商品 17），涨幅与 K 线取本机通达信日线（缺失的新代码 526xxx 等用腾讯日 K 补齐），成交额取本机日线 amount，<b>规模 = 总份额 × 收盘价</b>（腾讯总市值 × 收盘价 / 现价）；持仓取东财最新季报十大持仓（跨境 QDII 明细含美股代码如 NVDA、港股 5 位代码；商品 / 债券 ETF 季报不持股票，同源列显示「单只」、详情页提示无股票持仓）；跟踪指数取东财基金档案；数据仅供参考，不构成投资建议。</div>'+
-   '<div class="nl"><b>⑧ 跟踪指数</b>：主表与同源矩阵末列为各 ETF 基金合同约定的<b>标的指数</b>（东财基金档案 INDEXNAME，悬停可见指数代码）。同属一个主题但标的指数不同（如机器人分「国证机器人产业指数」与「中证机器人指数」，通信分「中证5G通信主题指数」「中证全指通信设备指数」「国证通信指数」等），底层权重股差异大、前十大持仓重合天然偏低，是同源分为多行的根本原因；可结合该列与矩阵判断两只 ETF 是否真正同源。</div>'+
-   '<div class="nl"><b>⑩ 筛选条件（分类 / 规模 / 当日 / 关键词）</b>：<b>分类复选框、规模下限「≥1~10 亿」、当日下限「≥0.2~10 亿」</b>均为<b>选池条件</b>——先过滤出符合条件的 ETF 池，再在池内做同源分组与选组长，因此调整阈值会同时改变选中只数、分组数与组长；缺值（无成交数据等）视为不满足下限；两项下拉最上方均有「不限」，全选不限即恢复全市场。默认 <b>规模 ≥1 亿、当日 ≥0.5 亿</b>（东财 mcap / amt 口径，单位亿元；当日档位 不限 / ≥0.2~2 亿（含 0.2/0.3/0.4/0.5/0.8/1/1.5/2）/ ≥3~10 亿逐亿）。关键词筛选（代码 / 名称 / 归属 / 跟踪指数）只决定显示哪些组长行，不改变分组本身。</div>'+
-   '<div class="nl"><b>⑨ 规模与当日</b>：主表与同源矩阵在名称列后新增两列，<b>单位均为亿元</b>（单位写在表上方说明，不写在列名与单元格里）。<b>规模</b>取东财总市值口径（份额 × 最新价，日频估算，非基金季报净资产）；<b>当日</b>为东财当日成交额；均取自 ETF 排名包 <code>mcap</code> / <code>amt</code> 字段，缺值显示「—」并恒排末尾；两列与涨跌幅列同样可点表头排序（首次点击降序）。</div>'+
-   '<div class="nl"><b>⑪ 跨境 / 商品 / 债券三类说明</b>：<b>跨境 247 只</b>（纳指、标普500、恒生科技、中概互联、港股通系列、日经225、德国 / 法国 / 沙特 / 巴西 / 美国50 / 道琼斯、中韩半导体等，东财行情中心「跨境型 ETF」板块）、<b>商品 17 只</b>（黄金 / 上海金 14 只、豆粕、能源化工、有色期货）、<b>债券 53 只</b>（科创债、信用债、公司债、国债、30年国债、十年国债、地方债、国开债、政金债、城投债、短融、可转债）。这三类的「归属」= 跟踪指数基名（跨境）或品种名（商品 / 债券），类别与同源组均<b>不区分境内外</b>——跨境 ETF 的十大持仓是美股 / 港股，与 A 股同类主题 ETF 的持仓天然对不上，不会混进同一同源组；同源档位（≥3/5/7 只）仍只作用于行业与策略。</div>'+
-   '<div class="nl"><b>⑫ 十大股东模式（「被买成十大股东」标签页）</b>：切到该标签页后主表保留原有全部列，末尾追加 4 列——<b>十大股东</b>（该 ETF 被买进多少家上市公司的十大股东，点数字看明细）、<b>最佳排位</b>（进入各公司中最靠前名次，前 3 名红底）、<b>最高占比%</b>（各公司中<b>占总股本</b>比例最高者）、<b>本期增减</b>（最新报告期较上一期的持股变动合计，<span class="up">红增</span> / <span class="dn">绿减</span>）。可点这 4 列列头排序。<b>口径</b>：数据取东财 F10 <b>十大股东</b>（非十大流通股东），比例字段 <code>HOLD_NUM_RATIO</code> = <b>占总股本比例</b>；扫描全市场 6021 只股票，凡十大股东名单含「交易型开放式指数证券投资基金 / ETF」者，用同股票机构持股明细 <code>FUND_CODE</code> 与股东全称归一匹配回本页 ETF。<b>变化轨迹</b>：点明细里公司行末「N 期 ›」展开该 ETF 在该公司的历期十大股东记录（报告期 / 排位 / 占总股本 / 持股数 / 较上期增减），最多 10 期。<b>重要提示</b>：指数 ETF 持股变动多来自<b>指数调权与份额申赎</b>，非主动增减持；<b>掉出前十的期次不披露持股数</b>，轨迹会有断点，不能据此推断卖出量；新进股东的变动额仅为可比口径。</div>'+
-   '<div class="nl"><b>⑬ 按上市公司维度</b>：在「被买成十大股东」标签页内，维度切换选「按上市公司」（占比筛选紧随其后），主表改为<b>一家公司一行</b>（全市场 1162 家有 ETF 进入十大股东），列为<b>总市值、本期增减（股数）、增减市值、增减占总股本%、当日 / 5 / 10 / 20 / 60 / 120 / 250 日涨幅、持有 ETF 数、最佳排位、合计占总股本%、ETF 持股市值、行业、题材概念</b>。<b>默认按「增减市值」降序排序</b>（点列头可改按本期增减股数 / 增减占总股本% / 各周期涨幅等排序）；按 ETF 维度仍默认当日涨幅降序。<b>增减市值</b> = 本期增减股数 × 最新价（亿元）；<b>增减占总股本%</b> = 本期增减股数 ÷ 公司总股本（%），即与合计持股占总股本同一口径的变动比例。<b>「占比」筛选</b>（仅本维度生效，其余维度置灰）：按 ETF 合计持股占总股本筛选，档位 不限 / ≥1%~≥10%，<b>默认 ≥5%</b>（当前池内满足 ≥5% 的约 31 家，≥3% 约 124 家，≥1% 约 594 家）。公司涨幅由本机日线收盘价计算（<b>未复权</b>，仅作区间涨跌参考，与 ETF 涨幅口径不完全相同）；<b>ETF 持股市值 = 报告期持股数 × 最新价</b>，因比例口径为占总股本，它与「持股市值 ÷ 总市值」是同一数值，故只列「合计占总股本%」一个。<b>筛选框</b>在此维度同时认公司名 / 代码 / 行业 / 题材 / ETF 名，点公司名弹出<b>持有它的 ETF 明细</b>（排位 / 占总股本 / 持股数 / 市值 / 增减 / 轨迹）。上方仅<b>类别</b>筛选作用于买入的 ETF；<b>规模 / 当日</b>与本维度不生效的<b>同源档位</b>一样置灰禁用。</div>'+
-   '<div class="nl"><b>⑭ 三个标签页</b>：<b>① 同源 ETF 汇总</b>——类别 / 同源档位 / 规模 / 当日 / 筛选，按同源分组显示组长，点名称看组矩阵；<b>② 被买成十大股东</b>——类别 / 规模 / 当日 / 筛选 + 按 ETF｜按上市公司 + 占比，展示被 ETF 买成上市公司十大股东的 ETF 或其公司维度；<b>③ 按夏普/收益率选 ETF</b>——保留类别 / 规模 / 当日 / 筛选，另加排序指标（默认夏普比率年化，可选区间收益率 / 年化收益率 / 最大回撤小优先）、排名前 N（默认 20）与时间范围（近1月/3月/6月、今年、近2~10年、近15/20年及自定义日期）；指标基于本机通达信 ETF 日线（未复权，2015 起）按所选区间计算：夏普=日均收益÷日收益标准差×√252（无风险利率按 0），年化收益=(1+区间收益)^(252/交易日数)−1，最大回撤为区间累计净值最大回落；区间交易日不足 60% 的新 ETF 不参与排名；点表头可切换排序字段，点 ETF 名称看 K 线与十大持仓。</div>';
+   '<div class="dsec">一、数据范围</div>'+
+   '<div class="nl">全市场 <b>'+DATA.n+' 只</b> ETF（数据日 <b>'+DATA.date+'</b>）：股票型按 <b>宽基 / 行业 / 策略</b>，另加 <b>跨境 247 只</b>（纳指、标普500、恒生科技、港股通系列、日经225、中韩半导体等，东财跨境板块）、<b>商品 17 只</b>（黄金 / 上海金 14 只及豆粕、能源化工、有色期货）、<b>债券 53 只</b>（科创债、信用债、国债、30年国债、地方债、国开债、可转债等）；<b>货币型不纳入</b>（净值几乎恒定，无分析意义）。</div>'+
+   '<div class="nl"><b>涨幅口径</b>：当日 / 5 / 10 / 20 / 60 / 120 / 250 日为<b>交易日回溯</b>（非自然日），<span class="up">红涨</span> / <span class="dn">绿跌</span>。股票型取东财排名包（全称重）；跨境 / 商品 / 债券按本机通达信日线（未复权）计算，缺失的新代码（526xxx 等）用腾讯日 K 补齐。主表与矩阵的涨幅列单位均为 <b>%</b>。</div>'+
+   '<div class="dsec">二、同源分组</div>'+
+   '<div class="nl"><b>行业 / 策略</b>：按<b>前十大持仓重合只数</b>判定，<b>贪心星型</b>分组——当前周期涨幅从高到低取最高者为组长，把与之重合达标的 ETF 收进同组，每只只属一组；档位 宽松≥3 / 标准≥5 / 严格≥7，<b>默认 ≥5</b>。约束：仅「同类别 + 同归属」才允许互相收编，避免跨主题误并。尚无季报持仓的（合同生效不足 2 个月可免披当期季报，如 158037 机器人ETF博时，首份季报 2026 四季报）显示「待披露」，披露后自动纳入；抓取时最新季报缺失自动回退上一季度。</div>'+
+   '<div class="nl"><b>宽基 / 跨境 / 商品 / 债券</b>：<b>恒定按「归属」（跟踪指数 / 品种名）分组</b>，不受档位影响，组长取该归属当前周期涨幅最高者（宽基指数、恒生科技、科创债、黄金…）。宽基天然共享权重股，跨境 / 商品 / 债券持仓与 A 股行业对不上，按持仓重合会成伪同源，故改用指数名 / 品种名。<b>跟踪指数</b>列为基金合同约定的标的指数（悬停见指数代码）；同主题但标的指数不同（如机器人分国证 vs 中证）是同源分为多行的根本原因。</div>'+
+   '<div class="dsec">三、三个标签页</div>'+
+   '<div class="nl"><b>① 同源 ETF 分析</b>：筛选项 = 类别 / 同源档位 / 规模 / 当日 / 筛选。每组一行显示该周期涨幅最高的组长（默认按当日）；<b>点名称</b>展开同源组全部成员的多周期矩阵（默认当日降序，点列头切周期，<span class="crown">▲</span>=该档最高）。</div>'+
+   '<div class="nl"><b>② 按夏普 / 收益率选 ETF</b>：筛选项 = 类别 / 规模 / 当日 / 排序指标 / 排名前 N（默认 20）/ 时间范围（近1月、3月、6月、今年 2026/1/1 起、近2年 2025/1/1 起…近20年 2007/1/1 起及自定义日期）/ 查询排名 / 筛选；默认显示前 N 名，表下方「显示更多」每次 +20。排序指标可选 夏普比率（年化，默认）/ 区间收益率 / 年化收益率 / 最大回撤（小优先），点表头可换字段。<b>口径</b>：夏普比率（年化）= 日均收益 ÷ 日收益标准差 × √252（无风险利率按 0，剔除 |r|>30% 的异常日）；年化收益 = (1+区间收益)^(252/交易日数) − 1；最大回撤为区间累计净值最大回落（给出峰值日 / 谷底日，越接近 0 越好）；区间交易日不足 60%（且不少于 20 个）的新 ETF 不参与排名。数据取本机 vipdoc 日线（2015 起，未复权），2026 新上市 18 只（581xxx / 526xxx）用腾讯日 K 补齐。</div>'+
+   '<div class="nl"><b>③ 被买成十大股东</b>：筛选项 = 类别 / 规模 / 当日 / 筛选 +「按 ETF｜按上市公司」+ 占比（仅按上市公司生效，默认 ≥5%）。<b>口径</b>：东财 F10 十大股东（非十大流通股东），比例 <code>HOLD_NUM_RATIO</code> = <b>占总股本</b>；扫描全市场 6021 只股票，凡十大股东名单含 ETF 者，按机构持股明细 <code>FUND_CODE</code> 与股东全称归回 ETF。<b>按 ETF</b>：每行一只被买成十大股东的 ETF，追加 十大股东（家数，点数字看公司明细）/ 最佳排位（前 3 红底）/ 最高占比% / 本期增减（万股），可点列头排序；明细里「N 期 ›」展开历期轨迹（最多 10 期，掉出前十的期次不披露持股数，轨迹有断点；指数 ETF 变动多来自调权与申赎，非主动增减持）。<b>按上市公司</b>：每家一行，列为 总市值 / 合计占总股本% / ETF持股市值 / 本期增减（万股）/ 增减市值 / 增减占总股本% / 七档涨幅 / 持有 ETF / 最佳排位 / 行业 / 题材概念，默认按<b>增减市值</b>降序；增减市值 = 增减股数 × 最新价（亿元），增减占总股本% = 增减股数 ÷ 总股本，ETF持股市值 = 报告期持股数 × 最新价；公司涨幅按本机日线（未复权）。此维度下 规模 / 当日 与同源档位一样置灰禁用；筛选框同时认公司名 / 代码 / 行业 / 题材 / ETF 名。</div>'+
+   '<div class="dsec">四、筛选、排序与交互</div>'+
+   '<div class="nl"><b>选池条件</b>：类别复选框、规模 不限 / ≥1~10 亿、当日 不限 / ≥0.2~2（含 0.2/0.3/0.4/0.5/0.8/1/1.5/2）/ ≥3~10 亿 逐亿——先过滤 ETF 池，再在池内分组选组长，因此阈值会改变选中只数、组数与组长；缺值视为不满足下限。<b>默认 规模≥1 亿、当日≥0.5 亿</b>，两项最上方「不限」可恢复全市场。筛选框按 代码 / 名称 / 归属 / 跟踪指数 模糊匹配（不区分大小写），只决定显示哪些行、不改分组。</div>'+
+   '<div class="nl"><b>排序与分页</b>：点表头切换字段——涨幅 / 规模 / 当日等数值列默认降序，类别 / 归属 / 跟踪指数 / 行业等文本列默认升序，缺值恒排末尾；表头 <b>↓</b> 降序、<b>↑</b> 升序，与矩阵 <span class="crown">▲</span> 区分。主表默认每页 20 组，可切 20 / 50 / 100 / 全部；排序与筛选覆盖全部后再分页，翻页不改变全局名次。<b>统计行</b>「选中 N 只（全市场 1718 只）· 归并成 G 组 · 当前按「X」涨幅选组长」= 池内只数、归并组数、选组长所用周期，输入关键词后追加「命中 K 只 · 分布在 G 组」。</div>'+
+   '<div class="nl"><b>详情与来源</b>：点 ETF 名称看 K 线（1 月 / 3 月 / 半年 / 1 年，默认 3 个月；不复权，支持拖拽平移、滚轮缩放、下方蓝窗平移缩放）与十大持仓（最新季报，同源组共有股票黄色高亮），K 线叠加 MA5 / 10 / 20 / 60 / 120 / 250 均线，悬停显示开高低收与均线数值。规模 = 总份额 × 最新价（东财总市值口径，亿元），当日 = 东财成交额（亿元）；跨境 / 商品 / 债券规模 = 腾讯总市值 × 收盘价 / 现价，成交额取本机日线 amount；跟踪指数取东财基金档案。数据仅供参考，不构成投资建议。</div>';
 }
 
 function bind(){
@@ -1617,6 +1649,9 @@ function bind(){
   });
   document.getElementById('sh-go').addEventListener('click',function(){
     if(state.tab==='sharpe'){SH.sortK='';SH.sortAsc=false;shRun(true);}
+  });
+  document.getElementById('sh-more-btn').addEventListener('click',function(){
+    if(state.tab==='sharpe'&&SH.rows){SH.more=(SH.more||0)+20;renderSharpe();}
   });
   document.querySelector('#main-tbl tbody').addEventListener('click',function(ev){
     var n=ev.target.closest('[data-hld]');

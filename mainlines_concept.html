@@ -84,10 +84,10 @@
     <div class="section-title">ETF 分析</div>
     <a class="report-card" href="etf_analysis.html" id="etf-card-link">
       <div class="card-header">
-        <span class="date-text">全市场 ETF · 涨幅与十大股东<span class="reddot" id="etf-reddot" title="ETF 数据有更新，未查看"></span></span>
+        <span class="date-text">全市场 ETF · 同源 / 夏普 / 十大股东<span class="reddot" id="etf-reddot" title="ETF 数据有更新，未查看"></span></span>
         <span class="arrow">&#8599;</span>
       </div>
-      <div class="summary" id="etf-card-sum">1718 只全市场 ETF，按类别/归属/同源/期间分析<br><span class="feat">十大股东</span>：查哪些 ETF 被买成上市公司十大股东，可按 ETF / 按上市公司看持股占比、本期增减与历期轨迹（占总股本口径）</div>
+      <div class="summary" id="etf-card-sum">1718 只 ETF：同源分组涨幅 · 按夏普/收益率排名 · 被买成上市公司十大股东</div>
     </a>
   </div>
 
@@ -203,7 +203,7 @@ var _hmt = _hmt || [];
       var link=document.getElementById('etf-card-link');
       if(link && m.builtAt){ link.href='etf_analysis.html?v='+encodeURIComponent(m.builtAt); }
       var sum=document.getElementById('etf-card-sum');
-      if(sum && m.n && m.date){ sum.innerHTML=m.n+' 只全市场 ETF，按类别/归属/同源/期间分析<br><span class="feat">十大股东</span>：查哪些 ETF 被买成上市公司十大股东，可按 ETF / 按上市公司看持股占比、本期增减与历期轨迹（占总股本口径）'; }
+      if(sum && m.n && m.date){ sum.innerHTML=m.n+' 只 ETF：同源分组涨幅 · 按夏普/收益率排名 · 被买成上市公司十大股东'; }
       if(!m.date) return;
       var lv=localStorage.getItem('etf_analysis_lastviewed');
       if(lv!==m.date){
