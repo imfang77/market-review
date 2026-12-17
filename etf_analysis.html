@@ -16,6 +16,8 @@ body{margin:0;font:13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
 .frow{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
 .fgroup{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.fgroup.dim{opacity:.45}
+.fgroup.dim select{background:#f3f4f6;color:#9ca3af;cursor:not-allowed}
 .fgroup .lb{font-weight:600;font-size:12px;color:#374151;white-space:nowrap}
 .fgroup .opts{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
 .fgroup .opts label{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
@@ -122,6 +124,13 @@ details.descfold b{color:var(--ink)}
 .sw-toggle{display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;font-weight:600;color:#374151;padding:4px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;user-select:none}
 .sw-toggle input{margin:0;cursor:pointer}
 .sw-toggle.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dim-sw{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.dim-sw button{border:0;background:#fff;color:#6b7280;font-size:12px;padding:4px 9px;cursor:pointer;font-weight:600;white-space:nowrap}
+.dim-sw button.on{background:var(--accent);color:#fff}
+.dim-sw.disabled{opacity:.45;pointer-events:none}
+.th-cell{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tagco{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;background:#eef2ff;color:#4338ca;margin-right:3px}
+.co-row-focus{background:#fffbeb}
 .sec-t{font-weight:600;font-size:13px;margin:14px 0 6px;padding-left:8px;border-left:3px solid var(--accent)}
 .hint{color:var(--sub);font-size:11px}
 @media(max-width:720px){#cat-opts{flex:1;flex-wrap:nowrap;white-space:nowrap;gap:6px;justify-content:space-between}.fgroup:has(#cat-opts){flex:1 1 100%;white-space:nowrap}#cat-opts label{gap:4px}#cat-opts input{margin:0}.wrap{padding:12px 10px 40px}.header{padding:10px 12px}.header h1{font-size:15px}.frow{gap:7px 12px}.fgroup{gap:5px}.fgroup input.search{width:126px}th,td{padding:5px 6px}#main-tbl th:first-child,#main-tbl td:first-child{min-width:112px;max-width:140px}.nmcell .nm{max-width:132px}.stat{font-size:11px;white-space:normal;overflow-x:visible;line-height:1.75}.stat .sd{display:none}.stat .sm{display:inline}
@@ -212,9 +221,10 @@ details.descfold b{color:var(--ink)}
         <span class="lb">筛选</span>
         <input class="search" id="q" type="search" autocomplete="off" placeholder="代码 / 名称 / 归属">
       </div>
-      <div class="fgroup">
+      <div class="fgroup" id="fg-hld">
         <label class="sw-toggle" id="hld-toggle"><input type="checkbox" id="hld-mode"> 十大股东</label>
-        <span class="hint" id="hld-hint" title="打开后主表追加：进入十大股东的公司家数、最佳排位、占总股本比例（最高）、本期持股变动；点家数看明细">◇ 被买成上市公司十大股东</span>
+        <span class="dim-sw disabled" id="dim-sw"><button type="button" data-dim="etf" class="on">按 ETF</button><button type="button" data-dim="co">按上市公司</button></span>
+        <span class="hint" id="hld-hint" title="打开后可按 ETF 或被持有的上市公司两种维度查看；十大股东口径，占比为占总股本">◇ 被买成上市公司十大股东</span>
       </div>
     </div>
     <div class="stat" id="stat">加载中…</div>
@@ -296,9 +306,24 @@ details.descfold b{color:var(--ink)}
   </div>
 </div>
 
+<div class="mask" id="mask-co">
+  <div class="modal" style="max-width:1080px">
+    <div class="mhd">
+      <h2 id="co-title">上市公司 · 持有它的 ETF</h2>
+      <input class="search" id="co-search" placeholder="搜索 ETF 代码/名称/类别">
+      <button class="x" data-close="mask-co">&#10005;</button>
+    </div>
+    <div class="mbd">
+      <div class="matrix-note" id="co-sub"></div>
+      <div class="tblwrap" style="max-height:70vh"><table class="hld-tbl" id="co-tbl"><thead></thead><tbody></tbody></table></div>
+      <div class="matrix-note" style="margin-top:8px" id="co-foot"></div>
+    </div>
+  </div>
+</div>
+
 <script>
-var DATA=null, HLD=null, KL={}, GROUPS=[], HLDROWS=[], LAST={byCode:null,pool:null}, state={cats:{bidx:1,theme:1,strat:1,cross:1,cmdty:1,bond:1},lvl:5,period:0,minMc:1,minAmt:0.2,sortKey:-1,sortDir:-1,q:'',hld:0};
-var mtx={members:[],sortKey:-1,sortDir:-1}, curDet=null, hldCtx=null;
+var DATA=null, HLD=null, COMP=null, KL={}, GROUPS=[], HLDROWS=[], COROWS=[], LAST={byCode:null,pool:null}, state={cats:{bidx:1,theme:1,strat:1,cross:1,cmdty:1,bond:1},lvl:5,period:0,minMc:1,minAmt:0.2,sortKey:-1,sortDir:-1,q:'',hld:0,dim:'etf'};
+var mtx={members:[],sortKey:-1,sortDir:-1}, curDet=null, hldCtx=null, coCtx=null;
 
 function fmt(v){return v==null?'<span class="flat">—</span>':(v>0?'<span class="up">+'+v.toFixed(2)+'</span>':v<0?'<span class="dn">'+v.toFixed(2)+'</span>':'<span class="flat">0.00</span>')}
 function fmty(v){return v==null?'<span class="flat">—</span>':(v>=100?v.toFixed(1):v.toFixed(2))}
@@ -339,6 +364,58 @@ function hitHld(e,q){
   if(!q)return false;
   var rs=hldRecs(e.c); if(!rs)return false;
   return rs.some(function(s){return s.code.indexOf(q)>=0||sname(s.code).toLowerCase().indexOf(q)>=0});
+}
+
+function openCo(code){
+  var co=COROWS.find(function(x){return x.c===code}); if(!co)return;
+  var rows=(co.etfs||[]).slice();
+  rows.sort(function(a,b){return (b.ratio||0)-(a.ratio||0)});
+  coCtx={co:co,rows:rows};
+  document.getElementById('co-title').textContent=co.n+'（'+code+'）· 被 ETF 买成十大股东';
+  var th=(co.th||[]).slice(0,6).join(' / ');
+  document.getElementById('co-sub').innerHTML='总市值 <b>'+(co.mc!=null?co.mc.toFixed(1):'—')+' 亿</b> · 行业 <b>'+esc(co.ind||'—')+'</b>'+(th?' · 题材 '+esc(th):'')+'。共 <b>'+co.hn+'</b> 只 ETF 把它买进十大股东，合计持股占总股本 <b>'+co.hp.toFixed(2)+'%</b>、持股市值 <b>'+co.hmv.toFixed(2)+' 亿</b>（持股数 × 现价，两者同口径）。点 ETF 名称看该基金详情与历期轨迹。';
+  document.getElementById('co-foot').innerHTML='数据来源：东财 F10 十大股东（RPT_F10_EH_HOLDERS），占总股本口径；持股市值 = 报告期持股数 × 最新价。合计占总股本% 与「持股市值 ÷ 总市值」为同一数值，故只列其一。指数 ETF 持股变动多来自指数调权与份额申赎，非主动增减持。';
+  document.getElementById('co-search').value='';
+  renderCoDetail();
+  document.getElementById('mask-co').classList.add('show');
+}
+function renderCoDetail(){
+  if(!coCtx)return;
+  var q=(document.getElementById('co-search').value||'').trim().toLowerCase();
+  var rows=coCtx.rows.filter(function(x){
+    return !q||x.f.indexOf(q)>=0||(x.n||'').toLowerCase().indexOf(q)>=0||(CATN[x.cat]||x.cat||'').toLowerCase().indexOf(q)>=0;
+  });
+  var h='<tr><th class="l no-sort">ETF 名称 / 代码</th><th class="l no-sort">类别</th><th class="num no-sort">股东排位</th><th class="num no-sort">占总股本%</th><th class="num no-sort">持股数</th><th class="num no-sort">持股市值</th><th class="num no-sort">本期增减</th><th class="num no-sort">变动幅度</th><th class="l no-sort">报告期</th><th class="l no-sort">轨迹</th></tr>';
+  var body='';
+  rows.forEach(function(x,i){
+    var rk=x.rank!=null?'<span class="hld-rank'+(x.rank<=3?' top3':'')+'">第'+x.rank+'</span>':'<span class="flat">—</span>';
+    var cr=x.cr==null?'<span class="flat">—</span>':(x.cr>0?'<span class="up">+'+x.cr.toFixed(2)+'%</span>':x.cr<0?'<span class="dn">'+x.cr.toFixed(2)+'%</span>':'<span class="flat">0.00%</span>');
+    var chgWan=x.chg!=null?x.chg/1e4:null;
+    var hist=x.hist||[];
+    body+='<tr class="hld-row" data-i="'+i+'">'+
+      '<td class="l"><span class="nm" data-codet="'+x.f+'">'+esc(x.n||x.f)+'</span><div class="code">'+x.f+'</div></td>'+
+      '<td class="l"><span class="tag '+(x.cat||'')+'">'+(CATN[x.cat]||x.cat||'—')+'</span></td>'+
+      '<td class="num">'+rk+'</td>'+
+      '<td class="num">'+(x.ratio!=null?(+x.ratio).toFixed(2):'—')+'</td>'+
+      '<td class="num">'+fmtShares(x.sh)+'</td>'+
+      '<td class="num">'+(x.mv!=null?x.mv.toFixed(2)+' 亿':'—')+'</td>'+
+      '<td class="num">'+fmtChgWan(chgWan)+'</td>'+
+      '<td class="num">'+cr+'</td>'+
+      '<td class="l code">'+(x.date||'—')+'</td>'+
+      '<td class="l">'+(hist.length>1?'<span class="hldbtn" data-cotr="'+i+'">'+hist.length+' 期 ›</span>':'<span class="flat">—</span>')+'</td></tr>';
+    if(hist.length>1){
+      var tr='<tr class="trace-row" id="ctr-'+i+'" style="display:none"><td colspan="10"><table class="trace-tbl"><tr><th class="l">报告期</th><th class="num">排位</th><th class="num">占总股本%</th><th class="num">持股数</th><th class="num">较上期增减</th></tr>';
+      hist.forEach(function(v){
+        var xc=v.chg!=null?fmtChgWan(v.chg/1e4):'<span class="flat">—</span>';
+        tr+='<tr><td class="l code">'+v.d+'</td><td class="num">'+(v.rank!=null?'第'+v.rank:'—')+'</td><td class="num">'+(v.r!=null?(+v.r).toFixed(2):'—')+'</td><td class="num">'+fmtShares(v.s)+'</td><td class="num">'+xc+'</td></tr>';
+      });
+      tr+='</table></td></tr>';
+      body+=tr;
+    }
+  });
+  if(!rows.length)body='<tr><td colspan="10" class="l" style="text-align:center;color:var(--sub);padding:18px">没有匹配的 ETF</td></tr>';
+  document.querySelector('#co-tbl thead').innerHTML=h;
+  document.querySelector('#co-tbl tbody').innerHTML=body;
 }
 
 function openHld(code){
@@ -407,9 +484,10 @@ function renderHld(){
 function init(){
   Promise.all([
     fetch('etf_analysis_data.json?v='+Date.now()).then(function(r){return r.json()}),
-    fetch('_etf_shareholder_data.json?v='+Date.now()).then(function(r){return r.json()}).catch(function(){return null})
+    fetch('_etf_shareholder_data.json?v='+Date.now()).then(function(r){return r.json()}).catch(function(){return null}),
+    fetch('_etf_holder_companies.json?v='+Date.now()).then(function(r){return r.json()}).catch(function(){return null})
   ]).then(function(arr){
-    DATA=arr[0]; HLD=arr[1];
+    DATA=arr[0]; HLD=arr[1]; COMP=arr[2];
     try{localStorage.setItem('etf_analysis_lastviewed', DATA.date)}catch(e){}
     document.getElementById('anchor-date').textContent=DATA.date;
     buildDesc();
@@ -420,17 +498,39 @@ function init(){
 }
 
 function buildMainHead(){
-  var h='<tr><th class="l no-sort">ETF 名称 / 代码</th><th data-k="mc" title="点击按规模排序（亿元，默认降序，缺值末尾）">规模</th><th data-k="amt" title="点击按当日成交额排序（亿元，默认降序，缺值末尾）">当日成交</th>';
-  DATA.periods.forEach(function(p,i){h+='<th data-k="'+i+'">'+p+'%</th>'});
-  h+='<th class="l no-sort">同源</th><th class="l" data-k="cat" title="点击按类别排序（宽基→行业→策略→跨境→商品→债券）">类别</th><th class="l" data-k="idx" title="点击按归属排序（拼音）">归属</th><th class="l" data-k="ti" title="点击按跟踪指数排序（拼音）">跟踪指数</th>';
-  if(state.hld){
-    h+='<th data-k="hn" title="该 ETF 被买进多少家上市公司的十大股东；点数字看明细">十大股东</th>'+
-       '<th data-k="hr" title="在所有进入的公司中，最高的股东排位（名次越小越靠前）">最佳排位</th>'+
-       '<th data-k="hp" title="在所有进入的公司中，占总股本比例最高者（%）">最高占比%</th>'+
-       '<th data-k="hc" title="最新报告期较上一期的持股变动合计（万股）；红增绿减">本期增减</th>';
+  var h='';
+  if(state.hld&&state.dim==='co'){
+    // 上市公司维度：名称/行业/题材/总市值 + 7周期涨幅 + ETF持有聚合
+    h='<tr><th class="l no-sort">上市公司 / 代码</th><th class="l" data-k="ind" title="点击按行业排序（拼音）">行业</th>'+
+      '<th class="l no-sort">题材概念</th><th data-k="mc" title="点击按总市值排序（亿元，默认降序）">总市值</th>';
+    DATA.periods.forEach(function(p,i){h+='<th data-k="'+i+'" title="上市公司'+p+'涨幅（本机日线收盘价计算）">'+p+'%</th>'});
+    h+='<th data-k="hn" title="有多少只 ETF 把该公司买进十大股东；点击看明细">持有 ETF</th>'+
+       '<th data-k="hr" title="所有买入 ETF 中最靠前的股东排位">最佳排位</th>'+
+       '<th data-k="hp" title="所有买入 ETF 合计持股占总股本比例（%）">合计占总股本%</th>'+
+       '<th data-k="hmv" title="所有买入 ETF 合计持股市值（亿元）= 持股数 × 现价">ETF持股市值</th>'+
+       '<th data-k="hc" title="最新报告期较上一期持股变动合计（万股）；红增绿减">本期增减</th></tr>';
+  }else{
+    h='<tr><th class="l no-sort">ETF 名称 / 代码</th><th data-k="mc" title="点击按规模排序（亿元，默认降序，缺值末尾）">规模</th><th data-k="amt" title="点击按当日成交额排序（亿元，默认降序，缺值末尾）">当日成交</th>';
+    DATA.periods.forEach(function(p,i){h+='<th data-k="'+i+'">'+p+'%</th>'});
+    h+='<th class="l no-sort">同源</th><th class="l" data-k="cat" title="点击按类别排序（宽基→行业→策略→跨境→商品→债券）">类别</th><th class="l" data-k="idx" title="点击按归属排序（拼音）">归属</th><th class="l" data-k="ti" title="点击按跟踪指数排序（拼音）">跟踪指数</th>';
+    if(state.hld){
+      h+='<th data-k="hn" title="该 ETF 被买进多少家上市公司的十大股东；点数字看明细">十大股东</th>'+
+         '<th data-k="hr" title="在所有进入的公司中，最高的股东排位（名次越小越靠前）">最佳排位</th>'+
+         '<th data-k="hp" title="在所有进入的公司中，占总股本比例最高者（%）">最高占比%</th>'+
+         '<th data-k="hc" title="最新报告期较上一期的持股变动合计（万股）；红增绿减">本期增减</th>';
+    }
+    h+='</tr>';
   }
-  h+='</tr>';
   document.querySelector('#main-tbl thead').innerHTML=h;
+  var note=document.getElementById('mtx-note');
+  if(note){
+    if(state.hld&&state.dim==='co')
+      note.innerHTML='每行=<b>一家被 ETF 买进十大股东的上市公司</b>；<b>点击公司名 / 持有 ETF 数</b>看买入它的 ETF 明细与历期轨迹。涨幅列为公司区间涨幅（本机日线未复权），<b>总市值 / ETF持股市值</b>单位为 <b>亿元</b>。';
+    else if(state.hld)
+      note.innerHTML='每行=<b>一只被买成上市公司十大股东的 ETF</b>（组员独立成行）；<b>点击名称</b>看同源组矩阵，<b>点击十大股东家数</b>看被买进的公司明细。涨幅列单位为 <b>%</b>，规模 / 当日成交单位为 <b>亿元</b>。';
+    else
+      note.innerHTML='每组显示该周期涨幅最高的组长；<b>点击名称</b>展开同源组全部 ETF 的多周期矩阵。涨幅列单位为 <b>%</b>，<b>规模 / 当日成交</b>单位为 <b>亿元</b>。';
+  }
 }
 
 // 筛选：代码 / 名称 / 归属 / 跟踪指数（不区分大小写）；命中组内任一成员即显示该组组长行
@@ -522,6 +622,7 @@ function recompute(){
     });
   }
   sortRows(GROUPS); sortRows(HLDROWS);
+  if(state.hld&&state.dim==='co')buildCoRows();
   PG.page=1;
   refreshView();
 }
@@ -547,24 +648,94 @@ function sortRows(rows){
   });
 }
 
+// ===== 上市公司维度（按上市公司看哪些 ETF 买进了十大股东）=====
+function buildCoRows(){
+  COROWS=[];
+  if(!COMP||!COMP.companies)return;
+  var mc0=state.minMc||0, amt0=state.minAmt||0;
+  COMP.companies.forEach(function(co){
+    // 按当前类别 / 规模 / 成交筛选该公司的 ETF，再动态聚合
+    var etfs=(co.etfs||[]).filter(function(x){
+      if(!state.cats[x.cat])return false;
+      var e=DATA.etf.find(function(v){return v.c===x.f});
+      if(mc0>0&&!(e&&e.mc!=null&&e.mc>=mc0))return false;
+      if(amt0>0&&!(e&&e.amt!=null&&e.amt>=amt0))return false;
+      return true;
+    });
+    if(!etfs.length)return;
+    var hp=0,hmv=0,hc=0,ranks=[];
+    etfs.forEach(function(x){
+      hp+=(x.ratio||0); hmv+=(x.mv||0);
+      if(x.chg!=null)hc+=x.chg;
+      if(x.rank!=null)ranks.push(x.rank);
+    });
+    COROWS.push({c:co.c,n:co.n,mkt:co.mkt,ind:co.ind,th:co.th||[],px:co.px,mc:co.mc,chg:co.chg,
+      hn:etfs.length,hr:ranks.length?Math.min.apply(null,ranks):null,
+      hp:+hp.toFixed(4),hmv:+hmv.toFixed(4),hc:hc/1e4,
+      etfs:etfs});
+  });
+  sortCoRows();
+}
+function sortCoRows(){
+  var sk=state.sortKey,dir=state.sortDir,p=state.period;
+  COROWS.sort(function(a,b){
+    var va,vb;
+    if(sk===-1||typeof sk==='number'){var k=sk===-1?p:sk;va=a.chg[k]==null?-1e9:a.chg[k];vb=b.chg[k]==null?-1e9:b.chg[k]}
+    else if(sk==='n'||sk==='ind'){va=sk==='n'?a.n:(a.ind||'');vb=sk==='n'?b.n:(b.ind||'')}
+    else{va=a[sk]==null?-1e9:a[sk];vb=b[sk]==null?-1e9:b[sk]}
+    if(typeof va==='string'||typeof vb==='string'){
+      va=String(va);vb=String(vb);
+      if(!va||!vb)return va?-1:vb?1:0;
+      var c=va.localeCompare(vb,'zh-Hans-CN');
+      return c?dir*c:a.c.localeCompare(b.c);
+    }
+    return dir*(va-vb)||a.c.localeCompare(b.c);
+  });
+}
+// 公司维度筛选：公司名/代码/行业/题材，以及它持有的 ETF 名/代码/类别
+function hitCo(co,q){
+  if(!q)return true;
+  if(co.c.indexOf(q)>=0||co.n.toLowerCase().indexOf(q)>=0)return true;
+  if((co.ind||'').toLowerCase().indexOf(q)>=0)return true;
+  if((co.th||[]).some(function(t){return t.toLowerCase().indexOf(q)>=0}))return true;
+  return (co.etfs||[]).some(function(x){
+    return x.f.indexOf(q)>=0||(x.n||'').toLowerCase().indexOf(q)>=0||
+      (CATN[x.cat]||x.cat||'').toLowerCase().indexOf(q)>=0;
+  });
+}
+
 var PG={size:20,page:1}; // size=0 表示全部
 function refreshView(){
   if(!LAST.byCode)return;
   var raw=(state.q||'').trim(), q=raw.toLowerCase();
-  var rows=state.hld?HLDROWS:GROUPS;
-  var hitFn=state.hld?function(e){return hitHld(e,q)}:function(e){return hitE(e,q)};
-  var list=rows.filter(function(g){return !q||g.members.some(function(c){return LAST.byCode[c]&&hitFn(LAST.byCode[c])})});
+  var coMode=state.hld&&state.dim==='co';
+  var rows=coMode?COROWS:(state.hld?HLDROWS:GROUPS);
+  var list;
+  if(coMode){
+    list=rows.filter(function(co){return hitCo(co,q)});
+  }else{
+    var hitFn=state.hld?function(e){return hitHld(e,q)}:function(e){return hitE(e,q)};
+    list=rows.filter(function(g){return !q||g.members.some(function(c){return LAST.byCode[c]&&hitFn(LAST.byCode[c])})});
+  }
   var total=list.length, pages=PG.size>0?Math.max(1,Math.ceil(total/PG.size)):1;
   if(PG.page>pages)PG.page=pages;
   if(PG.page<1)PG.page=1;
   var slice=PG.size>0?list.slice((PG.page-1)*PG.size,PG.page*PG.size):list;
-  renderMain(LAST.byCode,slice,raw);
+  if(coMode)renderCo(slice,raw,total); else renderMain(LAST.byCode,slice,raw);
   renderPager(total,pages);
   var conds=[];
   if(state.minMc>0)conds.push('规模≥'+(+state.minMc)+'亿');
   if(state.minAmt>0)conds.push('当日成交≥'+(+state.minAmt)+'亿');
   var s='',sm='';
-  if(state.hld){
+  if(coMode){
+    var allCo=COMP?COMP.count:0;
+    s='选中 <b>'+COROWS.length+'</b> 家有 ETF 进入十大股东（全市场 '+allCo+' 家，已过滤 '+conds.join(' · ')+'）· 当前按「<b>'+DATA.periods[state.period]+'</b>」涨幅排序';
+    sm='选中 <b>'+COROWS.length+'</b> 家 · 当前按「<b>'+DATA.periods[state.period]+'</b>」涨幅排序';
+    if(q){
+      s+=' · 筛选「<b>'+esc(raw)+'</b>」命中 <b>'+list.length+'</b> 家';
+      sm+=' · 命中 <b>'+list.length+'</b> 家';
+    }
+  }else if(state.hld){
     var allHitFunds=Object.keys(HLD.byFund).filter(function(fc){return DATA.etf.some(function(e){return e.c===fc})}).length;
     s='选中 <b>'+HLDROWS.length+'</b> 只被买成十大股东的 ETF'+(conds.length?'（全市场 '+allHitFunds+' 只，已过滤 '+conds.join(' · ')+'）':'（全市场 '+allHitFunds+' 只）')+' · 当前按「<b>'+DATA.periods[state.period]+'</b>」涨幅排序';
     sm='选中 <b>'+HLDROWS.length+'</b> 只被买成十大股东的 ETF（当前按「<b>'+DATA.periods[state.period]+'</b>」涨幅排序）';
@@ -588,14 +759,17 @@ function refreshView(){
 
 function renderPager(total,pages){
   var el=document.getElementById('pager'); if(!el)return;
-  var s='<span>共 <b>'+total+'</b> 组</span>';
+  var coMode=state.hld&&state.dim==='co';
+  var unit=coMode?'家':(state.hld?'只':'组');
+  var allN=coMode?COROWS.length:(state.hld?HLDROWS.length:GROUPS.length);
+  var s='<span>共 <b>'+total+'</b> '+unit+'</span>';
   s+='<button class="pgbtn" data-pg="prev"'+(PG.page<=1?' disabled':'')+'>‹ 上一页</button>';
   s+='<span>第 <b>'+PG.page+'</b> / <b>'+pages+'</b> 页</span>';
   s+='<button class="pgbtn" data-pg="next"'+(PG.page>=pages?' disabled':'')+'>下一页 ›</button>';
   s+='<label class="sp">每页 <select id="psize">';
-  [20,50,100,0].forEach(function(v){s+='<option value="'+v+'"'+(v===PG.size?' selected':'')+'>'+(v?v+' 组':'全部')+'</option>'});
+  [20,50,100,0].forEach(function(v){s+='<option value="'+v+'"'+(v===PG.size?' selected':'')+'>'+(v?v+' '+unit:'全部')+'</option>'});
   s+='</select></label>';
-  s+='<span class="hint">排序与筛选覆盖全部 '+GROUPS.length+' 组，先完整排序再分页</span>';
+  s+='<span class="hint">排序与筛选覆盖全部 '+allN+' '+unit+'，先完整排序再分页</span>';
   el.innerHTML=s;
 }
 
@@ -626,6 +800,33 @@ function renderMain(byCode,list,raw){
   });
   var cspan=state.hld?18:14;
   if(!list.length)html='<tr><td colspan="'+cspan+'" class="l" style="text-align:center;color:var(--sub);padding:18px 8px">没有匹配「'+esc(raw||'')+'」的 ETF（可输入代码、名称或归属，如 半导体 / 宽基）</td></tr>';
+  tb.innerHTML=html;
+  var act=state.sortKey===-1?String(state.period):String(state.sortKey);
+  document.querySelectorAll('#main-tbl th[data-k]').forEach(function(th){
+    var on=th.dataset.k===act;
+    th.classList.toggle('sorted',on);
+    th.classList.toggle('asc',on&&state.sortDir>0);
+  });
+}
+
+function renderCo(list,raw,total){
+  var tb=document.querySelector('#main-tbl tbody'), html='';
+  list.forEach(function(co){
+    var th=(co.th||[]).slice(0,3).map(function(t){return '<span class="tagco">'+esc(t)+'</span>'}).join('');
+    var thMore=(co.th||[]).length>3?'<span class="hint" title="'+esc((co.th||[]).join(' / '))+'">+'+((co.th||[]).length-3)+'</span>':'';
+    html+='<tr><td class="l nmcell"><span class="nm" data-co="'+co.c+'">'+esc(co.n)+'</span><div class="code">'+co.c+(co.mkt?' · '+co.mkt.toUpperCase():'')+'</div></td>';
+    html+='<td class="l" title="行业：'+esc(co.ind||'')+'">'+(co.ind?esc(co.ind):'<span class="flat">—</span>')+'</td>';
+    html+='<td class="l th-cell" title="题材：'+esc((co.th||[]).join(' / '))+'">'+(th||'<span class="flat">—</span>')+thMore+'</td>';
+    html+='<td title="总市值 '+(co.mc!=null?co.mc.toFixed(2):'—')+' 亿元">'+fmty(co.mc)+'</td>';
+    co.chg.forEach(function(v){html+='<td>'+fmt(v)+'</td>'});
+    html+='<td><span class="hldbtn" data-co="'+co.c+'" title="点击查看持有它的 ETF 明细">'+co.hn+' 只 ›</span></td>'+
+          '<td>'+(co.hr!=null?'<span class="hld-rank'+(co.hr<=3?' top3':'')+'">第'+co.hr+'</span>':'<span class="flat">—</span>')+'</td>'+
+          '<td>'+(co.hp>0?co.hp.toFixed(2):'<span class="flat">—</span>')+'</td>'+
+          '<td title="合计持股市值 '+(co.hmv!=null?co.hmv.toFixed(2):'—')+' 亿元">'+fmty(co.hmv)+'</td>'+
+          '<td>'+fmtChgWan(co.hc)+'</td></tr>';
+  });
+  var cspan=16;
+  if(!list.length)html='<tr><td colspan="'+cspan+'" class="l" style="text-align:center;color:var(--sub);padding:18px 8px">没有匹配「'+esc(raw||'')+'」的上市公司（可输入公司名 / 代码 / 行业 / 题材 / ETF 名称）</td></tr>';
   tb.innerHTML=html;
   var act=state.sortKey===-1?String(state.period):String(state.sortKey);
   document.querySelectorAll('#main-tbl th[data-k]').forEach(function(th){
@@ -931,7 +1132,8 @@ function buildDesc(){
    '<div class="nl"><b>⑩ 筛选条件（分类 / 规模 / 当日成交 / 关键词）</b>：<b>分类复选框、规模下限「≥1~10 亿」、当日成交下限「≥0.2~2 亿」</b>均为<b>选池条件</b>——先过滤出符合条件的 ETF 池，再在池内做同源分组与选组长，因此调整阈值会同时改变选中只数、分组数与组长；缺值（无成交数据等）视为不满足下限；两项下拉最上方均有「不限」，全选不限即恢复全市场。默认 <b>规模 ≥1 亿、当日成交 ≥0.2 亿</b>（东财 mcap / amt 口径，单位亿元）。关键词筛选（代码 / 名称 / 归属 / 跟踪指数）只决定显示哪些组长行，不改变分组本身。</div>'+
    '<div class="nl"><b>⑨ 规模与当日成交</b>：主表与同源矩阵在名称列后新增两列，<b>单位均为亿元</b>（单位写在表上方说明，不写在列名与单元格里）。<b>规模</b>取东财总市值口径（份额 × 最新价，日频估算，非基金季报净资产）；<b>当日成交</b>为东财当日成交额；均取自 ETF 排名包 <code>mcap</code> / <code>amt</code> 字段，缺值显示「—」并恒排末尾；两列与涨跌幅列同样可点表头排序（首次点击降序）。</div>'+
    '<div class="nl"><b>⑪ 跨境 / 商品 / 债券三类说明</b>：<b>跨境 247 只</b>（纳指、标普500、恒生科技、中概互联、港股通系列、日经225、德国 / 法国 / 沙特 / 巴西 / 美国50 / 道琼斯、中韩半导体等，东财行情中心「跨境型 ETF」板块）、<b>商品 17 只</b>（黄金 / 上海金 14 只、豆粕、能源化工、有色期货）、<b>债券 53 只</b>（科创债、信用债、公司债、国债、30年国债、十年国债、地方债、国开债、政金债、城投债、短融、可转债）。这三类的「归属」= 跟踪指数基名（跨境）或品种名（商品 / 债券），类别与同源组均<b>不区分境内外</b>——跨境 ETF 的十大持仓是美股 / 港股，与 A 股同类主题 ETF 的持仓天然对不上，不会混进同一同源组；同源档位（≥3/5/7 只）仍只作用于行业与策略。</div>'+
-   '<div class="nl"><b>⑫ 十大股东模式（开关「十大股东」）</b>：打开后主表保留原有全部列，末尾追加 4 列——<b>十大股东</b>（该 ETF 被买进多少家上市公司的十大股东，点数字看明细）、<b>最佳排位</b>（进入各公司中最靠前名次，前 3 名红底）、<b>最高占比%</b>（各公司中<b>占总股本</b>比例最高者）、<b>本期增减</b>（最新报告期较上一期的持股变动合计，<span class="up">红增</span> / <span class="dn">绿减</span>）。可点这 4 列列头排序。<b>口径</b>：数据取东财 F10 <b>十大股东</b>（非十大流通股东），比例字段 <code>HOLD_NUM_RATIO</code> = <b>占总股本比例</b>；扫描全市场 6021 只股票，凡十大股东名单含「交易型开放式指数证券投资基金 / ETF」者，用同股票机构持股明细 <code>FUND_CODE</code> 与股东全称归一匹配回本页 ETF。<b>变化轨迹</b>：点明细里公司行末「N 期 ›」展开该 ETF 在该公司的历期十大股东记录（报告期 / 排位 / 占总股本 / 持股数 / 较上期增减），最多 10 期。<b>重要提示</b>：指数 ETF 持股变动多来自<b>指数调权与份额申赎</b>，非主动增减持；<b>掉出前十的期次不披露持股数</b>，轨迹会有断点，不能据此推断卖出量；新进股东的变动额仅为可比口径。</div>';
+   '<div class="nl"><b>⑫ 十大股东模式（开关「十大股东」）</b>：打开后主表保留原有全部列，末尾追加 4 列——<b>十大股东</b>（该 ETF 被买进多少家上市公司的十大股东，点数字看明细）、<b>最佳排位</b>（进入各公司中最靠前名次，前 3 名红底）、<b>最高占比%</b>（各公司中<b>占总股本</b>比例最高者）、<b>本期增减</b>（最新报告期较上一期的持股变动合计，<span class="up">红增</span> / <span class="dn">绿减</span>）。可点这 4 列列头排序。<b>口径</b>：数据取东财 F10 <b>十大股东</b>（非十大流通股东），比例字段 <code>HOLD_NUM_RATIO</code> = <b>占总股本比例</b>；扫描全市场 6021 只股票，凡十大股东名单含「交易型开放式指数证券投资基金 / ETF」者，用同股票机构持股明细 <code>FUND_CODE</code> 与股东全称归一匹配回本页 ETF。<b>变化轨迹</b>：点明细里公司行末「N 期 ›」展开该 ETF 在该公司的历期十大股东记录（报告期 / 排位 / 占总股本 / 持股数 / 较上期增减），最多 10 期。<b>重要提示</b>：指数 ETF 持股变动多来自<b>指数调权与份额申赎</b>，非主动增减持；<b>掉出前十的期次不披露持股数</b>，轨迹会有断点，不能据此推断卖出量；新进股东的变动额仅为可比口径。</div>'+
+   '<div class="nl"><b>⑬ 按上市公司维度</b>：打开「十大股东」后，右侧维度切换选「按上市公司」，主表改为<b>一家公司一行</b>（全市场 1162 家有 ETF 进入十大股东），列出<b>行业、题材概念、总市值、当日 / 5 / 10 / 20 / 60 / 120 / 250 日涨幅</b>，以及<b>持有 ETF 数、最佳排位、合计占总股本%、ETF 持股市值、本期增减</b>。公司涨幅由本机日线收盘价计算（<b>未复权</b>，仅作区间涨跌参考，与 ETF 涨幅口径不完全相同）；<b>ETF 持股市值 = 报告期持股数 × 最新价</b>，因比例口径为占总股本，它与「持股市值 ÷ 总市值」是同一数值，故只列「合计占总股本%」一个。<b>筛选框</b>在此维度同时认公司名 / 代码 / 行业 / 题材 / ETF 名，点公司名弹出<b>持有它的 ETF 明细</b>（排位 / 占总股本 / 持股数 / 市值 / 增减 / 轨迹）。上方类别 / 规模 / 成交筛选作用于买入的 ETF，仅保留仍有 ETF 满足条件的公司。</div>';
 }
 
 function bind(){
@@ -944,29 +1146,53 @@ function bind(){
     var th=ev.target.closest('th[data-k]');if(!th)return;
     var raw=th.dataset.k, k=/^\d+$/.test(raw)?+raw:raw;
     if(state.sortKey===k)state.sortDir*=-1;
-    else{state.sortKey=k;state.sortDir=(k==='cat'||k==='idx'||k==='ti')?1:-1} // 文本列默认升序（A→Z / 类别顺序），涨幅/规模/成交列默认降序
+    else{state.sortKey=k;state.sortDir=(k==='cat'||k==='idx'||k==='ti'||k==='ind')?1:-1} // 文本列默认升序（A→Z / 类别顺序），涨幅/规模/成交列默认降序
     recompute();
   });
   document.getElementById('q').addEventListener('input',function(){state.q=this.value;PG.page=1;refreshView()});
   document.getElementById('hld-mode').addEventListener('change',function(){
     state.hld=this.checked?1:0;
     document.getElementById('hld-toggle').classList.toggle('on',state.hld==1);
-    document.getElementById('fg-lvl').style.display=state.hld?'none':'';
+    var lvlGrp=document.getElementById('fg-lvl');
+    lvlGrp.classList.toggle('dim',state.hld==1);
+    document.getElementById('lvl').disabled=state.hld==1;
+    document.getElementById('lvl-hint').textContent=state.hld?'该模式不适用':'仅适用行业/策略';
+    var dsw=document.getElementById('dim-sw');
+    dsw.classList.toggle('disabled',!state.hld);
     document.getElementById('period-lb').textContent=state.hld?'排序':'组长排序';
     document.getElementById('q').placeholder=state.hld?'代码 / 名称 / 上市公司':'代码 / 名称 / 归属';
-    document.getElementById('hld-hint').textContent=state.hld?'◇ 输入上市公司名可反查哪些 ETF 买过它':'◇ 被买成上市公司十大股东';
+    document.getElementById('hld-hint').textContent=state.hld?'◇ 可切换按 ETF / 按上市公司两种维度':'◇ 被买成上市公司十大股东';
     state.sortKey=-1;state.sortDir=-1;
     buildMainHead(); recompute();
+  });
+  document.querySelectorAll('#dim-sw button').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(!state.hld)return;
+      state.dim=b.dataset.dim;
+      document.querySelectorAll('#dim-sw button').forEach(function(x){x.classList.toggle('on',x===b)});
+      document.getElementById('q').placeholder=state.dim==='co'?'公司 / 代码 / 行业 / 题材 / ETF':'代码 / 名称 / 上市公司';
+      state.sortKey=-1;state.sortDir=-1;
+      buildMainHead(); recompute();
+    });
   });
   document.querySelector('#main-tbl tbody').addEventListener('click',function(ev){
     var n=ev.target.closest('[data-hld]');
     if(n){ev.stopPropagation();openHld(n.dataset.hld)}
+    var cn=ev.target.closest('[data-co]');
+    if(cn){ev.stopPropagation();openCo(cn.dataset.co)}
   });
   document.getElementById('hld-search').addEventListener('input',renderHld);
   document.querySelector('#hld-tbl tbody').addEventListener('click',function(ev){
     var n=ev.target.closest('[data-tr]'); if(!n)return;
     var tr=document.getElementById('tr-'+n.dataset.tr);
     if(tr)tr.style.display=tr.style.display==='none'?'':'none';
+  });
+  document.getElementById('co-search').addEventListener('input',renderCoDetail);
+  document.querySelector('#co-tbl tbody').addEventListener('click',function(ev){
+    var t=ev.target.closest('[data-cotr]');
+    if(t){var tr=document.getElementById('ctr-'+t.dataset.cotr);if(tr)tr.style.display=tr.style.display==='none'?'':'none';return}
+    var d=ev.target.closest('[data-codet]');
+    if(d){openDetail(d.dataset.codet)}
   });
   document.getElementById('pager').addEventListener('click',function(ev){
     var b=ev.target.closest('.pgbtn'); if(!b||b.disabled)return;
