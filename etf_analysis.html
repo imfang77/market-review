@@ -34,8 +34,8 @@ body{margin:0;font:13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .sh-empty{text-align:center;color:var(--sub);padding:22px 8px}
 .rk-no{color:#64748b;font-variant-numeric:tabular-nums;font-weight:600}
 .fgroup{display:flex;align-items:center;gap:5px;white-space:nowrap}
-.fgroup.fg-q{flex:0 1 auto}
-.fgroup.fg-q input.search{width:160px}
+.fgroup.fg-q{flex:0 0 auto}
+.fgroup.fg-q input.search{width:190px}
 .fgroup.dim{opacity:.45}
 .fgroup.dim select,.fgroup.dim input{background:#f3f4f6;color:#9ca3af;cursor:not-allowed}
 .fgroup .lb{font-weight:600;font-size:12px;color:#374151;white-space:nowrap}
@@ -54,7 +54,7 @@ body{margin:0;font:13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .frow select{padding:3px 4px}
 .frow .sw-toggle{padding:4px 7px}
 .fgroup input.search{width:80px}
-.fgroup.fg-q input.search{width:160px}
+.fgroup.fg-q input.search{width:190px}
 .num-in{width:42px;padding:3px 4px}
 }
 @media(max-width:720px){
@@ -68,7 +68,7 @@ body{margin:0;font:13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .matrix-note .sep{display:none}
 }
 .top1{display:inline-block;margin-left:3px;font-size:10px;line-height:1.45;font-weight:700;color:#b45309;background:#fef3c7;border-radius:4px;padding:0 4px;vertical-align:1px;white-space:nowrap}
-.conm{display:flex;flex-wrap:wrap;align-items:center;gap:1px 2px}.conm .top1{margin-left:0}
+.top1row{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}.top1row .top1{margin-left:0}
 select,input[type=number]{font:12px inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{border:0;background:#fff;padding:5px 11px;font-size:12px;cursor:pointer;color:#374151;border-right:1px solid var(--line)}
@@ -297,11 +297,11 @@ details.descfold b{color:var(--ink)}
           <span class="lb">占比</span>
           <select id="minhp" title="占总股本比例下限：按 ETF=该 ETF 在任一公司十大股东中占总股本≥阈值；按上市公司=所有买入 ETF 合计占总股本≥阈值">
             <option value="0">不限</option>
-            <option value="1">≥1%</option>
+            <option value="1" selected>≥1%</option>
             <option value="2">≥2%</option>
             <option value="3">≥3%</option>
             <option value="4">≥4%</option>
-            <option value="5" selected>≥5%</option>
+            <option value="5">≥5%</option>
             <option value="6">≥6%</option>
             <option value="7">≥7%</option>
             <option value="8">≥8%</option>
@@ -444,7 +444,7 @@ details.descfold b{color:var(--ink)}
 </div>
 
 <script>
-var DATA=null, HLD=null, COMP=null, KL={}, GROUPS=[], HLDROWS=[], COROWS=[], LAST={byCode:null,pool:null}, state={tab:'src',cats:{bidx:1,theme:1,strat:1,cross:0,cmdty:0,bond:0},lvl:5,period:0,minMc:1,minAmt:0.5,minHp:5,sortKey:-1,sortDir:-1,q:'',hld:0,dim:'etf',metric:'sh',topN:20,range:'y1'};
+var DATA=null, HLD=null, COMP=null, KL={}, GROUPS=[], HLDROWS=[], COROWS=[], LAST={byCode:null,pool:null}, state={tab:'src',cats:{bidx:1,theme:1,strat:1,cross:0,cmdty:0,bond:0},lvl:5,period:0,minMc:1,minAmt:0.5,minHp:1,sortKey:-1,sortDir:-1,q:'',hld:0,dim:'etf',metric:'sh',topN:20,range:'y1'};
 var SH={meta:null,metaP:null,series:{},pending:{},rows:null,key:'',s:0,e:0,loading:false,err:null,sortK:'',sortAsc:false,matched:0,shown:0};
 var mtx={members:[],sortKey:-1,sortDir:-1}, curDet=null, hldCtx=null, coCtx=null;
 
@@ -698,7 +698,7 @@ function buildMainHead(){
   var note=document.getElementById('mtx-note');
   if(note){
     if(state.hld&&state.dim==='co')
-      note.innerHTML='每行=<b>一家被 ETF 买进十大股东的上市公司</b>（默认按<b>20日增减市值</b>降序）。总市值 / 增减市值 / ETF持股市值单位 <b>亿元</b>，增减股份单位 <b>万股</b>；增减按 ETF 每日份额变动 × 最新季报持仓比例估算。5 / 20 / 60 / 120 / 240日<b>增减市值</b>第 1 名的，公司名称后标 <span class="top1">20日①</span> 样式标签。';
+      note.innerHTML='每行=<b>一家被 ETF 买进十大股东的上市公司</b>（默认按<b>20日增减市值</b>降序）。总市值 / 增减市值 / ETF持股市值单位 <b>亿元</b>，增减股份单位 <b>万股</b>；增减按 ETF 每日份额变动 × 最新季报持仓比例估算。5 / 20 / 60 / 120 / 240日<b>增减市值</b>第 1 名的，公司代码后（换行）标 <span class="top1">20日①</span> 样式标签。';
     else if(state.hld)
       note.innerHTML='每行=<b>一只被买成上市公司十大股东的 ETF</b>。涨幅 / 规模 / 当日单位 <b>%、亿元</b>，本期增减单位 <b>万股</b>；占比筛选=该 ETF 在任一公司十大股东中占总股本的比例。';
     else
@@ -903,7 +903,9 @@ function hitCo(co,q){
 function syncHpCtrl(){
   var hpOn=(state.hld==1);
   document.getElementById('fg-hp').classList.toggle('dim',!hpOn);
-  document.getElementById('minhp').disabled=!hpOn;
+  var hpSel=document.getElementById('minhp');
+  hpSel.disabled=!hpOn;
+  if(String(hpSel.value)!==String(state.minHp))hpSel.value=String(state.minHp);
   var on=(state.hld==1&&state.dim==='co');
   ['fg-mc','fg-amt'].forEach(function(fid){
     document.getElementById(fid).classList.toggle('dim',on);
@@ -912,6 +914,16 @@ function syncHpCtrl(){
   document.getElementById('minamt').disabled=on;
 }
 
+
+// 十大股东「占比」默认值：按 ETF ≥1%、按上市公司 ≥5%；用户手动改过占比后，切换维度不再重置
+var HP_TOUCHED=false, HP_DEFAULT={etf:1,co:5};
+function applyHpDefault(){
+  if(HP_TOUCHED)return;
+  var v=(HP_DEFAULT[state.dim]!=null)?HP_DEFAULT[state.dim]:5;
+  state.minHp=v;
+  var el=document.getElementById('minhp');
+  if(el)el.value=String(v);
+}
 
 // ===== 三个标签页：同源 ETF 分析 / 按夏普收益率选 ETF / 被买成十大股东 =====
 function applyTabUI(){
@@ -938,6 +950,7 @@ function setTab(tab){
   if(state.tab===tab){if(tab==='sharpe')shRun(false);return;}
   state.tab=tab;
   state.hld=(tab==='hld')?1:0;
+  if(tab==='hld')applyHpDefault();
   state.sortKey=(tab==='hld'&&state.dim==='co')?'hcmv20':-1;
   state.sortDir=-1;
   SH.sortK='';SH.sortAsc=false;
@@ -1367,7 +1380,7 @@ function renderMain(byCode,list,raw){
 
 function renderCo(list,raw,total){
   var tb=document.querySelector('#main-tbl tbody'), html='';
-  // 5/20/60/120/240日「增减市值」全表第 1 名（正值才标），标在公司名称之后
+  // 5/20/60/120/240日「增减市值」全表第 1 名（正值才标），标在公司代码后面（换行）
   var tops={};
   CPD.forEach(function(p){
     var key='hcmv'+p,mx=null;
@@ -1385,7 +1398,8 @@ function renderCo(list,raw,total){
   list.forEach(function(co){
     var th=(co.th||[]).slice(0,3).map(function(t){return '<span class="tagco">'+esc(t)+'</span>'}).join('');
     var thMore=(co.th||[]).length>3?'<span class="hint" title="'+esc((co.th||[]).join(' / '))+'">+'+((co.th||[]).length-3)+'</span>':'';
-    html+='<tr><td class="l nmcell"><div class="conm"><span class="nm" data-co="'+co.c+'">'+esc(co.n)+'</span>'+badgesOf(co)+'</div><div class="code">'+co.c+(co.mkt?' · '+co.mkt.toUpperCase():'')+'</div></td>';
+    var bd=badgesOf(co);
+    html+='<tr><td class="l nmcell"><span class="nm" data-co="'+co.c+'">'+esc(co.n)+'</span><div class="code">'+co.c+(co.mkt?' · '+co.mkt.toUpperCase():'')+'</div>'+(bd?'<div class="top1row">'+bd+'</div>':'')+'</td>';
     html+='<td title="总市值 '+(co.mc!=null?co.mc.toFixed(2):'—')+' 亿元">'+fmty(co.mc)+'</td>'+
           '<td>'+(co.hp>0?co.hp.toFixed(2):'<span class="flat">—</span>')+'</td>'+
           '<td title="合计持股市值 '+(co.hmv!=null?co.hmv.toFixed(2):'—')+' 亿元">'+fmty(co.hmv)+'</td>';
@@ -1771,16 +1785,16 @@ function buildDesc(){
    '<div class="dsec">三、三个标签页</div>'+
    '<div class="nl"><b>① 同源 ETF 分析</b>：筛选项 = 类别 / 同源档位 / 规模 / 当日 / 筛选（PC 同一行，筛选紧跟「当日」；手机端三档同一行，筛选在「当日」下一行）；同源档位仅本页可选。每组一行显示该周期涨幅最高的组长（默认按当日）；列含 5 / 10 / 20 / 60 / 120 / 250 日涨幅。</div>'+
    '<div class="nl"><b>② 按夏普 / 收益率选 ETF</b>：筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 筛选 / 排序指标 / 排名前 N（默认 20）/ 时间范围（近1月、3月、6月、今年 2026/1/1 起、近2年 2025/1/1 起…近20年 2007/1/1 起及自定义日期）/ 查询排名；筛选紧跟「当日」（PC 同一行、放不下自动换行，手机端独占「当日」下一行），三个标签页位置一致、切换不跳动；手机端说明逐条换行。默认显示前 N 名，表下方「显示更多」每次 +20。排序指标可选 夏普比率（年化，默认）/ 区间收益率 / 年化收益率 / 最大回撤（小优先）；列含 5 / 10 / 20 / 60 / 120 / 250 日涨幅，末两列为 <b>类别</b> 与 <b>成立日期</b>；时间范围选今年时「区间收益」即今年收益，选其他区间时另列「今年收益」（截至最新交易日）。<b>成立日期筛选</b>：只列成立日期早于所选区间起点的 ETF（例如选 2026/1/1 起，2026 年才成立的 ETF 不参与排名；选 2018/1/1 起则要求 2018/1/1 前成立）。<b>口径</b>：夏普比率（年化）= 日均收益 ÷ 日收益标准差 × √252（无风险利率按 0）；年化收益 = (1+区间收益)^(252/交易日数) − 1；最大回撤为区间累计净值最大回落（给出峰值日 / 谷底日）；区间有效交易日不足 60%（且不少于 20 个）的不参与排名。数据取本机 vipdoc 日线（2015 起），份额拆分 / 合并日按复权还原收益，2026 新上市 18 只用腾讯日 K 补齐。</div>'+
-   '<div class="nl"><b>③ 被买成十大股东</b>：筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 筛选（PC 同一行，手机端下一行）+「按 ETF｜按上市公司」+ 占比（两维度都生效，默认 ≥5%：按 ETF = 该 ETF 在任一公司十大股东中占总股本 ≥ 阈值；按上市公司 = 所有买入 ETF 合计占总股本 ≥ 阈值）。<b>口径</b>：东财 F10 十大股东（非十大流通股东），比例 <code>HOLD_NUM_RATIO</code> = <b>占总股本</b>；扫描全市场 6021 只股票，凡十大股东名单含 ETF 者，按机构持股明细 <code>FUND_CODE</code> 与股东全称归回 ETF。<b>按 ETF</b>：每行一只被买成十大股东的 ETF，追加 十大股东（家数）/ 最佳排位（前 3 红底）/ 最高占比% / 本期增减（万股）共 4 列；明细里「N 期 ›」展开历期轨迹（最多 10 期，掉出前十的期次不披露持股数，轨迹有断点；指数 ETF 变动多来自调权与申赎，非主动增减持）。<b>按上市公司</b>：每家一行，列为 总市值 / 合计占总股本% / ETF持股市值 / <b>5日</b>（增减股份、增减市值两列）/ <b>20日、60日、120日、240日</b> 各三列（增减股份 万股 / 增减市值 亿元 / 增减占总股本%）/ 七档涨幅 / 持有 ETF / 最佳排位 / 行业 / 题材概念，默认按<b>20日增减市值</b>降序；<b>按增减市值</b>看，5 / 20 / 60 / 120 / 240日各档全表第 1 名（正值）在<b>公司名称后面</b>标 5日① / 20日① / 60日① / 120日① / 240日①（增减股份与占总股本列不参与标注）。<b>短周期增减口径</b>：按各 ETF 每日份额变动 × 最新季报该股持股比例估算——报告期持股数 ÷ 报告期份额 ×（当前份额 − N 交易日前份额）；增减市值 = 增减股份 × 最新价，增减占总股本% = 增减股份 ÷ 公司总股本；ETF持股市值 = 报告期持股数 × 最新价；公司涨幅按本机日线。此维度下 规模 / 当日 与同源档位一样置灰禁用；筛选框同时认公司名 / 代码 / 行业 / 题材 / ETF 名。点公司名看持有它的 ETF 明细，再点 ETF 名打开的详情弹窗会<b>置顶</b>显示。</div>'+
+   '<div class="nl"><b>③ 被买成十大股东</b>：筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 筛选（PC 同一行，手机端下一行）+「按 ETF｜按上市公司」+ 占比（两维度都生效：<b>按 ETF 默认 ≥1%、按上市公司默认 ≥5%</b>；用户手动改过占比后，再切换维度保持所改值不变；按 ETF = 该 ETF 在任一公司十大股东中占总股本 ≥ 阈值，按上市公司 = 所有买入 ETF 合计占总股本 ≥ 阈值）。<b>口径</b>：东财 F10 十大股东（非十大流通股东），比例 <code>HOLD_NUM_RATIO</code> = <b>占总股本</b>；扫描全市场 6021 只股票，凡十大股东名单含 ETF 者，按机构持股明细 <code>FUND_CODE</code> 与股东全称归回 ETF。<b>按 ETF</b>：每行一只被买成十大股东的 ETF，追加 十大股东（家数）/ 最佳排位（前 3 红底）/ 最高占比% / 本期增减（万股）共 4 列；明细里「N 期 ›」展开历期轨迹（最多 10 期，掉出前十的期次不披露持股数，轨迹有断点；指数 ETF 变动多来自调权与申赎，非主动增减持）。<b>按上市公司</b>：每家一行，列为 总市值 / 合计占总股本% / ETF持股市值 / <b>5日</b>（增减股份、增减市值两列）/ <b>20日、60日、120日、240日</b> 各三列（增减股份 万股 / 增减市值 亿元 / 增减占总股本%）/ 七档涨幅 / 持有 ETF / 最佳排位 / 行业 / 题材概念，默认按<b>20日增减市值</b>降序；<b>按增减市值</b>看，5 / 20 / 60 / 120 / 240日各档全表第 1 名（正值）在<b>公司代码后面（换行）</b>标 5日① / 20日① / 60日① / 120日① / 240日①（增减股份与占总股本列不参与标注）。<b>短周期增减口径</b>：按各 ETF 每日份额变动 × 最新季报该股持股比例估算——报告期持股数 ÷ 报告期份额 ×（当前份额 − N 交易日前份额）；增减市值 = 增减股份 × 最新价，增减占总股本% = 增减股份 ÷ 公司总股本；ETF持股市值 = 报告期持股数 × 最新价；公司涨幅按本机日线。此维度下 规模 / 当日 与同源档位一样置灰禁用；筛选框同时认公司名 / 代码 / 行业 / 题材 / ETF 名。点公司名看持有它的 ETF 明细，再点 ETF 名打开的详情弹窗会<b>置顶</b>显示。</div>'+
    '<div class="dsec">四、筛选、排序与交互</div>'+
-   '<div class="nl"><b>选池条件</b>：类别复选框、规模 不限 / ≥1~10 亿、当日 不限 / ≥0.2~2（含 0.2/0.3/0.4/0.5/0.8/1/1.5/2）/ ≥3~10 亿 逐亿——先过滤 ETF 池，再在池内分组选组长，因此阈值会改变选中只数、组数与组长；缺值视为不满足下限。<b>默认 规模≥1 亿、当日≥0.5 亿、占比≥5%</b>，各项最上方「不限」可恢复全市场。筛选框按 代码 / 名称 / 归属 / 跟踪指数 模糊匹配（不区分大小写），只决定显示哪些行、不改分组。</div>'+
+   '<div class="nl"><b>选池条件</b>：类别复选框、规模 不限 / ≥1~10 亿、当日 不限 / ≥0.2~2（含 0.2/0.3/0.4/0.5/0.8/1/1.5/2）/ ≥3~10 亿 逐亿——先过滤 ETF 池，再在池内分组选组长，因此阈值会改变选中只数、组数与组长；缺值视为不满足下限。<b>默认 规模≥1 亿、当日≥0.5 亿、占比按 ETF ≥1% / 按上市公司 ≥5%</b>，各项最上方「不限」可恢复全市场。筛选框按 代码 / 名称 / 归属 / 跟踪指数 模糊匹配（不区分大小写），只决定显示哪些行、不改分组。</div>'+
    '<div class="nl"><b>排序与分页</b>：数值列默认降序，类别 / 归属 / 跟踪指数 / 行业等文本列默认升序，缺值恒排末尾；表头 <b>↓</b> 降序、<b>↑</b> 升序，与矩阵 <span class="crown">▲</span> 区分。主表默认每页 20 组，可切 20 / 50 / 100 / 全部；排序与筛选覆盖全部后再分页，翻页不改变全局名次。<b>统计行</b>「选中 N 只（全市场 1718 只）· 归并成 G 组 · 当前按「X」涨幅选组长」= 池内只数、归并组数、选组长所用周期，输入关键词后追加「命中 K 只 · 分布在 G 组」。</div>'+
    '<div class="nl"><b>详情与来源</b>：ETF 详情含 K 线（1 月 / 3 月 / 半年 / 1 年 / <b>全部</b>，默认 3 个月；<b>前复权</b>，份额拆分 / 合并日按整数倍因子还原历史价；「全部」按需加载截至 2025 年底的历史分片并与近端分片按重叠日对齐复权，手机端支持触摸拖动区间滑块、图上拖动平移）与十大持仓（最新季报，同源组共有股票黄色高亮），K 线叠加 MA5 / 10 / 20 / 60 / 120 / 250 均线，悬停显示开高低收与均线数值；区间交易日文字居左显示。弹窗一律置于最新打开层级（先点公司名再点 ETF 名，ETF 详情不会被压在下面）。规模 = 总份额 × 最新价（东财总市值口径，亿元），当日 = 东财成交额（亿元）；跨境 / 商品 / 债券规模 = 腾讯总市值 × 收盘价 / 现价，成交额取本机日线 amount；跟踪指数取东财基金档案。数据仅供参考，不构成投资建议。</div>';
 }
 function bind(){
   document.querySelectorAll('#cat-opts input').forEach(function(el){el.addEventListener('change',function(){state.cats[el.value]=el.checked?1:0;recompute()})});
   document.getElementById('lvl').addEventListener('change',function(){state.lvl=+this.value;recompute()});
-  document.getElementById('minhp').addEventListener('change',function(){state.minHp=+this.value;PG.page=1;recompute()});
+  document.getElementById('minhp').addEventListener('change',function(){HP_TOUCHED=true;state.minHp=+this.value;PG.page=1;recompute()});
   document.getElementById('minmc').addEventListener('change',function(){state.minMc=+this.value;recompute()});
   document.getElementById('minamt').addEventListener('change',function(){state.minAmt=+this.value;recompute()});
   document.querySelectorAll('#etf-tabs button').forEach(function(b){
@@ -1808,6 +1822,7 @@ function bind(){
     b.addEventListener('click',function(){
       if(state.tab!=='hld')return;
       state.dim=b.dataset.dim;
+      applyHpDefault();
       document.querySelectorAll('#dim-sw button').forEach(function(x){x.classList.toggle('on',x===b)});
       applyTabUI();
       state.sortKey=state.dim==='co'?'hcmv20':-1;state.sortDir=-1;
