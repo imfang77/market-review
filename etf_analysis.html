@@ -112,6 +112,8 @@ th.sorted::after{content:" ↓";color:var(--accent);font-size:12px;font-weight:4
 #main-tbl.thead2.sh-frz thead tr.hg th:first-child{z-index:9}
 #main-tbl.thead2.sh-frz thead tr.hg th:nth-child(2){z-index:9}
 th.sorted.asc::after{content:" ↑"}
+/* 当日涨幅列：列名下方以小字标注最新日期（data-dt），textContent 保持纯列名 */
+#main-tbl thead th.dth::after,#mtx-tbl thead th.dth::after{content:" " attr(data-dt);display:block;font-size:9px;font-weight:400;color:var(--sub);line-height:1.1;margin-top:1px}
 td.l,th.l{text-align:left}
 tbody tr:hover{background:#f8fafc}
 .code{color:var(--sub);font-size:11px}
@@ -657,6 +659,7 @@ function shYearCols(){
   return out;
 }
 function buildMainHead(){
+  var dt=DATA&&DATA.date?DATA.date.slice(5).replace('-','/'):'';
   if(state.tab==='sharpe'){
     var ytd=shYtdFromRange(),cy=shCurrentYear(),cyn=+cy,yrs=shYearCols();
     SH.headMode=(ytd?'ytd':'range')+'|'+yrs.join(',');
@@ -664,7 +667,7 @@ function buildMainHead(){
     var hg='<tr class="hg"><th rowspan="2" class="l no-sort">排名</th><th rowspan="2" class="l no-sort">ETF 名称 / 代码</th>'+
       '<th colspan="2">规模与成交</th>'+
       '<th colspan="3">区间指标</th>'+
-      '<th colspan="'+(6+yrN)+'">收益率%</th>'+
+      '<th colspan="'+(7+yrN)+'">收益率%</th>'+
       '<th colspan="2">回撤区间</th>'+
       '<th colspan="3">样本与分类</th></tr>';
     var hs='<tr class="hg2">'+
@@ -672,6 +675,7 @@ function buildMainHead(){
       '<th data-k="sh" title="夏普比率（年化）= 日均收益 ÷ 日收益标准差 × √252；默认降序">夏普比率</th>'+
       '<th data-k="ann" title="年化收益率 = (1+区间收益)^(252/交易日数)−1">年化收益</th>'+
       '<th data-k="mdd" title="最大回撤（区间累计净值最大回落），小优先">最大回撤</th>'+
+      '<th data-k="c1" class="dth" data-dt="'+dt+'" title="当日涨幅（%）">当日</th>'+
       '<th data-k="c5" title="最近5个交易日涨幅（%）">5日</th><th data-k="c10" title="最近10个交易日涨幅（%）">10日</th><th data-k="c20" title="最近20个交易日涨幅（%）">20日</th>'+
       '<th data-k="c60" title="最近60个交易日涨幅（%）">60日</th><th data-k="c120" title="最近120个交易日涨幅（%）">120日</th><th data-k="c250" title="最近250个交易日涨幅（%）">250日</th>';
     if(ytd){
@@ -697,34 +701,46 @@ function buildMainHead(){
       '<span class="ni">仅列出<b>成立日期早于所选区间起点</b>的 ETF（成立日期见末列）</span>';
     return;
   }
-  document.getElementById('main-tbl').classList.remove('thead2');
-  var h='';
+  document.getElementById('main-tbl').classList.add('thead2');
+  var h,hg,hs;
   if(state.hld&&state.dim==='co'){
     // 上市公司维度：名称/总市值 + 合计占总股本%/ETF持股市值 + 20/60/120/240日 × (增减股份/增减市值/增减占总股本%) + 7周期涨幅 + 持有ETF/最佳排位 + 行业/题材
-    h='<tr><th class="l no-sort">上市公司 / 代码</th><th data-k="mc" title="点击按总市值排序（亿元，默认降序）">总市值</th>'+
+    var incN=CPD.length*2+(CPD.length-1); // 增减变动列数：每档 增减股份/增减市值 + (非5日)增减占总股本
+    hg='<tr class="hg"><th rowspan="2" class="l no-sort">上市公司 / 代码</th>'+
+       '<th colspan="3">规模与持股</th><th colspan="'+incN+'">增减变动</th>'+
+       '<th colspan="7">收益率%</th><th colspan="4">其他</th></tr>';
+    hs='<tr class="hg2">'+
+       '<th data-k="mc" title="点击按总市值排序（亿元，默认降序）">总市值</th>'+
        '<th data-k="hp" title="所有买入 ETF 合计持股占总股本比例（%）">合计占总股本%</th>'+
        '<th data-k="hmv" title="所有买入 ETF 合计持股市值（亿元）= 持股数 × 现价">ETF持股市值</th>';
     CPD.forEach(function(p){
-      h+='<th data-k="hc'+p+'" title="近'+p+'个交易日 ETF 合计持股数变动（万股），按 ETF 每日份额变动 × 最新季报持仓比例估算">'+p+'日增减股份</th>'+
-         '<th data-k="hcmv'+p+'" title="近'+p+'个交易日增减股份 × 最新价（亿元）；红增绿减">'+p+'日增减市值</th>';
-      if(p!==5)h+='<th data-k="hcr'+p+'" title="近'+p+'个交易日增减股份 ÷ 公司总股本（%）">'+p+'日增减占总股本</th>';
+      hs+='<th data-k="hc'+p+'" title="近'+p+'个交易日 ETF 合计持股数变动（万股），按 ETF 每日份额变动 × 最新季报持仓比例估算">'+p+'日增减股份</th>'+
+          '<th data-k="hcmv'+p+'" title="近'+p+'个交易日增减股份 × 最新价（亿元）；红增绿减">'+p+'日增减市值</th>';
+      if(p!==5)hs+='<th data-k="hcr'+p+'" title="近'+p+'个交易日增减股份 ÷ 公司总股本（%）">'+p+'日增减占总股本</th>';
     });
-    DATA.periods.forEach(function(p,i){h+='<th data-k="'+i+'" title="上市公司'+p+'涨幅（本机日线收盘价计算）">'+p+'%</th>'});
-    h+='<th data-k="hn" title="有多少只 ETF 把该公司买进十大股东">持有 ETF</th>'+
-       '<th data-k="hr" title="所有买入 ETF 中最靠前的股东排位">最佳排位</th>'+
-       '<th class="l" data-k="ind" title="点击按行业排序（拼音）">行业</th>'+
-       '<th class="l no-sort">题材概念</th></tr>';
+    DATA.periods.forEach(function(p,i){hs+='<th data-k="'+i+'"'+(i===0?' class="dth" data-dt="'+dt+'"':'')+' title="上市公司'+p+'涨幅（本机日线收盘价计算）">'+p+'%</th>'});
+    hs+='<th data-k="hn" title="有多少只 ETF 把该公司买进十大股东">持有 ETF</th>'+
+        '<th data-k="hr" title="所有买入 ETF 中最靠前的股东排位">最佳排位</th>'+
+        '<th class="l" data-k="ind" title="点击按行业排序（拼音）">行业</th>'+
+        '<th class="l no-sort">题材概念</th></tr>';
+    h=hg+hs;
   }else{
-    h='<tr><th class="l no-sort">ETF 名称 / 代码</th><th data-k="mc" title="点击按规模排序（亿元，默认降序，缺值末尾）">规模</th><th data-k="amt" title="点击按当日成交额排序（亿元，默认降序，缺值末尾）">当日</th>';
-    DATA.periods.forEach(function(p,i){h+='<th data-k="'+i+'">'+p+'%</th>'});
-    h+='<th class="l no-sort">同源</th><th class="l" data-k="cat" title="点击按类别排序（宽基→行业→策略→跨境→商品→债券）">类别</th><th class="l" data-k="idx" title="点击按归属排序（拼音）">归属</th><th class="l" data-k="ti" title="点击按跟踪指数排序（拼音）">跟踪指数</th>';
+    var otherN=state.hld?8:4; // 其他组：同源/类别/归属/跟踪指数(+十大股东维度4列)
+    hg='<tr class="hg"><th rowspan="2" class="l no-sort">ETF 名称 / 代码</th>'+
+       '<th colspan="2">规模与成交</th><th colspan="7">收益率%</th>'+
+       '<th colspan="'+otherN+'">其他</th></tr>';
+    hs='<tr class="hg2">'+
+       '<th data-k="mc" title="点击按规模排序（亿元，默认降序，缺值末尾）">规模</th><th data-k="amt" title="点击按当日成交额排序（亿元，默认降序，缺值末尾）">当日</th>';
+    DATA.periods.forEach(function(p,i){hs+='<th data-k="'+i+'"'+(i===0?' class="dth" data-dt="'+dt+'"':'')+'>'+p+'%</th>'});
+    hs+='<th class="l no-sort">同源</th><th class="l" data-k="cat" title="点击按类别排序（宽基→行业→策略→跨境→商品→债券）">类别</th><th class="l" data-k="idx" title="点击按归属排序（拼音）">归属</th><th class="l" data-k="ti" title="点击按跟踪指数排序（拼音）">跟踪指数</th>';
     if(state.hld){
-      h+='<th data-k="hn" title="该 ETF 被买进多少家上市公司的十大股东；点数字看明细">十大股东</th>'+
-         '<th data-k="hr" title="在所有进入的公司中，最高的股东排位（名次越小越靠前）">最佳排位</th>'+
-         '<th data-k="hp" title="在所有进入的公司中，占总股本比例最高者（%）">最高占比%</th>'+
-         '<th data-k="hc" title="最新报告期较上一期的持股变动合计（万股）；红增绿减">本期增减</th>';
+      hs+='<th data-k="hn" title="该 ETF 被买进多少家上市公司的十大股东；点数字看明细">十大股东</th>'+
+          '<th data-k="hr" title="在所有进入的公司中，最高的股东排位（名次越小越靠前）">最佳排位</th>'+
+          '<th data-k="hp" title="在所有进入的公司中，占总股本比例最高者（%）">最高占比%</th>'+
+          '<th data-k="hc" title="最新报告期较上一期的持股变动合计（万股）；红增绿减">本期增减</th>';
     }
-    h+='</tr>';
+    hs+='</tr>';
+    h=hg+hs;
   }
   document.querySelector('#main-tbl thead').innerHTML=h;
   var note=document.getElementById('mtx-note');
@@ -1016,7 +1032,7 @@ function setTab(tab){
   }
 }
 var SHM={sh:'夏普比率（年化）',ret:'区间收益率',ann:'年化收益率',mdd:'最大回撤（小优先）'};
-var SHKEY={cat:'类别',mc:'规模',amt:'当日',sh:'夏普比率',ann:'年化收益',mdd:'最大回撤',c5:'5日涨幅',c10:'10日涨幅',c20:'20日涨幅',c60:'60日涨幅',c120:'120日涨幅',c250:'250日涨幅',mddS:'回撤起始',mddE:'回撤结束',ret:'区间收益',ytd:'今年收益',n:'有效交易日',est:'成立日期'};
+var SHKEY={cat:'类别',mc:'规模',amt:'当日',sh:'夏普比率',ann:'年化收益',mdd:'最大回撤',c1:'当日涨幅',c5:'5日涨幅',c10:'10日涨幅',c20:'20日涨幅',c60:'60日涨幅',c120:'120日涨幅',c250:'250日涨幅',mddS:'回撤起始',mddE:'回撤结束',ret:'区间收益',ytd:'今年收益',n:'有效交易日',est:'成立日期'};
 function shKeyLabel(k,ytdMode,cy){
   if(k==='ret'&&ytdMode)return cy;
   if(k==='ytd')return cy;
@@ -1106,7 +1122,7 @@ function shYtdFromRange(){
   var ds=SH.meta.dates,last=ds.length-1;
   return ix[0]===shAlignStart(cy+'-01-01')&&ix[1]===last;
 }
-function shCols(){var ytd=shYtdFromRange(),yrs=shYearCols();return 19+(ytd?0:1)+(yrs.length-1)}
+function shCols(){var ytd=shYtdFromRange(),yrs=shYearCols();return 20+(ytd?0:1)+(yrs.length-1)}
 function shRangeStartDate(){
   if(!SH.meta)return null;
   var a=SH.meta.dates,r=state.range;
@@ -1172,7 +1188,7 @@ function shCompute(s,e){
       var ann=(1+ret>0)?Math.pow(1+ret,252/nday)-1:null;
       var code=SH.meta.codes[k2][0],e0=byCode[code];
       out.push({k:k2,code:code,e:e0,name:e0?e0.n:code,cat:e0?e0.cat:'',est:e0?e0.est:'',mc:e0?e0.mc:null,amt:e0?e0.amt:null,
-        c5:e0?e0.chg[1]:null,c10:e0?e0.chg[2]:null,c20:e0?e0.chg[3]:null,
+        c1:e0?e0.chg[0]:null,c5:e0?e0.chg[1]:null,c10:e0?e0.chg[2]:null,c20:e0?e0.chg[3]:null,
         c60:e0?e0.chg[4]:null,c120:e0?e0.chg[5]:null,c250:e0?e0.chg[6]:null,
         sh:sh,ret:ret,ann:ann,mdd:mdd[k2],mddS:mdd[k2]>0?SH.meta.dates[ddS[k2]]:'—',mddE:mdd[k2]>0?SH.meta.dates[ddE[k2]]:'—',
         ytd:(ytdMap[code]!=null?ytdMap[code]:null),n:c});
@@ -1315,7 +1331,7 @@ function renderSharpe(){
       '<td>'+r.sh.toFixed(2)+'</td>'+
       '<td>'+shPct(r.ann)+'</td>'+
       '<td>'+(r.mdd>0?'<span class="dn">−'+(r.mdd*100).toFixed(2)+'%</span>':'<span class="flat">0.00%</span>')+'</td>'+
-      '<td>'+fmt(r.c5)+'</td><td>'+fmt(r.c10)+'</td><td>'+fmt(r.c20)+'</td>'+
+      '<td>'+fmt(r.c1)+'</td><td>'+fmt(r.c5)+'</td><td>'+fmt(r.c10)+'</td><td>'+fmt(r.c20)+'</td>'+
       '<td>'+fmt(r.c60)+'</td><td>'+fmt(r.c120)+'</td><td>'+fmt(r.c250)+'</td>'+
       '<td>'+shPct(r.ret,true)+'</td>'+
       (ytdMode?'':yrs.map(function(y){
@@ -1868,14 +1884,14 @@ function buildDesc(){
   document.getElementById('desc-body').innerHTML=
    '<div class="dsec">一、数据范围</div>'+
    '<div class="nl">全市场 <b>'+DATA.n+' 只</b> ETF（数据日 <b>'+DATA.date+'</b>）：股票型按 <b>宽基 / 行业 / 策略</b>，另加 <b>跨境 247 只</b>（纳指、标普500、恒生科技、港股通系列、日经225、中韩半导体等，东财跨境板块）、<b>商品 17 只</b>（黄金 / 上海金 14 只及豆粕、能源化工、有色期货）、<b>债券 53 只</b>（科创债、信用债、国债、30年国债、地方债、国开债、可转债等）；<b>货币型不纳入</b>（净值几乎恒定，无分析意义）。<b>类别默认只选 宽基 / 行业 / 策略，跨境 / 商品 / 债券默认不选</b>，按需勾选。</div>'+
-   '<div class="nl"><b>涨幅口径</b>：当日 / 5 / 10 / 20 / 60 / 120 / 250 日为<b>交易日回溯</b>（非自然日），<span class="up">红涨</span> / <span class="dn">绿跌</span>。按本机通达信日线收盘计算；<b>份额拆分 / 合并日</b>（单日 |涨跌|≥25%，ETF 有涨跌幅限制不可能真实发生）按整数倍因子还原真实收益（如 1 拆 3：收盘×3÷前收−1），不再把除权跳空算成亏损；缺失的新代码（581xxx / 526xxx 等）用腾讯日 K 补齐。主表与矩阵的涨幅列单位均为 <b>%</b>。</div>'+
+   '<div class="nl"><b>涨幅口径</b>：当日 / 5 / 10 / 20 / 60 / 120 / 250 日为<b>交易日回溯</b>（非自然日），<span class="up">红涨</span> / <span class="dn">绿跌</span>。按本机通达信日线收盘计算；<b>份额拆分 / 合并日</b>（单日 |涨跌|≥25%，ETF 有涨跌幅限制不可能真实发生）按整数倍因子还原真实收益（如 1 拆 3：收盘×3÷前收−1），不再把除权跳空算成亏损；缺失的新代码（581xxx / 526xxx 等）用腾讯日 K 补齐。主表与矩阵的涨幅列单位均为 <b>%</b>；三页表头均分两层，上层分组（规模与成交 / 收益率% / 其他），「收益率%」组第一列为<b>当日</b>（列名下方小字标注最新日期，如 12/18），其余为 5 / 10 / 20 / 60 / 120 / 250 日，第二行列名本身不带 %。</div>'+
    '<div class="dsec">二、同源分组</div>'+
    '<div class="nl"><b>行业 / 策略</b>：按<b>前十大持仓重合只数</b>判定，<b>贪心星型</b>分组——当前周期涨幅从高到低取最高者为组长，把与之重合达标的 ETF 收进同组，每只只属一组；档位 宽松≥3 / 标准≥5 / 严格≥7，<b>默认 ≥5</b>。约束：仅「同类别 + 同归属」才允许互相收编，避免跨主题误并。尚无季报持仓的（合同生效不足 2 个月可免披当期季报，如 158037 机器人ETF博时，首份季报 2026 四季报）显示「待披露」，披露后自动纳入；抓取时最新季报缺失自动回退上一季度。</div>'+
    '<div class="nl"><b>宽基 / 跨境 / 商品 / 债券</b>：<b>恒定按「归属」（跟踪指数 / 品种名）分组</b>，不受档位影响，组长取该归属当前周期涨幅最高者（宽基指数、恒生科技、科创债、黄金…）。宽基天然共享权重股，跨境 / 商品 / 债券持仓与 A 股行业对不上，按持仓重合会成伪同源，故改用指数名 / 品种名。<b>跟踪指数</b>列为基金合同约定的标的指数（悬停见指数代码）；同主题但标的指数不同（如机器人分国证 vs 中证）是同源分为多行的根本原因。</div>'+
    '<div class="dsec">三、三个标签页</div>'+
-   '<div class="nl"><b>① 同源 ETF 分析</b>：筛选项 = 类别 / 同源档位 / 规模 / 当日 / 筛选（PC 同一行，筛选紧跟「当日」；手机端三档同一行，筛选在「当日」下一行）；同源档位仅本页可选。每组一行显示该周期涨幅最高的组长（默认按当日）；列含 5 / 10 / 20 / 60 / 120 / 250 日涨幅。</div>'+
+   '<div class="nl"><b>① 同源 ETF 分析</b>：筛选项 = 类别 / 同源档位 / 规模 / 当日 / 筛选（PC 同一行，筛选紧跟「当日」；手机端三档同一行，筛选在「当日」下一行）；同源档位仅本页可选。每组一行显示该周期涨幅最高的组长（默认按当日）；表头分两层（规模与成交 / 收益率% / 其他），收益率组含当日（列名下标注最新日期）+ 5 / 10 / 20 / 60 / 120 / 250 日涨幅。</div>'+
    '<div class="nl"><b>② 按夏普 / 收益率选 ETF</b>：筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 筛选 / 排序指标 / 排名前 N（默认 20）/ 时间范围（近1月、3月、6月、今年 2026/1/1 起、近2年 2025/1/1 起…近20年 2007/1/1 起及自定义日期）/ 查询排名；筛选紧跟「当日」（PC 同一行、放不下自动换行，手机端独占「当日」下一行），三个标签页位置一致、切换不跳动；<b>筛选框支持股票名称 / 代码反查十大持仓</b>：命中某 ETF 季报十大持仓时该 ETF 也会入选，名称后标注该股占净值 %，统计行给出命中只数与占比区间（收入选池门槛：规模 / 当日 / 成立日期 / 有效交易日）；手机端说明逐条换行。默认显示前 N 名，表下方「显示更多」每次 +20。排序指标可选 夏普比率（年化，默认）/ 区间收益率 / 年化收益率 / 最大回撤（小优先）；表头分两层：上层分组（规模与成交 / 区间指标 / 收益率 / 回撤区间 / 样本与分类），下层列名；「收益率%」组（上层表头「收益率%」，故第二行各列名均不带 %、单元格内也不再带 %）含 5 / 10 / 20 / 60 / 120 / 250 日涨幅、区间收益与年度收益（年度列表头写「2026」「2025」…）。时间范围选今年时仅一列「2026」（即区间收益）；选往年区间时依次显示「区间收益」+ 2026 + 区间覆盖的各完整自然年收益（如选 2024/1/1 起加 2025、2024，以此类推，可点击排序）；回撤起始 / 回撤结束位于有效交易日之前，末两列为类别与成立日期。<b>成立日期筛选</b>：只列成立日期早于所选区间起点的 ETF（例如选 2026/1/1 起，2026 年才成立的 ETF 不参与排名；选 2018/1/1 起则要求 2018/1/1 前成立）。<b>口径</b>：夏普比率（年化）= 日均收益 ÷ 日收益标准差 × √252（无风险利率按 0）；年化收益 = (1+区间收益)^(252/交易日数) − 1；最大回撤为区间累计净值最大回落（给出峰值日 / 谷底日）；区间有效交易日不足 60%（且不少于 20 个）的不参与排名。数据取本机 vipdoc 日线（2015 起），份额拆分 / 合并日按复权还原收益，2026 新上市 18 只用腾讯日 K 补齐。</div>'+
-   '<div class="nl"><b>③ 被买成十大股东</b>：筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 筛选（PC 同一行，手机端下一行）+「按 ETF｜按上市公司」+ 占比（两维度都生效：<b>按 ETF 默认 ≥1%、按上市公司默认 ≥5%</b>；用户手动改过占比后，再切换维度保持所改值不变；按 ETF = 该 ETF 在任一公司十大股东中占总股本 ≥ 阈值，按上市公司 = 所有买入 ETF 合计占总股本 ≥ 阈值）。<b>口径</b>：东财 F10 十大股东（非十大流通股东），比例 <code>HOLD_NUM_RATIO</code> = <b>占总股本</b>；扫描全市场 6021 只股票，凡十大股东名单含 ETF 者，按机构持股明细 <code>FUND_CODE</code> 与股东全称归回 ETF。<b>按 ETF</b>：每行一只被买成十大股东的 ETF，追加 十大股东（家数）/ 最佳排位（前 3 红底）/ 最高占比% / 本期增减（万股）共 4 列；明细里「N 期 ›」展开历期轨迹（最多 10 期，掉出前十的期次不披露持股数，轨迹有断点；指数 ETF 变动多来自调权与申赎，非主动增减持）。<b>按上市公司</b>：每家一行，列为 总市值 / 合计占总股本% / ETF持股市值 / <b>5日</b>（增减股份、增减市值两列）/ <b>20日、60日、120日、240日</b> 各三列（增减股份 万股 / 增减市值 亿元 / 增减占总股本%）/ 七档涨幅 / 持有 ETF / 最佳排位 / 行业 / 题材概念，默认按<b>20日增减市值</b>降序；<b>按增减市值</b>看，5 / 20 / 60 / 120 / 240日各档全表第 1 名（正值）在<b>公司代码后面（换行）</b>标 5日① / 20日① / 60日① / 120日① / 240日①（增减股份与占总股本列不参与标注）。<b>短周期增减口径</b>：按各 ETF 每日份额变动 × 最新季报该股持股比例估算——报告期持股数 ÷ 报告期份额 ×（当前份额 − N 交易日前份额）；增减市值 = 增减股份 × 最新价，增减占总股本% = 增减股份 ÷ 公司总股本；ETF持股市值 = 报告期持股数 × 最新价；公司涨幅按本机日线。此维度下 规模 / 当日 与同源档位一样置灰禁用；筛选框同时认公司名 / 代码 / 行业 / 题材 / ETF 名。点公司名看持有它的 ETF 明细，再点 ETF 名打开的详情弹窗会<b>置顶</b>显示。</div>'+
+   '<div class="nl"><b>③ 被买成十大股东</b>：表头分两层（规模与成交 / 收益率% / 其他；公司维度为 规模与持股 / 增减变动 / 收益率% / 其他），收益率组含当日（列名下标注最新日期）+ 5 / 10 / 20 / 60 / 120 / 250 日涨幅。筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 筛选（PC 同一行，手机端下一行）+「按 ETF｜按上市公司」+ 占比（两维度都生效：<b>按 ETF 默认 ≥1%、按上市公司默认 ≥5%</b>；用户手动改过占比后，再切换维度保持所改值不变；按 ETF = 该 ETF 在任一公司十大股东中占总股本 ≥ 阈值，按上市公司 = 所有买入 ETF 合计占总股本 ≥ 阈值）。<b>口径</b>：东财 F10 十大股东（非十大流通股东），比例 <code>HOLD_NUM_RATIO</code> = <b>占总股本</b>；扫描全市场 6021 只股票，凡十大股东名单含 ETF 者，按机构持股明细 <code>FUND_CODE</code> 与股东全称归回 ETF。<b>按 ETF</b>：每行一只被买成十大股东的 ETF，追加 十大股东（家数）/ 最佳排位（前 3 红底）/ 最高占比% / 本期增减（万股）共 4 列；明细里「N 期 ›」展开历期轨迹（最多 10 期，掉出前十的期次不披露持股数，轨迹有断点；指数 ETF 变动多来自调权与申赎，非主动增减持）。<b>按上市公司</b>：每家一行，列为 总市值 / 合计占总股本% / ETF持股市值 / <b>5日</b>（增减股份、增减市值两列）/ <b>20日、60日、120日、240日</b> 各三列（增减股份 万股 / 增减市值 亿元 / 增减占总股本%）/ 七档涨幅 / 持有 ETF / 最佳排位 / 行业 / 题材概念，默认按<b>20日增减市值</b>降序；<b>按增减市值</b>看，5 / 20 / 60 / 120 / 240日各档全表第 1 名（正值）在<b>公司代码后面（换行）</b>标 5日① / 20日① / 60日① / 120日① / 240日①（增减股份与占总股本列不参与标注）。<b>短周期增减口径</b>：按各 ETF 每日份额变动 × 最新季报该股持股比例估算——报告期持股数 ÷ 报告期份额 ×（当前份额 − N 交易日前份额）；增减市值 = 增减股份 × 最新价，增减占总股本% = 增减股份 ÷ 公司总股本；ETF持股市值 = 报告期持股数 × 最新价；公司涨幅按本机日线。此维度下 规模 / 当日 与同源档位一样置灰禁用；筛选框同时认公司名 / 代码 / 行业 / 题材 / ETF 名。点公司名看持有它的 ETF 明细，再点 ETF 名打开的详情弹窗会<b>置顶</b>显示。</div>'+
    '<div class="dsec">四、筛选、排序与交互</div>'+
    '<div class="nl"><b>选池条件</b>：类别复选框、规模 不限 / ≥1~10 亿、当日 不限 / ≥0.2~2（含 0.2/0.3/0.4/0.5/0.8/1/1.5/2）/ ≥3~10 亿 逐亿——先过滤 ETF 池，再在池内分组选组长，因此阈值会改变选中只数、组数与组长；缺值视为不满足下限。<b>默认 规模≥1 亿、当日≥0.5 亿、占比按 ETF ≥1% / 按上市公司 ≥5%</b>，各项最上方「不限」可恢复全市场。筛选框按 代码 / 名称 / 归属 / 跟踪指数 模糊匹配（不区分大小写），只决定显示哪些行、不改分组。</div>'+
    '<div class="nl"><b>排序与分页</b>：数值列默认降序，类别 / 归属 / 跟踪指数 / 行业等文本列默认升序，缺值恒排末尾；表头 <b>↓</b> 降序、<b>↑</b> 升序，与矩阵 <span class="crown">▲</span> 区分。主表默认每页 20 组，可切 20 / 50 / 100 / 全部；排序与筛选覆盖全部后再分页，翻页不改变全局名次。<b>统计行</b>「选中 N 只（全市场 1718 只）· 归并成 G 组 · 当前按「X」涨幅选组长」= 池内只数、归并组数、选组长所用周期，输入关键词后追加「命中 K 只 · 分布在 G 组」。</div>'+
