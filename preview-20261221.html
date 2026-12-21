@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>2026-12-21 周一 A股复盘  · 恐贪指数 36.8 · 中性</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#eef1f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#2d3436}
+  .card{max-width:480px;margin:14px auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+  .hd{background:linear-gradient(135deg,#0984e3,#6c5ce7);color:#fff;padding:18px 20px}
+  .hd h1{margin:0;font-size:clamp(16px,5vw,21px);font-weight:800;white-space:nowrap;letter-spacing:-.3px;overflow:hidden}
+  .ct-fg{font-size:11px;font-weight:600;color:rgba(255,255,255,.92);margin-left:6px}
+  .sec{padding:16px 18px;border-bottom:1px solid #f0f1f3}
+  .sec:last-child{border-bottom:none}
+  .sec-h{font-size:14px;font-weight:800;color:#0984e3;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+  .sec-h::before{content:"";width:4px;height:14px;background:#0984e3;border-radius:2px}
+  .gauge-wrap{background:#f8f9fb;border-radius:12px;padding:6px 0}
+  ul.concl{margin:0;padding-left:18px;font-size:13px;line-height:1.7}
+  ul.concl li{margin:4px 0}
+  .seg{margin:10px 0}
+  .seg-h{font-size:13px;font-weight:800;color:#2d3436;background:#eef3fb;border-left:4px solid #0984e3;padding:5px 10px;border-radius:4px;margin-bottom:8px}
+  .ml{background:#f8f9fb;border-radius:10px;padding:9px 10px;margin:8px 0}
+  .ml-name{font-size:14px;font-weight:700;margin-bottom:4px;color:#c0392b}
+  .ml-meta{font-size:11px;color:#636e72;font-weight:500;margin-left:6px}
+  .ml-desc{font-size:11.5px;line-height:1.55;color:#4b5563;background:#fff;border-radius:8px;padding:7px 9px;margin:5px 0}
+  .ml-seg{margin:4px 0;line-height:1.6}
+  .seg-dot{color:#2d3436;font-weight:700;margin-right:5px}
+  .seg-lab{color:#2d3436;font-weight:700;margin-right:1px}
+  .ld-tbl{width:100%;border-collapse:collapse;margin:7px 0 2px;font-size:11px;table-layout:fixed}
+  .ld-tbl th,.ld-tbl td{border:1px solid #e3e8ef;padding:4px 3px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ld-tbl th{background:#eef3fb;color:#0984e3;font-weight:700}
+  .ld-tbl td.ld-cat{background:#f3f7fd;color:#2d3436;font-weight:600;text-align:left;white-space:nowrap}
+  .ld-empty{font-size:11px;color:#b2bec3;text-align:center;padding:6px 0}
+  .tech-sub{font-size:12.5px;font-weight:800;color:#2d3436;margin:9px 0 3px;text-align:center}
+  .mini-tbl{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:12px}
+  .mini-tbl th,.mini-tbl td{border:1px solid #e3e8ef;padding:5px 7px;white-space:nowrap}
+  .mini-tbl th{background:#eef3fb;color:#0984e3;font-weight:700;font-size:11.5px;text-align:center}
+  .mini-tbl td{text-align:center}
+  .mini-tbl td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .mini-tbl td:first-child{font-weight:600;color:#2d3436}
+  .mini-tbl .subcode{font-size:10px;color:#636e72;font-weight:500}
+  ul.tech{margin:0;padding-left:16px;font-size:12.5px;line-height:1.75}
+  .ft{padding:14px 18px;background:#fafbfc;font-size:12px;color:#636e72;line-height:1.8;text-align:center}
+  .ft a{color:#0984e3;text-decoration:none;font-weight:700;font-size:13px}
+  .fg-card{background:#f8f9fb;border-radius:10px;padding:10px 12px;margin:2px 0}
+  .fg-top{display:flex;align-items:baseline;gap:8px}
+  .fg-num{font-size:26px;font-weight:800;color:#2d3436;line-height:1}
+  .fg-level{font-size:13px;font-weight:700;color:#0984e3}
+  .fg-desc{font-size:11px;color:#636e72;margin-top:6px;line-height:1.5}
+  .empty{color:#b2bec3;font-size:13px;text-align:center;padding:14px}
+  /* 市场脉搏：融资余额 / 涨跌家数（各一行，手机不折行） */
+  .pulse{background:#f8f9fb;border:1px solid #eef1f5;border-radius:10px;padding:8px 10px;margin:10px 0 2px}
+  .pl-row{display:flex;flex-wrap:nowrap;align-items:baseline;white-space:nowrap;overflow:hidden;font-size:12px;line-height:1.95;font-variant-numeric:tabular-nums}
+  .pl-k{color:#636e72;font-size:11.5px;font-weight:700;margin-right:4px;flex-shrink:0}
+  .pl-v{font-size:13px;font-weight:800;color:#2d3436;font-variant-numeric:tabular-nums;margin-right:2px}
+  .pl-sep{color:#dfe6e9;margin:0 4px;font-weight:400}
+  .pl-x{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+  .pl-x.up{color:#d63031}
+  .pl-x.down{color:#00b894}
+  .pl-x.flat{color:#b2bec3}
+  .pl-x.mut{color:#636e72;font-weight:500}
+  .pl-dt{color:#b2bec3;font-size:11px;font-variant-numeric:tabular-nums;margin-left:auto}
+  .pl-ar{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:3px}
+  .pl-ar.up{color:#d63031}
+  .pl-ar.down{color:#00b894}
+  .pl-ar.flat{color:#b2bec3}
+</style></head>
+<body>
+<div class="card">
+  <div class="hd">
+    <h1>2026-12-21 周一 A股复盘<span class="ct-fg"> · 恐贪指数 36.8 · 中性</span></h1>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">当日核心结论</div>
+    <ul class="concl"><li>市场：涨跌 4386/745 · 涨停 91只 · 成交 1.36万亿</li><li>三大指数分化，沪指 +0.12% 报 3624.26，深成指 +1.03%、创业板指 +1.15%、科创50 -1.04%、中证全指 +0.94%</li><li>两市成交约 1.36万亿，市场成交维持高位</li><li>计算机 / 传媒 领涨，当日主线资金主要集中于信创等方向</li></ul>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">5-20日主线（核心 · 9 · 通达信401板块口径）</div>
+    <div class="seg">
+    <div class="seg-h">5日主线（按5日涨幅）</div>
+    <div class="ml">
+      <div class="ml-name">DRG-DIP <span class="ml-meta">5日 +6.05%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：东华软件（中游·行业应用软件）、卫宁健康（中游·行业应用软件）、太极股份（中游·行业应用软件）；核心梯队：科创信息（中游·行业应用软件）、思创智联（中游·行业应用软件）、麦迪科技（中游·行业应用软件）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 1（前 0.2%），相对中证全指跑赢 -2.42 个百分点，核心个股近5日累计成交约 37 亿，领涨股 太极股份 近5日涨 +28.68%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>东华软件</td><td>卫宁健康</td><td>东软集团</td><td>太极股份</td><td>麦迪科技</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>卫宁健康</td><td>东华软件</td><td>麦迪科技</td><td>思创智联</td><td>太极股份</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>太极股份</td><td>科创信息</td><td>思创智联</td><td>麦迪科技</td><td>华宇软件</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">电子身份证 <span class="ml-meta">5日 +5.71%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：中国软件（中游·行业应用软件）、思特奇（中游·行业应用软件）、东信和平（中游·通信设备）；核心梯队：拓尔思（中游·行业应用软件）、科创信息（中游·行业应用软件）、数字认证（中游·基础软件）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 2（前 0.5%），相对中证全指跑赢 -2.76 个百分点，核心个股近5日累计成交约 111 亿，领涨股 思特奇 近5日涨 +41.87%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>中国软件</td><td>启明星辰</td><td>新 大 陆</td><td>航天信息</td><td>拓尔思</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>东信和平</td><td>国芯科技</td><td>拓尔思</td><td>思特奇</td><td>恒宝股份</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>思特奇</td><td>拓尔思</td><td>数字认证</td><td>科创信息</td><td>ST信安</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">纺织机械 <span class="ml-meta">5日 +5.56%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：杰克科技（中游·专用设备）、慈星股份（中游·专用设备）；核心梯队：中捷资源（中游·专用设备）、方正电机（中游·电机）、大豪科技（中游·工控设备）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 3（前 0.7%），相对中证全指跑赢 -2.91 个百分点，核心个股近5日累计成交约 21 亿，领涨股 慈星股份 近5日涨 +17.67%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>杰克科技</td><td>大豪科技</td><td>慈星股份</td><td>泰坦股份</td><td>卓郎智能</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>慈星股份</td><td>杰克科技</td><td>大豪科技</td><td>方正电机</td><td>中捷资源</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>慈星股份</td><td>杰克科技</td><td>中捷资源</td><td>方正电机</td><td>大豪科技</td></tr>
+    </tbody>
+  </table>
+    </div>
+  </div><div class="seg">
+    <div class="seg-h">10日主线（按10日涨幅）</div>
+    <div class="ml">
+      <div class="ml-name">纺织机械 <span class="ml-meta">10日 +16.43%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：杰克科技（中游·专用设备）、慈星股份（中游·专用设备）；核心梯队：中捷资源（中游·专用设备）、方正电机（中游·电机）、大豪科技（中游·工控设备）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 1（前 0.2%），相对中证全指跑赢 +2.47 个百分点，核心个股近5日累计成交约 21 亿，领涨股 慈星股份 近5日涨 +17.67%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>杰克科技</td><td>大豪科技</td><td>慈星股份</td><td>泰坦股份</td><td>卓郎智能</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>慈星股份</td><td>杰克科技</td><td>大豪科技</td><td>方正电机</td><td>中捷资源</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>慈星股份</td><td>大豪科技</td><td>杰克科技</td><td>方正电机</td><td>中捷资源</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">减速器 <span class="ml-meta">10日 +13.64%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：浙江荣泰（中游·汽车零部件）、蓝思科技（中游·消费电子组件）；核心梯队：巨轮智能（中游·专用设备）、兆威机电（中游·电机）、高测股份（中游·光伏设备）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 2（前 0.5%），相对中证全指跑赢 +2.13 个百分点，核心个股近5日累计成交约 216 亿，领涨股 浙江荣泰 近5日涨 +27.70%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>蓝思科技</td><td>上海电气</td><td>领益智造</td><td>绿的谐波</td><td>大族激光</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>蓝思科技</td><td>五洲新春</td><td>绿的谐波</td><td>双环传动</td><td>兆威机电</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>精锻科技</td><td>永茂泰</td><td>国茂股份</td><td>浙江荣泰</td><td>纽泰格</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">林业 <span class="ml-meta">10日 +12.59%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：平潭发展（上游·林业）、永安林业（上游·林业）；核心梯队：福建金森（上游·林业）、*ST景谷（上游·林业）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：短线承压；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 3（前 0.7%），相对中证全指跑赢 -5.26 个百分点，核心个股近5日累计成交约 10 亿，领涨股 永安林业 近5日涨 -0.44%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>平潭发展</td><td>福建金森</td><td>*ST景谷</td><td>永安林业</td><td>-</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>平潭发展</td><td>福建金森</td><td>永安林业</td><td>*ST景谷</td><td>-</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>平潭发展</td><td>永安林业</td><td>福建金森</td><td>*ST景谷</td><td>-</td></tr>
+    </tbody>
+  </table>
+    </div>
+  </div><div class="seg">
+    <div class="seg-h">20日主线（按20日涨幅）</div>
+    <div class="ml">
+      <div class="ml-name">电子身份证 <span class="ml-meta">20日 +24.09%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：中国软件（中游·行业应用软件）、思特奇（中游·行业应用软件）、东信和平（中游·通信设备）；核心梯队：拓尔思（中游·行业应用软件）、科创信息（中游·行业应用软件）、数字认证（中游·基础软件）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 1（前 0.2%），相对中证全指跑赢 +7.14 个百分点，核心个股近5日累计成交约 111 亿，领涨股 思特奇 近5日涨 +41.87%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>中国软件</td><td>启明星辰</td><td>新 大 陆</td><td>航天信息</td><td>拓尔思</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>东信和平</td><td>国芯科技</td><td>拓尔思</td><td>思特奇</td><td>恒宝股份</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>格尔软件</td><td>东信和平</td><td>国芯科技</td><td>吉大正元</td><td>飞天诚信</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">数字货币 <span class="ml-meta">20日 +23.46%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：太极股份（中游·行业应用软件）、电科网安（中游·IT设备）、浙商银行（金融地产·银行）；核心梯队：盛邦安全（中游·行业应用软件）、拓尔思（中游·行业应用软件）、三未信安（中游·IT设备）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 2（前 0.5%），相对中证全指跑赢 +5.77 个百分点，核心个股近5日累计成交约 222 亿，领涨股 太极股份 近5日涨 +28.68%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>浙商银行</td><td>中油资本</td><td>小商品城</td><td>芯原股份</td><td>恒生电子</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>电科网安</td><td>东信和平</td><td>神州信息</td><td>移远通信</td><td>润和软件</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>三未信安</td><td>电科网安</td><td>盛邦安全</td><td>格尔软件</td><td>东信和平</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">量子科技 <span class="ml-meta">20日 +22.72%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：海能达（中游·通信设备）、电科网安（中游·IT设备）、中国移动（下游·电信运营）；核心梯队：盛邦安全（中游·行业应用软件）、安恒信息（中游·基础软件）、诺禾致源（下游·诊断服务）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 3（前 0.7%），相对中证全指跑赢 +5.79 个百分点，核心个股近5日累计成交约 284 亿，领涨股 海能达 近5日涨 +30.40%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>中国移动</td><td>中国电信</td><td>海光信息</td><td>长飞光纤</td><td>中兴通讯</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>电科网安</td><td>中国长城</td><td>海光信息</td><td>光迅科技</td><td>网宿科技</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>三未信安</td><td>电科网安</td><td>盛邦安全</td><td>格尔软件</td><td>东信和平</td></tr>
+    </tbody>
+  </table>
+    </div>
+  </div>
+    <div class="pulse"><div class="pl-row"><span class="pl-k">两融</span><span class="pl-x mut">待次日披露后更新</span></div><div class="pl-row">
+      <span class="pl-k">涨跌</span>
+      <span class="pl-x up">4386</span><span class="pl-sep">/</span>
+      <span class="pl-x flat">82</span><span class="pl-sep">/</span>
+      <span class="pl-x down">745</span><span class="pl-sep">·</span>
+      <span class="pl-x mut">总5213</span>
+    </div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">技术面选股 · 当日新增</div>
+    <div class="tech-sub">趋势突破（今日 33 只）</div>
+    <table class="mini-tbl"><thead><tr><th>名称</th><th>代码</th><th>涨幅</th><th>综合评分</th></tr></thead><tbody><tr><td>小商品城</td><td>600415</td><td class="num" style="color:#d63031">+1.74%</td><td class="num">79.52</td></tr><tr><td>芒果超媒</td><td>300413</td><td class="num" style="color:#d63031">+6.68%</td><td class="num">85.77</td></tr><tr><td>恒玄科技</td><td>688608</td><td class="num" style="color:#d63031">+5.25%</td><td class="num">84.39</td></tr><tr><td>华大智造</td><td>688114</td><td class="num" style="color:#d63031">+5.65%</td><td class="num">67.96</td></tr><tr><td>兆威机电</td><td>003021</td><td class="num" style="color:#d63031">+8.01%</td><td class="num">94.45</td></tr><tr><td>五洲新春</td><td>603667</td><td class="num" style="color:#d63031">+3.51%</td><td class="num">96.86</td></tr><tr><td>奇安信-U</td><td>688561</td><td class="num" style="color:#d63031">+13.04%</td><td class="num">83.36</td></tr><tr><td>启明星辰</td><td>002439</td><td class="num" style="color:#d63031">+10.01%</td><td class="num">78.60</td></tr><tr><td>拓斯达</td><td>300607</td><td class="num" style="color:#d63031">+3.99%</td><td class="num">83.52</td></tr><tr><td>柯力传感</td><td>603662</td><td class="num" style="color:#d63031">+1.97%</td><td class="num">90.22</td></tr><tr><td>迪安诊断</td><td>300244</td><td class="num" style="color:#d63031">+10.41%</td><td class="num">90.08</td></tr><tr><td>拓邦股份</td><td>002139</td><td class="num" style="color:#d63031">+9.97%</td><td class="num">77.77</td></tr><tr><td>宇信科技</td><td>300674</td><td class="num" style="color:#d63031">+19.98%</td><td class="num">87.33</td></tr><tr><td>汉威科技</td><td>300007</td><td class="num" style="color:#d63031">+8.63%</td><td class="num">88.86</td></tr><tr><td>药石科技</td><td>300725</td><td class="num" style="color:#d63031">+6.98%</td><td class="num">79.06</td></tr><tr><td>迪普科技</td><td>300768</td><td class="num" style="color:#d63031">+13.08%</td><td class="num">88.39</td></tr><tr><td>神州信息</td><td>000555</td><td class="num" style="color:#d63031">+9.98%</td><td class="num">99.97</td></tr><tr><td>康强电子</td><td>002119</td><td class="num" style="color:#d63031">+5.38%</td><td class="num">90.25</td></tr><tr><td>天融信</td><td>002212</td><td class="num" style="color:#d63031">+10.06%</td><td class="num">78.02</td></tr><tr><td>浙大网新</td><td>600797</td><td class="num" style="color:#d63031">+10.01%</td><td class="num">98.76</td></tr><tr><td>福立旺</td><td>688678</td><td class="num" style="color:#d63031">+6.32%</td><td class="num">90.33</td></tr><tr><td>金沃股份</td><td>300984</td><td class="num" style="color:#d63031">+4.21%</td><td class="num">92.06</td></tr><tr><td>泓博医药</td><td>301230</td><td class="num" style="color:#d63031">+12.24%</td><td class="num">90.23</td></tr><tr><td>数字认证</td><td>300579</td><td class="num" style="color:#d63031">+13.60%</td><td class="num">95.44</td></tr><tr><td>精锻科技</td><td>300258</td><td class="num" style="color:#d63031">+8.39%</td><td class="num">91.89</td></tr><tr><td>云鼎科技</td><td>000409</td><td class="num" style="color:#d63031">+3.85%</td><td class="num">81.91</td></tr><tr><td>红太阳</td><td>000525</td><td class="num" style="color:#d63031">+9.98%</td><td class="num">72.33</td></tr><tr><td>华东重机</td><td>002685</td><td class="num" style="color:#d63031">+4.00%</td><td class="num">91.01</td></tr><tr><td>飞天诚信</td><td>300386</td><td class="num" style="color:#d63031">+9.88%</td><td class="num">89.00</td></tr><tr><td>国光电器</td><td>002045</td><td class="num" style="color:#d63031">+10.03%</td><td class="num">93.14</td></tr><tr><td>雷迪克</td><td>300652</td><td class="num" style="color:#d63031">+8.31%</td><td class="num">91.51</td></tr><tr><td>中创环保</td><td>300056</td><td class="num" style="color:#d63031">+6.67%</td><td class="num">73.58</td></tr><tr><td>大业股份</td><td>603278</td><td class="num" style="color:#d63031">+4.12%</td><td class="num">93.22</td></tr></tbody></table>
+    <div class="tech-sub">净利润断层（新增 0 只）</div>
+    <div class="ld-empty">净利润断层 今日无新增</div>
+    <div class="tech-sub">ETF 5日最强（前 5）</div>
+    <table class="mini-tbl"><thead><tr><th>ETF名称</th><th>ETF代码</th><th>5日涨幅</th></tr></thead><tbody><tr><td>机器人ETF鹏华</td><td>sz159278</td><td class="num" style="color:#d63031">+7.08%</td></tr><tr><td>机器人ETF富国</td><td>sz159272</td><td class="num" style="color:#d63031">+7.03%</td></tr><tr><td>机器人ETF广发</td><td>sz159050</td><td class="num" style="color:#d63031">+6.99%</td></tr><tr><td>机器人ETF景顺</td><td>sz159559</td><td class="num" style="color:#d63031">+6.84%</td></tr><tr><td>机器人ETF易方达</td><td>sz159530</td><td class="num" style="color:#d63031">+6.78%</td></tr></tbody></table>
+  </div>
+
+  <div class="ft">
+    📎 <a href="https://imfang77.github.io/market-review/mainline_concept-20261221.html">完整主线报告 ›</a> ｜ <a href="https://imfang77.github.io/market-review/index.html">详情请看复盘中心</a>
+  </div>
+</div>
+</body></html>
