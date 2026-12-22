@@ -122,6 +122,8 @@ body{margin:0;background:#eef1f6;color:#1e2533;font:13px -apple-system,BlinkMacS
 /* 图 */
 .chartbox{background:#fff;border:0;padding:6px 14px 8px;margin-bottom:0}
 .chartcard{background:#fff;border:0;border-radius:0;overflow:hidden;margin-bottom:14px}
+/* 12-22：手机端 .chartcard 不裁剪溢出的「指定时间段」面板（原 overflow:hidden 把面板下半截裁掉，只剩"开始"一行） */
+@media(max-width:720px){.chartcard{overflow:visible}}
 .chartcard .panel,.chartcard .chartbox,.chartcard .grans,.chartcard .rngbar{border-radius:0}
 .ctitle{font-size:13px;font-weight:600;margin-bottom:4px}
 #csvg{width:100%;height:auto;display:block}
@@ -178,6 +180,8 @@ td.ctr,th.ctr{text-align:center}
    冻结必须只作用于第一表头行的首格，否则合计/周期列会被一起钉在 left:0 盖住日期 */
 #tbl>thead>tr:first-child>th:first-child,#ctbl>thead>tr:first-child>th:first-child{position:sticky;left:0;z-index:5;background:#f7f9fc;box-shadow:1px 0 0 #e6ebf2}
 #tbl>tbody>tr:not(.subrow)>td:first-child,#ctbl>tbody>tr>td:first-child{position:sticky;left:0;z-index:3;background:#fff;box-shadow:1px 0 0 #e6ebf2}
+/* 12-22：表头行冻结——按 thead>tr 实际行数（1行冻1行、2行冻2行），每行 top 由 JS 按行高动态累加 */
+#tbl>thead>tr>th,#ctbl>thead>tr>th{position:sticky;top:0;z-index:8;background:#f7f9fc}
 /* 名称一律单行（不换行、不竖排），代码另起一行；列宽随最长名称自适应，表格横向滚动 */
 #tbl td.l .lk,#tbl td.l .nmt,#tbl td.l{white-space:nowrap}
 /* 表头首列居中（内容行仍 td.l 靠左）；min-width 同样只给第一表头行的首格 */
@@ -1943,7 +1947,31 @@ function renderAll(){
     groups.forEach(g=>g.forEach(tr=>tb.appendChild(tr)));
   }
   if(tab==='chg')renderChg();
+  if(typeof applyStickyHead==='function')applyStickyHead();
 }
+/* 12-22：表头行冻结——按 thead>tr 实际行数（1行冻1行、2行冻2行），每行 top 按行高累加 */
+function applyStickyHead(){
+  ['#tbl','#ctbl'].forEach(function(sel){
+    var t=document.querySelector(sel); if(!t||!t.tHead)return;
+    var rows=Array.prototype.slice.call(t.tHead.rows), top=0;
+    rows.forEach(function(tr,i){
+      var h=tr.offsetHeight;
+      Array.prototype.slice.call(tr.cells).forEach(function(th){
+        th.style.position='sticky';
+        th.style.top=top+'px';
+        th.style.zIndex=String(20-i);
+      });
+      top+=h;
+    });
+  });
+}
+try{
+  ['#tbl','#ctbl'].forEach(function(sel){
+    var el=document.querySelector(sel);
+    if(el&&window.MutationObserver)new MutationObserver(function(){applyStickyHead();}).observe(el,{childList:true});
+  });
+}catch(e){}
+window.addEventListener('resize',applyStickyHead);
 /* 12-02：日期下钻子表里的「下钻类别」复选（宽基/行业主题/策略），至少保留一个 */
 $('#tbl').addEventListener('change',function(e){
   var x=e.target&&e.target.closest?e.target.closest('input[data-dc]'):null;
