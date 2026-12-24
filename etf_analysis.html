@@ -1611,14 +1611,14 @@ function renderHoldings(e){
   var note='共 '+(e.h||[]).length+' 只';
   if(others.length)note+=' · 与同源组其他 '+others.length+' 只 ETF 共有持仓已高亮';
   document.getElementById('det-hold-note').textContent=note;
-  var h='<tr><th class="l">#</th><th class="l">股票</th><th class="l">代码</th><th class="num">占净值%</th><th class="l">同源标记</th></tr>',body='';
+  var h='<tr><th class="l">#</th><th class="l">股票</th><th class="l">代码</th><th class="num" title="持仓股票总市值（亿元）">市值</th><th class="num">占净值%</th><th class="l">同源标记</th></tr>',body='';
   (e.h||[]).forEach(function(s,i){
-    var cm=share[s];
-    body+='<tr'+(cm?' class="common"':'')+'><td class="l">'+(i+1)+'</td><td class="l">'+esc(e.hn[i]||'')+'</td><td class="l code">'+esc(s)+'</td><td class="num">'+(e.hp[i]!=null?e.hp[i].toFixed(2):'—')+'</td><td class="l">'+(cm?'<span class="common-mark">与另外 '+cm+' 只共有</span>':'')+'</td></tr>';
+    var cm=share[s], mv=(e.hmc&&e.hmc[i]!=null)?e.hmc[i]:null;
+    body+='<tr'+(cm?' class="common"':'')+'><td class="l">'+(i+1)+'</td><td class="l">'+esc(e.hn[i]||'')+'</td><td class="l code">'+esc(s)+'</td><td class="num">'+(mv!=null?mv.toFixed(2):'<span class="flat">—</span>')+'</td><td class="num">'+(e.hp[i]!=null?e.hp[i].toFixed(2):'—')+'</td><td class="l">'+(cm?'<span class="common-mark">与另外 '+cm+' 只共有</span>':'')+'</td></tr>';
   });
   if(!(e.h||[]).length){
     var msg=(e.cat==='cmdty'||e.cat==='bond')?'该 ETF 季报无股票持仓（商品 / 债券类 ETF 持有黄金、商品期货或债券，不持股票）':'暂无季报十大持仓（新成立基金首份季报未披露，或季报持仓为基金 / 其他资产）';
-    body='<tr><td colspan="5" class="l" style="color:var(--sub);padding:10px 8px">'+msg+'</td></tr>';
+    body='<tr><td colspan="6" class="l" style="color:var(--sub);padding:10px 8px">'+msg+'</td></tr>';
   }
   document.querySelector('#hold-tbl thead').innerHTML=h;
   document.querySelector('#hold-tbl tbody').innerHTML=body;
@@ -1909,7 +1909,7 @@ function buildDesc(){
    '<div class="dsec">四、筛选、排序与交互</div>'+
    '<div class="nl"><b>选池条件</b>：类别复选框、规模 不限 / ≥1~10 亿、当日 不限 / ≥0.2~2（含 0.2/0.3/0.4/0.5/0.8/1/1.5/2）/ ≥3~10 亿 逐亿——先过滤 ETF 池，再在池内分组选组长，因此阈值会改变选中只数、组数与组长；缺值视为不满足下限。<b>默认 规模≥1 亿、当日≥0.5 亿、占比按 ETF ≥1% / 按上市公司 ≥5%（口径=单只 ETF 占比）</b>，规模 / 当日最上方「不限」可恢复全市场，占比阈值 ≥1%~≥10%。筛选框按 代码 / 名称 / 归属 / 跟踪指数 模糊匹配（不区分大小写），只决定显示哪些行、不改分组。</div>'+
    '<div class="nl"><b>排序与分页</b>：数值列默认降序，类别 / 归属 / 跟踪指数 / 行业等文本列默认升序，缺值恒排末尾；表头 <b>↓</b> 降序、<b>↑</b> 升序，与矩阵 <span class="crown">▲</span> 区分。主表默认每页 20 组，可切 20 / 50 / 100 / 全部；排序与筛选覆盖全部后再分页，翻页不改变全局名次。<b>统计行</b>「选中 N 只（全市场 1718 只）· 归并成 G 组 · 当前按「X」涨幅选组长」= 池内只数、归并组数、选组长所用周期，输入关键词后追加「命中 K 只 · 分布在 G 组」。</div>'+
-   '<div class="nl"><b>详情与来源</b>：ETF 详情含 K 线（1 月 / 3 月 / 半年 / 1 年 / <b>全部</b>，默认 3 个月；<b>前复权</b>，份额拆分 / 合并日按整数倍因子还原历史价；「全部」按需加载截至 2025 年底的历史分片并与近端分片按重叠日对齐复权，手机端支持触摸拖动区间滑块、图上拖动平移）与十大持仓（最新季报，同源组共有股票黄色高亮），K 线叠加 MA5 / 10 / 20 / 60 / 120 / 250 均线，悬停显示开高低收与均线数值；区间交易日文字居左显示。弹窗一律置于最新打开层级（先点公司名再点 ETF 名，ETF 详情不会被压在下面）。规模 = 总份额 × 最新价（东财总市值口径，亿元），当日 = 东财成交额（亿元）；跨境 / 商品 / 债券规模 = 腾讯总市值 × 收盘价 / 现价，成交额取本机日线 amount；跟踪指数取东财基金档案。数据仅供参考，不构成投资建议。</div>';
+   '<div class="nl"><b>详情与来源</b>：ETF 详情含 K 线（1 月 / 3 月 / 半年 / 1 年 / <b>全部</b>，默认 3 个月；<b>前复权</b>，份额拆分 / 合并日按整数倍因子还原历史价；「全部」按需加载截至 2025 年底的历史分片并与近端分片按重叠日对齐复权，手机端支持触摸拖动区间滑块、图上拖动平移）与十大持仓（最新季报，同源组共有股票黄色高亮；代码后新增<b>市值</b>列＝持仓股票总市值，单位亿元，A 股按总股本 × 数据日收盘价推算，港股 / 美股等非 A 股显「—」），K 线叠加 MA5 / 10 / 20 / 60 / 120 / 250 均线，悬停显示开高低收与均线数值；区间交易日文字居左显示。弹窗一律置于最新打开层级（先点公司名再点 ETF 名，ETF 详情不会被压在下面）。规模 = 总份额 × 最新价（东财总市值口径，亿元），当日 = 东财成交额（亿元）；跨境 / 商品 / 债券规模 = 腾讯总市值 × 收盘价 / 现价，成交额取本机日线 amount；跟踪指数取东财基金档案。数据仅供参考，不构成投资建议。</div>';
 }
 function syncCatsFromDom(){
   document.querySelectorAll('#cat-opts input').forEach(function(el){state.cats[el.value]=el.checked?1:0});
