@@ -302,9 +302,12 @@ details.descfold b{color:var(--ink)}
       <div class="fgroup dimrow" id="dimrow" hidden>
         <span class="dim-sw" id="dim-sw"><button type="button" data-dim="etf" class="on">按 ETF</button><button type="button" data-dim="co">按上市公司</button></span>
         <div class="fgroup dim" id="fg-hp">
-          <span class="lb">占比</span>
-          <select id="minhp" title="占总股本比例下限：按 ETF=该 ETF 在任一公司十大股东中占总股本≥阈值；按上市公司=按所选口径（默认单只 ETF）≥阈值">
-            <option value="0">不限</option>
+          <span class="lb" id="hplb">占比</span>
+          <select id="hpbasis" hidden title="按上市公司时占比的判定口径：单只 ETF 占比=该公司十大股东中至少一只 ETF 占总股本≥阈值；ETF 合计占比=所有买入 ETF 合计占总股本≥阈值">
+            <option value="one" selected>单只 ETF 占比</option>
+            <option value="sum">ETF 合计占比</option>
+          </select>
+          <select id="minhp" title="占总股本比例下限：按 ETF=该 ETF 在任一公司十大股东中占总股本≥阈值；按上市公司=按所选口径（默认单只 ETF 占比）≥阈值">
             <option value="1" selected>≥1%</option>
             <option value="2">≥2%</option>
             <option value="3">≥3%</option>
@@ -315,13 +318,6 @@ details.descfold b{color:var(--ink)}
             <option value="8">≥8%</option>
             <option value="9">≥9%</option>
             <option value="10">≥10%</option>
-          </select>
-        </div>
-        <div class="fgroup dim" id="fg-hpb" hidden title="按上市公司时占比的判定口径：单只 ETF=该公司十大股东中至少一只 ETF 占总股本≥阈值；ETF 合计=所有买入 ETF 合计占总股本≥阈值">
-          <span class="lb">口径</span>
-          <select id="hpbasis">
-            <option value="one" selected>单只 ETF</option>
-            <option value="sum">ETF 合计</option>
           </select>
         </div>
       </div>
@@ -753,7 +749,7 @@ function buildMainHead(){
   var note=document.getElementById('mtx-note');
   if(note){
     if(state.hld&&state.dim==='co')
-      note.innerHTML='每行=<b>一家被 ETF 买进十大股东的上市公司</b>（默认按<b>20日增减市值</b>降序）。总市值 / 增减市值 / ETF持股市值单位 <b>亿元</b>，增减股份单位 <b>万股</b>；增减按 ETF 每日份额变动 × 最新季报持仓比例估算。5 / 20 / 60 / 120 / 240日<b>增减市值</b>第 1 名的，公司代码后（换行）标 <span class="top1">20日①</span> 样式标签；占比筛选口径可在上方「口径」切换（默认<b>单只 ETF</b>，亦可按 <b>ETF 合计</b>）。';
+      note.innerHTML='每行=<b>一家被 ETF 买进十大股东的上市公司</b>（默认按<b>20日增减市值</b>降序）。总市值 / 增减市值 / ETF持股市值单位 <b>亿元</b>，增减股份单位 <b>万股</b>；增减按 ETF 每日份额变动 × 最新季报持仓比例估算。5 / 20 / 60 / 120 / 240日<b>增减市值</b>第 1 名的，公司代码后（换行）标 <span class="top1">20日①</span> 样式标签；占比筛选可在上方「<b>单只 ETF 占比｜ETF 合计占比</b>」切换（默认<b>单只 ETF 占比</b>，默认 ≥5%）。';
     else if(state.hld)
       note.innerHTML='每行=<b>一只被买成上市公司十大股东的 ETF</b>。涨幅 / 规模 / 当日单位 <b>%、亿元</b>，本期增减单位 <b>万股</b>；占比筛选=该 ETF 在任一公司十大股东中占总股本的比例。';
     else
@@ -980,10 +976,10 @@ function syncHpCtrl(){
   hpSel.disabled=!hpOn;
   if(String(hpSel.value)!==String(state.minHp))hpSel.value=String(state.minHp);
   var on=(state.hld==1&&state.dim==='co');
-  var hpb=document.getElementById('fg-hpb'), hpbSel=document.getElementById('hpbasis');
-  hpb.hidden=!on;
-  hpb.classList.toggle('dim',!on);
+  var hpbSel=document.getElementById('hpbasis'), hplb=document.getElementById('hplb');
+  hpbSel.hidden=!on;
   hpbSel.disabled=!on;
+  hplb.hidden=on;
   if(hpbSel.value!==state.hpBasis)hpbSel.value=state.hpBasis;
   hpSel.title=on
     ?(state.hpBasis==='sum'?'占总股本比例下限：所有买入 ETF 合计占总股本≥阈值':'占总股本比例下限：单只 ETF 在该公司十大股东中占总股本≥阈值')
@@ -1909,9 +1905,9 @@ function buildDesc(){
    '<div class="dsec">三、三个标签页</div>'+
    '<div class="nl"><b>① 同源 ETF 分析</b>：筛选项 = 类别 / 同源档位 / 规模 / 当日 / 筛选（PC 同一行，筛选紧跟「当日」；手机端三档同一行，筛选在「当日」下一行）；同源档位仅本页可选。每组一行显示该周期涨幅最高的组长（默认按当日）；表头分两层（规模与成交 / 收益率% / 其他），收益率组含当日（列名下标注最新日期）+ 5 / 10 / 20 / 60 / 120 / 250 日涨幅；第一行已标注「收益率%」，故第二行列名不再带 %。</div>'+
    '<div class="nl"><b>② 按夏普 / 收益率选 ETF</b>：筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 筛选 / 排序指标 / 排名前 N（默认 20）/ 时间范围（近1月、3月、6月、今年 2026/1/1 起、近2年 2025/1/1 起…近20年 2007/1/1 起及自定义日期）/ 查询排名；筛选紧跟「当日」（PC 同一行、放不下自动换行，手机端独占「当日」下一行），三个标签页位置一致、切换不跳动；<b>筛选框支持股票名称 / 代码反查十大持仓</b>：命中某 ETF 季报十大持仓时该 ETF 也会入选，名称后标注该股占净值 %，统计行给出命中只数与占比区间（收入选池门槛：规模 / 当日 / 成立日期 / 有效交易日）；手机端说明逐条换行。默认显示前 N 名，表下方「显示更多」每次 +20。排序指标可选 夏普比率（年化，默认）/ 区间收益率 / 年化收益率 / 最大回撤（小优先）；表头分两层：上层分组（规模与成交 / 区间指标 / 收益率 / 回撤区间 / 样本与分类），下层列名；「收益率%」组（上层表头「收益率%」，故第二行各列名均不带 %、单元格内也不再带 %）含 5 / 10 / 20 / 60 / 120 / 250 日涨幅、区间收益与年度收益（年度列表头写「2026」「2025」…）。时间范围选今年时仅一列「2026」（即区间收益）；选往年区间时依次显示「区间收益」+ 2026 + 区间覆盖的各完整自然年收益（如选 2024/1/1 起加 2025、2024，以此类推，可点击排序）；回撤起始 / 回撤结束位于有效交易日之前，末两列为类别与成立日期。<b>成立日期筛选</b>：只列成立日期早于所选区间起点的 ETF（例如选 2026/1/1 起，2026 年才成立的 ETF 不参与排名；选 2018/1/1 起则要求 2018/1/1 前成立）。<b>口径</b>：夏普比率（年化）= 日均收益 ÷ 日收益标准差 × √252（无风险利率按 0）；年化收益 = (1+区间收益)^(252/交易日数) − 1；最大回撤为区间累计净值最大回落（给出峰值日 / 谷底日）；区间有效交易日不足 60%（且不少于 20 个）的不参与排名。数据取本机 vipdoc 日线（2015 起），份额拆分 / 合并日按复权还原收益，2026 新上市 18 只用腾讯日 K 补齐。</div>'+
-   '<div class="nl"><b>③ 被买成十大股东</b>：表头分两层（规模与成交 / 收益率% / 其他；公司维度为 规模与持股 / 增减变动 / 收益率% / 其他），收益率组含当日（列名下标注最新日期）+ 5 / 10 / 20 / 60 / 120 / 250 日涨幅；第一行已标注「收益率%」，故第二行列名不再带 %。筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 筛选（PC 同一行，手机端下一行）+「按 ETF｜按上市公司」+ 占比（两维度都生效：<b>按 ETF 默认 ≥1%、按上市公司默认 ≥5%</b>；用户手动改过占比后，再切换维度保持所改值不变；按 ETF = 该 ETF 在任一公司十大股东中占总股本 ≥ 阈值；按上市公司时增加「口径」选择：<b>单只 ETF（默认）</b>= 该公司十大股东中至少一只 ETF 单独占总股本 ≥ 阈值，<b>ETF 合计</b>= 所有买入 ETF 合计占总股本 ≥ 阈值，阈值可改 1%~10% 或不限）。<b>口径</b>：东财 F10 十大股东（非十大流通股东），比例 <code>HOLD_NUM_RATIO</code> = <b>占总股本</b>；扫描全市场 6021 只股票，凡十大股东名单含 ETF 者，按机构持股明细 <code>FUND_CODE</code> 与股东全称归回 ETF。<b>按 ETF</b>：每行一只被买成十大股东的 ETF，追加 十大股东（家数）/ 最佳排位（前 3 红底）/ 最高占比% / 本期增减（万股）共 4 列；明细里「N 期 ›」展开历期轨迹（最多 10 期，掉出前十的期次不披露持股数，轨迹有断点；指数 ETF 变动多来自调权与申赎，非主动增减持）。<b>按上市公司</b>：每家一行，列为 总市值 / 合计占总股本% / ETF持股市值 / <b>5日</b>（增减股份、增减市值两列）/ <b>20日、60日、120日、240日</b> 各三列（增减股份 万股 / 增减市值 亿元 / 增减占总股本%）/ 七档涨幅 / 持有 ETF / 最佳排位 / 行业 / 题材概念，默认按<b>20日增减市值</b>降序；<b>按增减市值</b>看，5 / 20 / 60 / 120 / 240日各档全表第 1 名（正值）在<b>公司代码后面（换行）</b>标 5日① / 20日① / 60日① / 120日① / 240日①（增减股份与占总股本列不参与标注）。<b>短周期增减口径</b>：按各 ETF 每日份额变动 × 最新季报该股持股比例估算——报告期持股数 ÷ 报告期份额 ×（当前份额 − N 交易日前份额）；增减市值 = 增减股份 × 最新价，增减占总股本% = 增减股份 ÷ 公司总股本；ETF持股市值 = 报告期持股数 × 最新价；公司涨幅按本机日线。此维度下 规模 / 当日 与同源档位一样置灰禁用；筛选框同时认公司名 / 代码 / 行业 / 题材 / ETF 名。点公司名看持有它的 ETF 明细，再点 ETF 名打开的详情弹窗会<b>置顶</b>显示。</div>'+
+   '<div class="nl"><b>③ 被买成十大股东</b>：表头分两层（规模与成交 / 收益率% / 其他；公司维度为 规模与持股 / 增减变动 / 收益率% / 其他），收益率组含当日（列名下标注最新日期）+ 5 / 10 / 20 / 60 / 120 / 250 日涨幅；第一行已标注「收益率%」，故第二行列名不再带 %。筛选项 = 类别 / 同源档位（置灰禁用）/ 规模 / 当日 / 筛选（PC 同一行，手机端下一行）+「按 ETF｜按上市公司」+ 占比（两维度都生效：<b>按 ETF 默认 ≥1%、按上市公司默认 ≥5%</b>；用户手动改过占比后，再切换维度保持所改值不变；按 ETF = 该 ETF 在任一公司十大股东中占总股本 ≥ 阈值；按上市公司时「占比」两字改为两个选项：<b>单只 ETF 占比（默认）</b>= 该公司十大股东中至少一只 ETF 单独占总股本 ≥ 阈值，<b>ETF 合计占比</b>= 所有买入 ETF 合计占总股本 ≥ 阈值，无论选哪个口径默认都 ≥5%，阈值可改 ≥1%~≥10%）。<b>口径</b>：东财 F10 十大股东（非十大流通股东），比例 <code>HOLD_NUM_RATIO</code> = <b>占总股本</b>；扫描全市场 6021 只股票，凡十大股东名单含 ETF 者，按机构持股明细 <code>FUND_CODE</code> 与股东全称归回 ETF。<b>按 ETF</b>：每行一只被买成十大股东的 ETF，追加 十大股东（家数）/ 最佳排位（前 3 红底）/ 最高占比% / 本期增减（万股）共 4 列；明细里「N 期 ›」展开历期轨迹（最多 10 期，掉出前十的期次不披露持股数，轨迹有断点；指数 ETF 变动多来自调权与申赎，非主动增减持）。<b>按上市公司</b>：每家一行，列为 总市值 / 合计占总股本% / ETF持股市值 / <b>5日</b>（增减股份、增减市值两列）/ <b>20日、60日、120日、240日</b> 各三列（增减股份 万股 / 增减市值 亿元 / 增减占总股本%）/ 七档涨幅 / 持有 ETF / 最佳排位 / 行业 / 题材概念，默认按<b>20日增减市值</b>降序；<b>按增减市值</b>看，5 / 20 / 60 / 120 / 240日各档全表第 1 名（正值）在<b>公司代码后面（换行）</b>标 5日① / 20日① / 60日① / 120日① / 240日①（增减股份与占总股本列不参与标注）。<b>短周期增减口径</b>：按各 ETF 每日份额变动 × 最新季报该股持股比例估算——报告期持股数 ÷ 报告期份额 ×（当前份额 − N 交易日前份额）；增减市值 = 增减股份 × 最新价，增减占总股本% = 增减股份 ÷ 公司总股本；ETF持股市值 = 报告期持股数 × 最新价；公司涨幅按本机日线。此维度下 规模 / 当日 与同源档位一样置灰禁用；筛选框同时认公司名 / 代码 / 行业 / 题材 / ETF 名。点公司名看持有它的 ETF 明细，再点 ETF 名打开的详情弹窗会<b>置顶</b>显示。</div>'+
    '<div class="dsec">四、筛选、排序与交互</div>'+
-   '<div class="nl"><b>选池条件</b>：类别复选框、规模 不限 / ≥1~10 亿、当日 不限 / ≥0.2~2（含 0.2/0.3/0.4/0.5/0.8/1/1.5/2）/ ≥3~10 亿 逐亿——先过滤 ETF 池，再在池内分组选组长，因此阈值会改变选中只数、组数与组长；缺值视为不满足下限。<b>默认 规模≥1 亿、当日≥0.5 亿、占比按 ETF ≥1% / 按上市公司 ≥5%（口径=单只 ETF）</b>，各项最上方「不限」可恢复全市场。筛选框按 代码 / 名称 / 归属 / 跟踪指数 模糊匹配（不区分大小写），只决定显示哪些行、不改分组。</div>'+
+   '<div class="nl"><b>选池条件</b>：类别复选框、规模 不限 / ≥1~10 亿、当日 不限 / ≥0.2~2（含 0.2/0.3/0.4/0.5/0.8/1/1.5/2）/ ≥3~10 亿 逐亿——先过滤 ETF 池，再在池内分组选组长，因此阈值会改变选中只数、组数与组长；缺值视为不满足下限。<b>默认 规模≥1 亿、当日≥0.5 亿、占比按 ETF ≥1% / 按上市公司 ≥5%（口径=单只 ETF 占比）</b>，规模 / 当日最上方「不限」可恢复全市场，占比阈值 ≥1%~≥10%。筛选框按 代码 / 名称 / 归属 / 跟踪指数 模糊匹配（不区分大小写），只决定显示哪些行、不改分组。</div>'+
    '<div class="nl"><b>排序与分页</b>：数值列默认降序，类别 / 归属 / 跟踪指数 / 行业等文本列默认升序，缺值恒排末尾；表头 <b>↓</b> 降序、<b>↑</b> 升序，与矩阵 <span class="crown">▲</span> 区分。主表默认每页 20 组，可切 20 / 50 / 100 / 全部；排序与筛选覆盖全部后再分页，翻页不改变全局名次。<b>统计行</b>「选中 N 只（全市场 1718 只）· 归并成 G 组 · 当前按「X」涨幅选组长」= 池内只数、归并组数、选组长所用周期，输入关键词后追加「命中 K 只 · 分布在 G 组」。</div>'+
    '<div class="nl"><b>详情与来源</b>：ETF 详情含 K 线（1 月 / 3 月 / 半年 / 1 年 / <b>全部</b>，默认 3 个月；<b>前复权</b>，份额拆分 / 合并日按整数倍因子还原历史价；「全部」按需加载截至 2025 年底的历史分片并与近端分片按重叠日对齐复权，手机端支持触摸拖动区间滑块、图上拖动平移）与十大持仓（最新季报，同源组共有股票黄色高亮），K 线叠加 MA5 / 10 / 20 / 60 / 120 / 250 均线，悬停显示开高低收与均线数值；区间交易日文字居左显示。弹窗一律置于最新打开层级（先点公司名再点 ETF 名，ETF 详情不会被压在下面）。规模 = 总份额 × 最新价（东财总市值口径，亿元），当日 = 东财成交额（亿元）；跨境 / 商品 / 债券规模 = 腾讯总市值 × 收盘价 / 现价，成交额取本机日线 amount；跟踪指数取东财基金档案。数据仅供参考，不构成投资建议。</div>';
 }
@@ -1922,7 +1918,7 @@ function bind(){
   document.querySelectorAll('#cat-opts input').forEach(function(el){el.addEventListener('change',function(){state.cats[el.value]=el.checked?1:0;recompute()})});
   document.getElementById('lvl').addEventListener('change',function(){state.lvl=+this.value;recompute()});
   document.getElementById('minhp').addEventListener('change',function(){HP_TOUCHED=true;state.minHp=+this.value;PG.page=1;recompute()});
-  document.getElementById('hpbasis').addEventListener('change',function(){state.hpBasis=this.value;PG.page=1;recompute()});
+  document.getElementById('hpbasis').addEventListener('change',function(){state.hpBasis=this.value;applyHpDefault();PG.page=1;recompute()});
   document.getElementById('minmc').addEventListener('change',function(){state.minMc=+this.value;recompute()});
   document.getElementById('minamt').addEventListener('change',function(){state.minAmt=+this.value;recompute()});
   document.querySelectorAll('#etf-tabs button').forEach(function(b){
