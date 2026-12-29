@@ -157,7 +157,7 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
 ⑤ <b>解禁日 / 是否已解禁</b>：来自东方财富限售解禁股东明细 <code>RPT_LIFT_GD</code>（2024-01-01 以来），按「股票 + 股东名」精确匹配，未命中时再按机构主体名归一化匹配（结果以「主体匹配」标注）；「待解禁」= 解禁日 &gt; 当日，「已解禁」= 解禁日 ≤ 当日；显示「—」表示无匹配记录，<b>不等于无限售股</b>。<br>
 ⑥ <b>股东穿透人数</b>（法人/合伙股东的上层股东人数）：本地未接入工商股权穿透数据源，<b>无法提供</b>，故不列此列，不做估算。<br>
 ⑦ <b>多代码/多名称查询</b>：「股票名称 / 代码」支持用英文或中文逗号、分号、顿号、空格（含换行）分隔多个代码或名称，按「命中任一」取并集；股东关键词搜索仍为单关键词。<br>
-⑧ <b>股东穿透（一期 <span id="penCount">0</span> 家主体）</b>：对有限公司/有限合伙股东，通过企查查查询<b>一级直接股东/合伙人</b>人数与名单（含持股比例），悬停可见完整名单，导出 Excel 附「穿透股东人数 / 穿透股东名单」两列。<b>仅已收录主体有结果，其余显示「-」</b>（如中央汇金资产管理、中国证券金融、南京高科新浚成长一期等），其余显示「-」表示未收录，<b>不是"没有上层股东"</b>；工商更名导致精确未匹配的标注「未匹配」。穿透比例逐字引用企查查一层结果，不做跨层相乘推断。<br>
+⑧ <b>股东穿透（本地缓存 <span id="penCount">0</span> 家主体）</b>：对有限公司/有限合伙股东，通过企查查查询<b>一级直接股东/合伙人</b>的名称、持股比例、认缴/实缴出资额，并取工商登记的<b>注册资本/实缴资本</b>供加总核对（出资额统一折算为万元；核对通过标 ✓、有差额标 ⚠、字段不全标 ~）。结果持久化在本地 <code>_penetrate_cache.json</code>，页面加载时优先读本地缓存、命中即取，不再重复调连接器；未收录显示「未收录」，需补查后写回本地缓存，<b>不代表"没有上层股东"</b>。导出附「穿透股东人数 / 穿透股东名单(名称/占比/认缴·实缴) / 注册资本 / 股东认缴合计 / 出资额核对」五列。穿透比例逐字引用企查查一层结果，不做跨层相乘推断。<br>
 ⑨ <b>显示方式与导出</b>：「折叠明细」为默认视图；「十大股东展开」在「行业*」后<b>按占比降序</b>铺开股东1~股东10，每位股东含名称/类型/持股数/占比%/持股市值/解禁日期/穿透股东（双层表头，可选择十大股东或十大流通股东为数据源）。启用股东类型或股东关键词筛选时，符合条件的股东单元格高亮、其余淡化；导出「一股东一行」按占比降序、仅输出符合条件的股东，每个股东一行，其余股票列逐行重复，表头与股东名称等文本列完整导出以便后续编辑。<br>
 本页为手工维护的静态快照，仅供研究参考，不构成投资建议。
 </div>
@@ -418,21 +418,40 @@ function holderMatch(nm, which){
   return true;
 }
 function penKey(s){ return (s||'').trim().replace(/（/g,'(').replace(/）/g,')').replace(/\s+/g,''); }
-var _PENByIdx = null;
+var PEN_CACHE = {}, _PENByIdx = null;
 function penInfo(nm){
-  if(!_PENByIdx){ _PENByIdx={}; for(var k in PENETRATE) _PENByIdx[penKey(k)]=PENETRATE[k]; }
+  if(!_PENByIdx){
+    _PENByIdx={};
+    for(var k in PENETRATE) _PENByIdx[penKey(k)]=PENETRATE[k];
+    for(var c in PEN_CACHE) _PENByIdx[penKey(c)]=PEN_CACHE[c]; // 本地缓存优先
+  }
   return _PENByIdx[penKey(nm)] || null;
+}
+function penRows(p){
+  if(!p || !p.l) return [];
+  return p.l.map(function(x){
+    return Array.isArray(x) ? {n:x[0],pct:x[1]||'',sub:'',paid:''}
+      : {n:x.n,pct:x.pct||'',sub:x.sub||'',paid:x.paid||''};
+  });
+}
+function penCheckTag(p){
+  if(!p || !p.check) return '';
+  return p.check==='OK' ? ' ✓' : (p.check==='MISMATCH' ? ' ⚠' : '');
 }
 function penSummary(nm){
   var p=penInfo(nm);
   if(!p){
     if(classify(nm)==='个人') return {txt:'自然人', tip:'自然人股东，无工商股权穿透层级', cls:'lift-past'};
-    return {txt:'-', tip:'该股东尚未纳入企查查穿透收录范围（非"无上层股东"）', cls:''};
+    return {txt:'未收录', tip:'本地穿透缓存暂无该主体；需从企查查补查后写入本地缓存（非"无上层股东"）', cls:''};
   }
   if(p.miss) return {txt:'未匹配', tip:p.miss, cls:'lift-past'};
   if(p.product) return {txt:'基金产品', tip:p.product, cls:'lift-past'};
-  var names=p.l.map(function(x){return x[0]+' '+x[1];}).join('；');
-  return {txt:p.n+'人', tip:(p.note?p.note+'；':'')+'一级直接股东/合伙人（'+p.n+'人）：'+names, cls:'pen-has'};
+  var rows=penRows(p);
+  var names=rows.map(function(x){return x.n+' '+x.pct+(x.sub?('（认缴'+x.sub+'万'+(x.paid?'/实缴'+x.paid+'万':'')+'）'):'');}).join('；');
+  var head=(p.note?p.note+'；':'')+'一级直接股东/合伙人（'+p.n+'人）'+penCheckTag(p)+'：';
+  var chk='';
+  if(p.total!=null) chk='；注册资本 '+p.total+' 万元'+(p.sumSubscribed!=null?('，股东认缴合计 '+p.sumSubscribed+' 万元，差额 '+(p.diffSubscribed!=null?p.diffSubscribed:'-')+' 万元'):'')+(p.check?('，核对='+p.check):'');
+  return {txt:p.n+'人'+penCheckTag(p), tip:head+names+chk, cls:'pen-has'};
 }
 // 统一按占比降序重排（占比相同再按持股数降序），重新编号 1..N；
 // 解禁状态仅作列展示，不参与排序或筛选。带缓存避免重复排序。
@@ -729,7 +748,7 @@ function cellVal(r, id){
   if(id==='tmkt'||id==='cmkt') return r[id]==null?null:Math.round(r[id]/1e8*100)/100; // 元 → 亿元
   return r[id];
 }
-var SH_EXPORT_HEAD = ['股东表','排名(占比降序)','股东名称','股东类型','持股数(股)','占比(%)','持股市值(元)','解禁日期','是否已解禁','报告期','变动','穿透股东人数','穿透股东名单'];
+var SH_EXPORT_HEAD = ['股东表','排名(占比降序)','股东名称','股东类型','持股数(股)','占比(%)','持股市值(元)','解禁日期','是否已解禁','报告期','变动','穿透股东人数','穿透股东名单(名称/占比/认缴·实缴万元)','注册资本(万元)','股东认缴合计(万元)','出资额核对'];
 function holderFlatRow(r, which, item, period){
   var e=item.e, nm=NAMES[e[1]]||'', hs=e[2], ratio=e[3], chg=e[4], px=r.close;
   var mv=(px!=null && hs)?Math.round(px*hs*100)/100:null;
@@ -739,11 +758,12 @@ function holderFlatRow(r, which, item, period){
   var mainDate = fut.length?fut[0]:(past.length?past[past.length-1]:'');
   var p=penInfo(nm);
   var isPerson = !p && classify(nm)==='个人';
-  var penCnt=p?(p.miss?('未匹配'):(p.product?'基金产品':(p.n+'人'))):(isPerson?'自然人':'');
-  var penList=p?(p.miss?p.miss:(p.product?p.product:(p.note?p.note+'；':'')+p.l.map(function(x){return x[0]+' '+x[1];}).join('；'))):(isPerson?'自然人股东，无工商股权穿透层级':'');
+  var penCnt=p?(p.miss?('未匹配'):(p.product?'基金产品':(p.n+'人'+penCheckTag(p)))):(isPerson?'自然人':'未收录');
+  var penList=p?(p.miss?p.miss:(p.product?p.product:(p.note?p.note+'；':'')+penRows(p).map(function(x){return x.n+' '+x.pct+(x.sub?('（认缴'+x.sub+'万'+(x.paid?'/实缴'+x.paid+'万':'')+'）'):'');}).join('；'))):(isPerson?'自然人股东，无工商股权穿透层级':'');
+  var regCap=p&&p.total!=null?p.total:'', sumSub=p&&p.sumSubscribed!=null?p.sumSubscribed:'', chk=p&&p.check?p.check:'';
   return [which==='h'?'十大股东':'十大流通股东', item.rank, nm, classify(nm), hs,
     ratio!=null?Math.round(ratio*100)/100:null, mv, mainDate, status, period||'',
-    chg===1?'新进':chg===2?'增持':chg===3?'减持':'不变', penCnt, penList];
+    chg===1?'新进':chg===2?'增持':chg===3?'减持':'不变', penCnt, penList, regCap, sumSub, chk];
 }
 function downloadExcel(includeHolders){
   var btn=document.getElementById(includeHolders?'expFullBtn':'expStockBtn');
@@ -831,15 +851,18 @@ function initStats(){
 (function(){
   Promise.all([
     fetch('_all_a_basic.json?v=' + Date.now()).then(function(r){return r.json();}),
-    fetch('_all_a_holders.json?v=' + Date.now()).then(function(r){return r.json();})
+    fetch('_all_a_holders.json?v=' + Date.now()).then(function(r){return r.json();}),
+    fetch('_penetrate_cache.json?v=' + Date.now()).then(function(r){return r.ok?r.json():{entities:{}};}).catch(function(){return {entities:{}};})
   ]).then(function(res){
     BASIC = res[0]; NAMES = res[1].names; HOLD = res[1].stocks;
+    PEN_CACHE = (res[2] && res[2].entities) || {};
     buildLiftNorm();
     ROWS = buildBasic();
     buildStockTypes();
     document.getElementById('loading').style.display='none';
     document.getElementById('main').style.display='block';
-    var pc=document.getElementById('penCount'); if(pc) pc.textContent=Object.keys(PENETRATE).length;
+    var _mk={}; for(var _k in PENETRATE) _mk[penKey(_k)]=1; for(var _k in PEN_CACHE) _mk[penKey(_k)]=1;
+    var pc=document.getElementById('penCount'); if(pc) pc.textContent=Object.keys(_mk).length;
     renderColChooser(); renderTypeChooser(); renderHead(); bindControls(); initStats(); updateModeTip(); render();
   }).catch(function(err){
     document.getElementById('loading').textContent = '数据加载失败：'+err.message+'（请刷新重试）';
