@@ -115,7 +115,7 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
 }
 </style></head><body>
 <div class="header"><h1>全部 A 股 · 个股大全</h1>
-<div class="sub">每一只 A 股一行；可切换「折叠明细」与「十大股东展开（股东1~10 双层表头）」；可按股价上限/区间、是否已退市、ST 状态、股东披露与股东类型多选（「国资·政府平台」含全市场央地方国资，并可再按中央/地方等细分）筛选，并可切换「仅显示命中股东」；支持导出 Excel（一股东一行，其余股票信息重复填充）；企查查股权穿透本地缓存已接入。收盘价截至 <span id="pxDateHdr">2026-12-28</span>，每日盘后自动刷新。</div></div>
+<div class="sub">默认「十大股东展开（股东1~10 双层表头）」，可切换「折叠明细」；可按股价上限/区间、是否已退市、ST 状态、股东披露与股东类型多选（「国资·政府平台」含全市场央地方国资，并可再按中央/地方等细分）筛选，并可切换「仅显示命中股东」；导出 Excel 默认「一股东一行」（持股数万股、持股市值万元，其余股票信息重复填充，含总股本亿股）；企查查股权穿透本地缓存已接入。收盘价截至 <span id="pxDateHdr">2026-12-28</span>，每日盘后自动刷新。</div></div>
 <div id="loading">数据加载中…（首次加载需拉取全部 A 股基础信息 + 股东数据，请稍候）</div>
 <div id="main" style="display:none">
 <div class="summary">
@@ -128,8 +128,8 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
   <div class="col-chooser" id="colChooser"><span class="lbl">显示列：</span></div>
   <div class="mode-bar">
     <span class="lbl">显示方式</span>
-    <button class="mode-btn on" id="modeFoldBtn" type="button">折叠明细（默认）</button>
-    <button class="mode-btn" id="modeExpandBtn" type="button">十大股东展开（股东1~10）</button>
+    <button class="mode-btn" id="modeFoldBtn" type="button">折叠明细</button>
+    <button class="mode-btn on" id="modeExpandBtn" type="button">十大股东展开（股东1~10，默认）</button>
     <label id="srcLbl" style="display:none">展开数据源 <select id="expSrcMode"><option value="h">十大股东</option><option value="f">十大流通股东</option></select></label>
     <label class="chk off" id="onlyHitLbl" title="勾选后，列表的十大股东/明细表与一股东一行导出中只显示符合股东类型或股东关键词筛选的股东；不勾选则显示全部十大股东（与原来一致）"><input id="onlyHit" type="checkbox"> 仅显示命中股东</label>
     <span class="mode-tip" id="modeTip"></span>
@@ -190,14 +190,14 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
   </div>
   <div class="export-bar">
     <button class="exp-btn alt" id="expStockBtn" type="button">导出 Excel（当前股票表）</button>
-    <button class="exp-btn" id="expFullBtn" type="button">导出 Excel（一股东一行）</button>
+    <button class="exp-btn" id="expFullBtn" type="button">导出 Excel（一股东一行，默认）</button>
     <label>股东范围 <select id="expSrcSel">
       <option value="follow">跟随展开视图</option>
       <option value="h">十大股东</option>
       <option value="f">十大流通股东</option>
       <option value="both">十大股东 + 十大流通股东</option>
     </select></label>
-    <span class="exp-tip">按当前筛选结果导出：每个符合条件的股东一行，其余股票信息逐行重复；含股东名称/类型/持股数/占比/持股市值/解禁日期/状态，并附企查查穿透人数与名单（10 家样本）；无匹配股东时保留一行空股东行</span>
+    <span class="exp-tip">按当前筛选结果导出（默认一股东一行）：每个符合条件的股东一行，其余股票信息逐行重复；含股东名称/类型/持股数(万股)/占比/持股市值(万元)/解禁日期/状态，并附企查查穿透人数与名单；股票列含总股本(亿股)；无匹配股东时保留一行空股东行</span>
   </div>
 </div>
 <div class="wrap"><table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
@@ -214,12 +214,12 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
 ① <b>收盘价 / 涨跌幅</b>：截至 <b id="pxDateNote">2026-12-28</b>（最近已收盘交易日），取自通达信 vipdoc 日线重建的 <code>_em_quotes_&lt;日期&gt;.json</code>，非盘中实时价；每日盘后由定时任务自动刷新内嵌收盘价与上市状态，原基础快照 <code>_all_a_basic.json</code> 的 f2/f3 为 2026-09-23 旧值，已弃用。<br>
 ② <b>总市值 / 流通市值 / 市盈率 / 市净率 / 行业</b>：仍取自 <code>_all_a_basic.json</code>（<b>2026-09-23</b> 基础信息快照），与 12-28 收盘价不同日，仅供粗略参考。<br>
 ③ <b>股东数据与排序</b>：东方财富 F10 十大股东 <code>RPT_F10_EH_HOLDERS</code>、十大流通股东 <code>RPT_F10_EH_FREEHOLDERS</code> 最新报告期前十大，与卡片7 共用底表 <code>_all_a_holders.json</code>（2026-12-29 全量重抓，主力报告期 <b>2026-09-30 三季报</b>；取最近完整 10 位披露期，跳过增减持等临时公告日的不完整名单，保留并列排名）。页面展示与导出均<b>按占比降序重新编号 1~10</b>（占比最高即第 1 大，底表原始披露顺序不作为排名；占比相同再按持股数降序）；<b>是否已解禁只作为状态列标明，不参与排名、排序或筛选</b>。占比为占总股本/流通股本比例；变动：新进/增持（红）/ 减持（绿）/ 不变（灰）。<br>
-④ <b>持股市值</b> = 持股数 × 该股 <span class="pxDateInline">2026-12-28</span> 收盘价；<b>股东类型</b>按机构名称关键词分 12 类，与卡片7「定增名单」口径一致（私募/创投产品按全名优先识别），其中「国资·政府平台」已合并人工复核国资名单（见⑪）。<br>
+④ <b>总股本(亿股)*</b> = 同期总市值 ÷ 同期收盘价（2026-09-23 快照口径，与「总市值(亿)*」同日自洽），保留两位小数；<b>持股市值</b> = 持股数 × 该股 <span class="pxDateInline">2026-12-28</span> 收盘价；<b>股东类型</b>按机构名称关键词分 12 类，与卡片7「定增名单」口径一致（私募/创投产品按全名优先识别），其中「国资·政府平台」已合并人工复核国资名单（见⑪）。<br>
 ⑤ <b>解禁日 / 是否已解禁</b>：来自东方财富限售解禁股东明细 <code>RPT_LIFT_GD</code>（2024-01-01 以来），按「股票 + 股东名」精确匹配，未命中时再按机构主体名归一化匹配（结果以「主体匹配」标注）；「待解禁」= 解禁日 &gt; 当日，「已解禁」= 解禁日 ≤ 当日；显示「—」表示无匹配记录，<b>不等于无限售股</b>。<br>
 ⑥ <b>股东穿透人数</b>（法人/合伙股东的上层股东人数）：本地未接入工商股权穿透数据源，<b>无法提供</b>，故不列此列，不做估算。<br>
 ⑦ <b>多代码/多名称查询</b>：「股票名称 / 代码」支持用英文或中文逗号、分号、顿号、空格（含换行）分隔多个代码或名称，按「命中任一」取并集；股东关键词搜索仍为单关键词。<br>
 ⑧ <b>股东穿透（本地缓存 <span id="penCount">0</span> 家主体）</b>：对有限公司/有限合伙股东，通过企查查查询<b>一级直接股东/合伙人</b>的名称、持股比例、认缴/实缴出资额，并取工商登记的<b>注册资本/实缴资本</b>供加总核对（出资额统一折算为万元；核对通过标 ✓、有差额标 ⚠、字段不全标 ~）。结果持久化在本地 <code>_penetrate_cache.json</code>，页面加载时优先读本地缓存、命中即取，不再重复调连接器；未收录显示「未收录」，需补查后写回本地缓存，<b>不代表"没有上层股东"</b>。导出附「穿透股东人数 / 穿透股东名单(名称/占比/认缴·实缴) / 注册资本 / 股东认缴合计 / 出资额核对」五列。穿透比例逐字引用企查查一层结果，不做跨层相乘推断。<br>
-⑨ <b>显示方式与导出</b>：「折叠明细」为默认视图；「十大股东展开」在「行业*」后<b>按占比降序</b>铺开股东1~股东10，每位股东含名称/类型/持股数/占比%/持股市值/解禁日期/穿透股东（双层表头，可选择十大股东或十大流通股东为数据源）。启用股东类型或股东关键词筛选时，符合条件的股东单元格高亮、其余淡化；勾选<b>「仅显示命中股东」</b>后，展开视图、点开的十大股东明细表与「一股东一行」导出均<b>只显示符合筛选条件的股东</b>（按占比降序重新编号 1~N，未设股东筛选条件时仍显示全部 10 位），不勾选则与原来一样显示全部十大股东。导出「一股东一行」每个股东一行，其余股票列逐行重复，表头与股东名称等文本列完整导出以便后续编辑。<br>
+⑨ <b>显示方式与导出</b>：<b>「十大股东展开（股东1~10，默认）」为默认视图</b>，在「行业*」后<b>按占比降序</b>铺开股东1~股东10，每位股东含名称/类型/持股数/占比%/持股市值/解禁日期/穿透股东（双层表头，可选择十大股东或十大流通股东为数据源）；可切换「折叠明细」逐行点开明细。启用股东类型或股东关键词筛选时，符合条件的股东单元格高亮、其余淡化；勾选<b>「仅显示命中股东」</b>后，展开视图、点开的十大股东明细表与「一股东一行」导出均<b>只显示符合筛选条件的股东</b>（按占比降序重新编号 1~N，未设股东筛选条件时仍显示全部 10 位），不勾选则与原来一样显示全部十大股东。<b>导出 Excel 默认「一股东一行」</b>（另有「当前股票表」按一股一行导出）：每个股东一行，其余股票列逐行重复，表头与股东名称等文本列完整导出以便后续编辑；其中<b>持股数按「万股」、持股市值按「万元」</b>（均保留两位小数），股票列中的总股本为「亿股」、总市值/流通市值为「亿元」。<br>
 ⑩ <b>已退市判定与筛选</b>：「上市状态」列依据全市场股票状态源（含 <code>status=delisted</code> 与 <code>delisting_date</code> 摘牌日）区分「已退市(摘牌日)」「停牌」「*ST」「ST」「正常」「状态待核」；这比仅凭简称含「退」更完整——既有沪市「退市××」/深市「××退」，也覆盖已摘牌但简称不带「退」的样本（如广汇汽车、*ST吉药、吸收合并退市等）。<b>「包含已退市」默认不勾选</b>，即默认排除已明确退市及简称含「退」的股票；勾选后显示全部。股价上限/下限按「收盘价 &lt; 上限、≥ 下限」筛选（左闭右开），可叠加 ST 状态、十大股东披露与股东类型多选；筛选栏实时显示命中只数、合计市值、*ST 数与「国资·政府平台」数，导出 Excel 与当前筛选结果一致。<br>
 ⑪ <b>国资口径与中央/地方细分</b>：「股东类型」中的<b>「国资·政府平台」</b>＝原关键词分类（财政/国资委/国有资产/人民政府/管委会/社保基金/国有资本/城投/汇金/国新/国投等）<b>∪</b> 全市场国资分类库 <code>_gov_taxonomy.json</code>（中央国资 411 家、地方国资 429 家、国有金融·社保 14 家、国资背景基金 4 家，共 858 家主体；以人工复核名单 <code>_gov_names_review.json</code> 为基础，按全市场十大股东名称与高频规则扩充，并人工排除民企/集体企业/券商）。勾选「国资·政府平台」即包含<b>地方国资</b>与中央国资；其下方「国资细分」可再多选 <b>中央国资 / 地方国资 / 国有金融·社保 / 国资背景基金</b>（默认全选，全不选视作全选），仅收窄到所选档位，<b>并与「仅显示命中股东」开关联动</b>。仍<b>仅按股东名称显性识别、未做实控人穿透</b>，托管行+基金产品、香港中央结算、信托/资管计划等名义持有人不计入；规则扩充存在少量未收录或误判可能，用于研究统计需自行复核。<br>
 本页收盘价与上市状态由定时任务每日盘后自动刷新，股东数据按披露更新；仅供研究参考，不构成投资建议。
@@ -256,6 +256,7 @@ var COLS = [
   {id:'close', label:'收盘价(元)', num:true},
   {id:'chg', label:'涨跌幅%(当日)', num:true},
   {id:'tmkt', label:'总市值(亿)*', num:true},
+  {id:'ts', label:'总股本(亿股)*', num:true},
   {id:'cmkt', label:'流通市值(亿)*', num:true},
   {id:'pe', label:'市盈率*', num:true},
   {id:'pb', label:'市净率*', num:true},
@@ -269,7 +270,7 @@ COLS.forEach(function(c){ visible[c.id] = (c.id!=='f'); }); // 默认显示除�
 try { var sv = JSON.parse(localStorage.getItem('allStocksCols')); if(sv) for(var _ck in visible){ if(sv[_ck]!=null) visible[_ck]=sv[_ck]; } } catch(e){}
 var GOV_SUB = ['central','local','fin','fund'];
 var GOV_SUB_LABEL = {central:'中央国资',local:'地方国资',fin:'国有金融·社保',fund:'国资背景基金'};
-var state = { kwName:'', kwH:'', kwF:'', types:{}, sortId:null, sortDir:'asc', mode:'fold', expSrc:'h',
+var state = { kwName:'', kwH:'', kwF:'', types:{}, sortId:null, sortDir:'asc', mode:'expand', expSrc:'h',
   pxMax:'', pxMaxCustom:'', pxMin:'', incDelisted:false, st:'', hd:'', onlyHit:false,
   govSub:{central:true,local:true,fin:true,fund:true} };
 // 展开模式：每位股东 6 个子列
@@ -466,6 +467,7 @@ function buildBasic(){
       close: numOrDash(px[0]),     // 收盘价（vipdoc，日期见 PX_DATE）
       chg: numOrDash(px[1]),       // 当日涨跌幅%，已是百分数
       tmkt: numOrDash(r.f20),      // 以下为 2026-09-23 基础快照
+      ts: (r.f2>0 && r.f20>0) ? r.f20/r.f2/1e8 : null, // 总股本(亿股)=同期总市值÷同期收盘价
       cmkt: numOrDash(r.f21),
       pe: numOrDash(r.f9),
       pb: numOrDash(r.f23),
@@ -559,6 +561,7 @@ function sortVal(r, id){
   if(id==='close') return r.close==null?-Infinity:r.close;
   if(id==='chg') return r.chg==null?-Infinity:r.chg;
   if(id==='tmkt') return r.tmkt==null?-Infinity:r.tmkt;
+  if(id==='ts') return r.ts==null?-Infinity:r.ts;
   if(id==='cmkt') return r.cmkt==null?-Infinity:r.cmkt;
   if(id==='pe') return r.pe==null?-Infinity:r.pe;
   if(id==='pb') return r.pb==null?-Infinity:r.pb;
@@ -688,7 +691,7 @@ function shFieldCell(d, f, which){
   else if(f.k==='ratio'){ v=d.ratio!=null?d.ratio.toFixed(2):'-'; num=true; }
   else if(f.k==='mv'){
     v=fmtMoney(d.mv); num=true;
-    title=d.mv!=null?('title="'+Math.round(d.mv).toLocaleString('en-US')+' 元（按 12-28 收盘价）"'):'';
+    title=d.mv!=null?('title="'+Math.round(d.mv).toLocaleString('en-US')+' 元（按 '+PX_DATE+' 收盘价）"'):'';
   }
   else if(f.k==='lift'){ v='<span class="'+d.ls.cls+'">'+esc(d.ls.txt)+'</span>'; title=d.ls.tip?('title="'+esc(d.ls.tip)+'"'):''; }
   else if(f.k==='pen'){ v='<span class="'+d.pen.cls+'">'+esc(d.pen.txt)+'</span>'; title='title="'+esc(d.pen.tip)+'"'; }
@@ -779,6 +782,7 @@ function cellInner(r, id){
   if(id==='close') return r.close==null?'-':r.close.toFixed(2);
   if(id==='chg') return '<span class="'+(r.chg==null?'':(r.chg>=0?'up':'down'))+'">'+(r.chg==null?'-':(r.chg>=0?'+':'')+r.chg.toFixed(2))+'</span>';
   if(id==='tmkt') return fmtMkt(r.tmkt);
+  if(id==='ts') return r.ts==null?'-':r.ts.toFixed(2);
   if(id==='cmkt') return fmtMkt(r.cmkt);
   if(id==='pe') return r.pe==null?'-':r.pe.toFixed(2);
   if(id==='pb') return r.pb==null?'-':r.pb.toFixed(2);
@@ -996,7 +1000,7 @@ function sheetXml(name, rows){
 }
 var COL_HEADERS = {
   code:'代码',name:'名称',status:'上市状态',close:'收盘价('+PX_DATE+')',chg:'涨跌幅%('+PX_DATE+')',
-  tmkt:'总市值(亿,9-23快照)',cmkt:'流通市值(亿,9-23快照)',pe:'市盈率(9-23快照)',pb:'市净率(9-23快照)',
+  tmkt:'总市值(亿,9-23快照)',ts:'总股本(亿股,9-23快照)',cmkt:'流通市值(亿,9-23快照)',pe:'市盈率(9-23快照)',pb:'市净率(9-23快照)',
   ind:'行业(9-23快照)',lift:'解禁日/是否已解禁',h:'十大股东家数',f:'十大流通股东家数'
 };
 function cellVal(r, id){
@@ -1004,12 +1008,14 @@ function cellVal(r, id){
   if(id==='lift'){ var ls=liftSummary(stockLift(r.code)); return ls.txt==='-'?'':ls.txt; }
   if(id==='h'||id==='f'){ var hd=HOLD[r.code]; return hd?(hd[id]||[]).length:0; }
   if(id==='tmkt'||id==='cmkt') return r[id]==null?null:Math.round(r[id]/1e8*100)/100; // 元 → 亿元
+  if(id==='ts') return r.ts==null?null:Math.round(r.ts*100)/100; // 亿股，保留2位
   return r[id];
 }
-var SH_EXPORT_HEAD = ['股东表','排名(占比降序)','股东名称','股东类型','持股数(股)','占比(%)','持股市值(元)','解禁日期','是否已解禁','报告期','变动','穿透股东人数','穿透股东名单(名称/占比/认缴·实缴万元)','注册资本(万元)','股东认缴合计(万元)','出资额核对'];
+var SH_EXPORT_HEAD = ['股东表','排名(占比降序)','股东名称','股东类型','持股数(万股)','占比(%)','持股市值(万元)','解禁日期','是否已解禁','报告期','变动','穿透股东人数','穿透股东名单(名称/占比/认缴·实缴万元)','注册资本(万元)','股东认缴合计(万元)','出资额核对'];
 function holderFlatRow(r, which, item, period){
   var e=item.e, nm=NAMES[e[1]]||'', hs=e[2], ratio=e[3], chg=e[4], px=r.close;
-  var mv=(px!=null && hs)?Math.round(px*hs*100)/100:null;
+  var hsWan = hs ? Math.round(hs/1e4*100)/100 : null;                 // 股 → 万股，保留2位
+  var mvWan = (px!=null && hs) ? Math.round(px*hs/1e4*100)/100 : null; // 元 → 万元，保留2位
   var li=liftInfo(r.code, nm), fut=[], past=[];
   if(li) for(var q=0;q<li.dates.length;q++) (li.dates[q]>TODAY?fut:past).push(li.dates[q]);
   var status = !li?'':(fut.length?'待解禁':'已解禁');
@@ -1019,8 +1025,8 @@ function holderFlatRow(r, which, item, period){
   var penCnt=p?(p.miss?('未匹配'):(p.product?'基金产品':(p.n+'人'+penCheckTag(p)))):(isPerson?'自然人':'未收录');
   var penList=p?(p.miss?p.miss:(p.product?p.product:(p.note?p.note+'；':'')+penRows(p).map(function(x){return x.n+' '+x.pct+(x.sub?('（认缴'+x.sub+'万'+(x.paid?'/实缴'+x.paid+'万':'')+'）'):'');}).join('；'))):(isPerson?'自然人股东，无工商股权穿透层级':'');
   var regCap=p&&p.total!=null?p.total:'', sumSub=p&&p.sumSubscribed!=null?p.sumSubscribed:'', chk=p&&p.check?p.check:'';
-  return [which==='h'?'十大股东':'十大流通股东', item.rank, nm, classify(nm), hs,
-    ratio!=null?Math.round(ratio*100)/100:null, mv, mainDate, status, period||'',
+  return [which==='h'?'十大股东':'十大流通股东', item.rank, nm, classify(nm), hsWan,
+    ratio!=null?Math.round(ratio*100)/100:null, mvWan, mainDate, status, period||'',
     chg===1?'新进':chg===2?'增持':chg===3?'减持':'不变', penCnt, penList, regCap, sumSub, chk];
 }
 function downloadExcel(includeHolders){
@@ -1161,7 +1167,7 @@ function initStats(){
     document.getElementById('main').style.display='block';
     var _mk={}; for(var _k in PENETRATE) _mk[penKey(_k)]=1; for(var _k in PEN_CACHE) _mk[penKey(_k)]=1;
     var pc=document.getElementById('penCount'); if(pc) pc.textContent=Object.keys(_mk).length;
-    renderColChooser(); renderTypeChooser(); renderHead(); bindControls(); initStats(); updateModeTip(); render();
+    renderColChooser(); renderTypeChooser(); renderHead(); bindControls(); initStats(); setMode(state.mode);
   }).catch(function(err){
     document.getElementById('loading').textContent = '数据加载失败：'+err.message+'（请刷新重试）';
   });
