@@ -77,6 +77,9 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; }
 .mode-btn:hover { border-color:#0d47a1; }
 .mode-bar select, .export-bar select { padding:3px 6px; border:1px solid #ced4da; border-radius:6px; font-size:12px; background:#fff; color:#1a1a2e; }
 .mode-bar label, .export-bar label { font-size:12px; color:#495057; display:inline-flex; align-items:center; gap:4px; }
+.mode-bar .chk { font-size:12px; color:#333; cursor:pointer; white-space:nowrap; }
+.mode-bar .chk input { width:14px; height:14px; accent-color:#1565c0; cursor:pointer; }
+.mode-bar .chk.off { color:#0d47a1; font-weight:600; }
 .mode-tip { font-size:11px; color:#777; }
 .filter-bar { padding:8px 10px; background:#fff; border:1px solid #dde3f5; border-radius:8px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:flex-end; }
 .filter-bar .grp { display:flex; flex-direction:column; gap:2px; }
@@ -106,7 +109,7 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
 }
 </style></head><body>
 <div class="header"><h1>全部 A 股 · 个股大全</h1>
-<div class="sub">每一只 A 股一行；可切换「折叠明细」与「十大股东展开（股东1~10 双层表头）」；可按股价上限/区间、是否已退市、ST 状态、股东披露、国资口径与股东类型多选筛选；支持导出 Excel（一股东一行，其余股票信息重复填充）；企查查股权穿透本地缓存已接入。收盘价截至 <span id="pxDateHdr">2026-12-28</span>，每日盘后自动刷新。</div></div>
+<div class="sub">每一只 A 股一行；可切换「折叠明细」与「十大股东展开（股东1~10 双层表头）」；可按股价上限/区间、是否已退市、ST 状态、股东披露与股东类型多选（含合并人工复核名单的「国资·政府平台」）筛选，并可切换「仅显示命中股东」；支持导出 Excel（一股东一行，其余股票信息重复填充）；企查查股权穿透本地缓存已接入。收盘价截至 <span id="pxDateHdr">2026-12-28</span>，每日盘后自动刷新。</div></div>
 <div id="loading">数据加载中…（首次加载需拉取全部 A 股基础信息 + 股东数据，请稍候）</div>
 <div id="main" style="display:none">
 <div class="summary">
@@ -122,6 +125,7 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
     <button class="mode-btn on" id="modeFoldBtn" type="button">折叠明细（默认）</button>
     <button class="mode-btn" id="modeExpandBtn" type="button">十大股东展开（股东1~10）</button>
     <label id="srcLbl" style="display:none">展开数据源 <select id="expSrcMode"><option value="h">十大股东</option><option value="f">十大流通股东</option></select></label>
+    <label class="chk off" id="onlyHitLbl" title="勾选后，列表的十大股东/明细表与一股东一行导出中只显示符合股东类型或股东关键词筛选的股东；不勾选则显示全部十大股东（与原来一致）"><input id="onlyHit" type="checkbox"> 仅显示命中股东</label>
     <span class="mode-tip" id="modeTip"></span>
   </div>
   <div class="type-panel">
@@ -129,7 +133,7 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
       <span class="lbl">股东类型（可多选）</span>
       <button class="mini-btn" id="typeAllBtn" type="button">全选</button>
       <button class="mini-btn" id="typeNoneBtn" type="button">清空</button>
-      <span class="hint">十大股东或十大流通股东中任一股东命中所选类型即保留该股；分类口径与卡片7「定增名单」一致</span>
+      <span class="hint">十大股东或十大流通股东中任一股东命中所选类型即保留该股；「国资·政府平台」已合并人工复核国资名单（核心实体＋国有金融/社保＋国资背景基金），无需另设国资口径</span>
     </div>
     <div class="type-list" id="typeList"></div>
   </div>
@@ -161,12 +165,6 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
       <option value="">全部</option>
       <option value="has">有披露</option>
       <option value="none">无披露</option>
-    </select></div>
-    <div class="grp"><label>国资股东口径</label><select id="govSel">
-      <option value="">不限</option>
-      <option value="cat">含国资(页面分类)</option>
-      <option value="core">含国资(复核·核心实体)</option>
-      <option value="review">含国资(复核·全口径)</option>
     </select></div>
     <span class="stat" id="filterStat"></span>
   </div>
@@ -203,14 +201,14 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
 ① <b>收盘价 / 涨跌幅</b>：截至 <b id="pxDateNote">2026-12-28</b>（最近已收盘交易日），取自通达信 vipdoc 日线重建的 <code>_em_quotes_&lt;日期&gt;.json</code>，非盘中实时价；每日盘后由定时任务自动刷新内嵌收盘价与上市状态，原基础快照 <code>_all_a_basic.json</code> 的 f2/f3 为 2026-09-23 旧值，已弃用。<br>
 ② <b>总市值 / 流通市值 / 市盈率 / 市净率 / 行业</b>：仍取自 <code>_all_a_basic.json</code>（<b>2026-09-23</b> 基础信息快照），与 12-28 收盘价不同日，仅供粗略参考。<br>
 ③ <b>股东数据与排序</b>：东方财富 F10 十大股东 <code>RPT_F10_EH_HOLDERS</code>、十大流通股东 <code>RPT_F10_EH_FREEHOLDERS</code> 最新报告期前十大，与卡片7 共用底表 <code>_all_a_holders.json</code>（2026-12-29 全量重抓，主力报告期 <b>2026-09-30 三季报</b>；取最近完整 10 位披露期，跳过增减持等临时公告日的不完整名单，保留并列排名）。页面展示与导出均<b>按占比降序重新编号 1~10</b>（占比最高即第 1 大，底表原始披露顺序不作为排名；占比相同再按持股数降序）；<b>是否已解禁只作为状态列标明，不参与排名、排序或筛选</b>。占比为占总股本/流通股本比例；变动：新进/增持（红）/ 减持（绿）/ 不变（灰）。<br>
-④ <b>持股市值</b> = 持股数 × 该股 <span class="pxDateInline">2026-12-28</span> 收盘价；<b>股东类型</b>按机构名称关键词分 12 类，与卡片7「定增名单」口径一致（私募/创投产品按全名优先识别）。<br>
+④ <b>持股市值</b> = 持股数 × 该股 <span class="pxDateInline">2026-12-28</span> 收盘价；<b>股东类型</b>按机构名称关键词分 12 类，与卡片7「定增名单」口径一致（私募/创投产品按全名优先识别），其中「国资·政府平台」已合并人工复核国资名单（见⑪）。<br>
 ⑤ <b>解禁日 / 是否已解禁</b>：来自东方财富限售解禁股东明细 <code>RPT_LIFT_GD</code>（2024-01-01 以来），按「股票 + 股东名」精确匹配，未命中时再按机构主体名归一化匹配（结果以「主体匹配」标注）；「待解禁」= 解禁日 &gt; 当日，「已解禁」= 解禁日 ≤ 当日；显示「—」表示无匹配记录，<b>不等于无限售股</b>。<br>
 ⑥ <b>股东穿透人数</b>（法人/合伙股东的上层股东人数）：本地未接入工商股权穿透数据源，<b>无法提供</b>，故不列此列，不做估算。<br>
 ⑦ <b>多代码/多名称查询</b>：「股票名称 / 代码」支持用英文或中文逗号、分号、顿号、空格（含换行）分隔多个代码或名称，按「命中任一」取并集；股东关键词搜索仍为单关键词。<br>
 ⑧ <b>股东穿透（本地缓存 <span id="penCount">0</span> 家主体）</b>：对有限公司/有限合伙股东，通过企查查查询<b>一级直接股东/合伙人</b>的名称、持股比例、认缴/实缴出资额，并取工商登记的<b>注册资本/实缴资本</b>供加总核对（出资额统一折算为万元；核对通过标 ✓、有差额标 ⚠、字段不全标 ~）。结果持久化在本地 <code>_penetrate_cache.json</code>，页面加载时优先读本地缓存、命中即取，不再重复调连接器；未收录显示「未收录」，需补查后写回本地缓存，<b>不代表"没有上层股东"</b>。导出附「穿透股东人数 / 穿透股东名单(名称/占比/认缴·实缴) / 注册资本 / 股东认缴合计 / 出资额核对」五列。穿透比例逐字引用企查查一层结果，不做跨层相乘推断。<br>
-⑨ <b>显示方式与导出</b>：「折叠明细」为默认视图；「十大股东展开」在「行业*」后<b>按占比降序</b>铺开股东1~股东10，每位股东含名称/类型/持股数/占比%/持股市值/解禁日期/穿透股东（双层表头，可选择十大股东或十大流通股东为数据源）。启用股东类型或股东关键词筛选时，符合条件的股东单元格高亮、其余淡化；导出「一股东一行」按占比降序、仅输出符合条件的股东，每个股东一行，其余股票列逐行重复，表头与股东名称等文本列完整导出以便后续编辑。<br>
-⑩ <b>已退市判定与筛选</b>：「上市状态」列依据全市场股票状态源（含 <code>status=delisted</code> 与 <code>delisting_date</code> 摘牌日）区分「已退市(摘牌日)」「停牌」「*ST」「ST」「正常」「状态待核」；这比仅凭简称含「退」更完整——既有沪市「退市××」/深市「××退」，也覆盖已摘牌但简称不带「退」的样本（如广汇汽车、*ST吉药、吸收合并退市等）。<b>「包含已退市」默认不勾选</b>，即默认排除已明确退市及简称含「退」的股票；勾选后显示全部。股价上限/下限按「收盘价 &lt; 上限、≥ 下限」筛选（左闭右开），可叠加 ST 状态、十大股东披露与国资口径；筛选栏实时显示命中只数、合计市值、*ST 数与国资数，导出 Excel 与当前筛选结果一致。<br>
-⑪ <b>国资口径对照</b>：「股东类型=国资·政府平台」是按 12 类优先级关键词分类（含国资/国资委/人民政府/城投/汇金等），会漏判大量地方国企（如被归入「产业资本·实业」的「××集团有限公司」）；「含国资(复核·核心实体 / 全口径)」使用人工逐一复核的国资股东名单（<code>_gov_names_review.json</code>），核心实体为国资委/国资运营/央企及地方国企实体，全口径再加国有金融/社保与国资背景基金产品，均<b>仅按股东名称显性识别、未做实控人穿透</b>。以 319 只低价股为例，页面分类口径 13 家、复核核心 38 家、复核全口径 43 家（有效分母为 77 只有股东披露样本），三者不可混用。<br>
+⑨ <b>显示方式与导出</b>：「折叠明细」为默认视图；「十大股东展开」在「行业*」后<b>按占比降序</b>铺开股东1~股东10，每位股东含名称/类型/持股数/占比%/持股市值/解禁日期/穿透股东（双层表头，可选择十大股东或十大流通股东为数据源）。启用股东类型或股东关键词筛选时，符合条件的股东单元格高亮、其余淡化；勾选<b>「仅显示命中股东」</b>后，展开视图、点开的十大股东明细表与「一股东一行」导出均<b>只显示符合筛选条件的股东</b>（按占比降序重新编号 1~N，未设股东筛选条件时仍显示全部 10 位），不勾选则与原来一样显示全部十大股东。导出「一股东一行」每个股东一行，其余股票列逐行重复，表头与股东名称等文本列完整导出以便后续编辑。<br>
+⑩ <b>已退市判定与筛选</b>：「上市状态」列依据全市场股票状态源（含 <code>status=delisted</code> 与 <code>delisting_date</code> 摘牌日）区分「已退市(摘牌日)」「停牌」「*ST」「ST」「正常」「状态待核」；这比仅凭简称含「退」更完整——既有沪市「退市××」/深市「××退」，也覆盖已摘牌但简称不带「退」的样本（如广汇汽车、*ST吉药、吸收合并退市等）。<b>「包含已退市」默认不勾选</b>，即默认排除已明确退市及简称含「退」的股票；勾选后显示全部。股价上限/下限按「收盘价 &lt; 上限、≥ 下限」筛选（左闭右开），可叠加 ST 状态、十大股东披露与股东类型多选；筛选栏实时显示命中只数、合计市值、*ST 数与「国资·政府平台」数，导出 Excel 与当前筛选结果一致。<br>
+⑪ <b>国资口径（已合并为单一入口）</b>：「股东类型」中的<b>「国资·政府平台」</b>＝原关键词分类（财政/国资委/国有资产/人民政府/管委会/社保基金/国有资本/城投/汇金/国新/国投等）<b>∪</b> 人工逐一复核的国资股东名单（<code>_gov_names_review.json</code>：核心国资实体＋国有金融/社保＋国资背景基金产品，命中名单时优先归入本类）。因此不再单设「国资股东口径」下拉，勾选「国资·政府平台」即为合并后的全口径。仍<b>仅按股东名称显性识别、未做实控人穿透</b>，托管行+基金产品、香港中央结算、信托/资管计划等名义持有人不计入。以 319 只低价股为例，合并后命中 44 家（有效分母 77 只有股东披露样本）：其中人工复核名单确认 43 家（核心国资实体 38 家、国有金融/社保与国资背景基金 5 家），另有 1 家「辽宁正国投资发展有限公司」由原关键词「国投」命中、属疑似待穿透，未在复核名单内。<br>
 本页收盘价与上市状态由定时任务每日盘后自动刷新，股东数据按披露更新；仅供研究参考，不构成投资建议。
 </div>
 </div>
@@ -254,7 +252,7 @@ var visible = {};
 COLS.forEach(function(c){ visible[c.id] = (c.id!=='f'); }); // 默认显示除「十大流通股东」外全部列（含上市状态）
 try { var sv = JSON.parse(localStorage.getItem('allStocksCols')); if(sv) for(var _ck in visible){ if(sv[_ck]!=null) visible[_ck]=sv[_ck]; } } catch(e){}
 var state = { kwName:'', kwH:'', kwF:'', types:{}, sortId:null, sortDir:'asc', mode:'fold', expSrc:'h',
-  pxMax:'', pxMaxCustom:'', pxMin:'', incDelisted:false, st:'', hd:'', gov:'' };
+  pxMax:'', pxMaxCustom:'', pxMin:'', incDelisted:false, st:'', hd:'', onlyHit:false };
 // 展开模式：每位股东 6 个子列
 var SH_FIELDS = [
   {k:'nm', label:'名称'},
@@ -287,15 +285,17 @@ var CATR = [
   ['产业资本·实业', /公司|集团|工厂|厂$|股份/],
   ['其他', /大学|学院|研究院|研究所|协会|医院|委员会|中心|事务所|基金会|管理人员|核心骨干|其他.*股东|员工持股|政府/]
 ];
-var typeCache = {}, stockTypes = {};
+var typeCache = {}, stockTypes = {}, GOV_ALL = {};
 function orgKey(h){ var s=(h||'').trim(); var i=s.indexOf('-'); if(i>1) s=s.slice(0,i).trim(); return s||'—'; }
 function classify(h){
   var full=(h||'').trim(), k=orgKey(full);
   var ck='@'+full;
   if(typeCache[ck]!=null) return typeCache[ck];
+  // 国资复核名单优先：合并人工复核的核心国资/国有金融社保/国资背景基金到「国资·政府平台」
   // 私募/创投产品按全名优先识别，避免被「XX基金-某1号」的截断点误判为公募
   var c='', matched=false;
-  if(/私募|创投|创业投资|风险投资|股权投资|股权基金|产业基金/.test(full)){ c='私募·创投·产业基金'; matched=true; }
+  if(GOV_ALL[penKey(full)]){ c='国资·政府平台'; matched=true; }
+  else if(/私募|创投|创业投资|风险投资|股权投资|股权基金|产业基金/.test(full)){ c='私募·创投·产业基金'; matched=true; }
   else {
     for(var i=0;i<CATR.length;i++){ if(CATR[i][1].test(k)){ c=CATR[i][0]; matched=true; break; } }
     if(!matched) c=/^[\u4e00-\u9fa5·]{2,6}$/.test(k)?'个人':'其他';
@@ -385,20 +385,13 @@ var GOV_SETS = {core:{}, fin:{}, fund:{}};
 function initGovReview(){
   ['core','fin','fund'].forEach(function(k){
     var arr=(GOV_REVIEW && GOV_REVIEW[k])||[];
-    for(var i=0;i<arr.length;i++) GOV_SETS[k][arr[i]]=1;
+    for(var i=0;i<arr.length;i++){
+      GOV_SETS[k][arr[i]]=1;
+      GOV_ALL[penKey(arr[i])]=1;
+    }
   });
 }
-function govFlag(code){
-  var f=0, st=stockTypes[code]||{};
-  if(st['国资·政府平台']) f|=1;
-  var hd=HOLD[code], arr=hd?(hd.h||[]).concat(hd.f||[]):[];
-  for(var i=0;i<arr.length;i++){
-    var nm=NAMES[arr[i][1]]||'';
-    if(GOV_SETS.core[nm]) f|=2;
-    if(GOV_SETS.core[nm]||GOV_SETS.fin[nm]||GOV_SETS.fund[nm]) f|=4;
-  }
-  return f;
-}
+function govFlag(code){ return (stockTypes[code]||{})['国资·政府平台'] ? 1 : 0; }
 function buildBasic(){
   return BASIC.map(function(r){
     var px = CLOSE_PX[r.f12] || [];
@@ -462,12 +455,6 @@ function filtered(){
       var hdx=HOLD[r.code], hasHD=!!(hdx && (hdx.h||[]).length);
       if(state.hd==='has' && !hasHD) continue;
       if(state.hd==='none' && hasHD) continue;
-    }
-    if(state.gov){
-      var gf=govFlag(r.code);
-      if(state.gov==='cat' && !(gf&1)) continue;
-      if(state.gov==='core' && !(gf&2)) continue;
-      if(state.gov==='review' && !(gf&4)) continue;
     }
     if(kwNs.length){
       var hitN=false;
@@ -544,6 +531,23 @@ function holderMatch(nm, which){
   if(kw && (nm||'').toLowerCase().indexOf(kw)<0) return false;
   return true;
 }
+function onlyHitActive(){ return !!state.onlyHit && holderFilterActive(); }
+function visibleHolders(code, which){
+  var arr=holderArr(code, which);
+  if(!onlyHitActive()) return arr;
+  var out=[];
+  for(var i=0;i<arr.length;i++){
+    var it=arr[i];
+    if(holderMatch(NAMES[it.e[1]]||'', which)) out.push({e:it.e, rank:out.length+1, origRank:it.origRank});
+  }
+  return out;
+}
+function shN(){
+  if(!onlyHitActive()) return SH_N;
+  var view=sortedView(), st=(page-1)*PAGE, slice=view.slice(st, st+PAGE), m=0;
+  for(var i=0;i<slice.length;i++) m=Math.max(m, visibleHolders(slice[i].code, state.expSrc).length);
+  return Math.min(SH_N, Math.max(1, m));
+}
 function penKey(s){ return (s||'').trim().replace(/（/g,'(').replace(/）/g,')').replace(/\s+/g,''); }
 var PEN_CACHE = {}, _PENByIdx = null;
 function penInfo(nm){
@@ -597,7 +601,7 @@ function holderArr(code, which){
   return arr;
 }
 function shData(code, which, idx){
-  var arr=holderArr(code, which);
+  var arr=visibleHolders(code, which);
   if(idx>=arr.length) return null;
   var item=arr[idx], e=item.e, nm=NAMES[e[1]]||'', hs=e[2], ratio=e[3], chg=e[4];
   var px = CLOSE_PX[code] ? CLOSE_PX[code][0] : null;
@@ -608,7 +612,7 @@ function shData(code, which, idx){
 }
 function shFieldCell(d, f, which){
   if(!d) return '<td class="sh-cell">-</td>';
-  var cls='sh-cell'+(holderFilterActive()?(d.hit?' sh-hit':' sh-miss'):'');
+  var cls='sh-cell'+(holderFilterActive() && !onlyHitActive()?(d.hit?' sh-hit':' sh-miss'):'');
   var v='', title='', num=false;
   if(f.k==='nm'){ v=d.nm?esc(d.nm):'-'; cls+=' sh-name'; title=d.nm?('title="'+esc(d.nm)+'"'):''; }
   else if(f.k==='type'){ v=d.nm?'<span class="type-tag">'+esc(d.type)+'</span>':'-'; }
@@ -656,8 +660,9 @@ function renderHead(){
     before.forEach(function(c){
       r1+=baseHeadCell(c).replace('<th ','<th rowspan="2" ');
     });
-    var srcLbl = state.expSrc==='h'?'十大股东':'十大流通股东';
-    for(var k=1;k<=SH_N;k++){
+    var srcLbl = (onlyHitActive()?'命中股东':(state.expSrc==='h'?'十大股东':'十大流通股东'));
+    var nCols = shN();
+    for(var k=1;k<=nCols;k++){
       r1+='<th class="sh-grp" colspan="'+SH_FIELDS.length+'">'+srcLbl+' '+k+'</th>';
       for(var f=0;f<SH_FIELDS.length;f++) r2+='<th>'+SH_FIELDS[f].label+'</th>';
     }
@@ -671,9 +676,9 @@ function renderHead(){
 
 function detailTable(code, which){
   var hd = HOLD[code]; if(!hd) return '';
-  var arr = holderArr(code, which);
+  var arr = visibleHolders(code, which);
   var period = which==='h' ? hd.hp : hd.fp;
-  if(!arr.length) return '<div style="padding:6px;color:#888">（暂无'+ (which==='h'?'十大股东':'十大流通股东') +'数据）</div>';
+  if(!arr.length) return '<div style="padding:6px;color:#888">（'+(onlyHitActive()?'无符合筛选条件的股东':'暂无'+ (which==='h'?'十大股东':'十大流通股东') +'数据')+'）</div>';
   var head = '<tr><th>排名(占比降序)</th><th>股东名称</th><th>股东类型</th><th style="text-align:right">持股数(股)</th><th style="text-align:right">占比%</th><th style="text-align:right">持股市值</th><th>解禁日 / 是否已解禁</th><th>穿透股东</th><th>变动</th></tr>';
   var px = CLOSE_PX[code] ? CLOSE_PX[code][0] : null;
   var rows='';
@@ -692,7 +697,7 @@ function detailTable(code, which){
       +'<td title="'+esc(penSummary(nm).tip)+'"><span class="'+penSummary(nm).cls+'">'+esc(penSummary(nm).txt)+'</span></td>'
       +'<td class="'+chgCls+'">'+chgTxt+'</td></tr>';
   });
-  return '<div style="margin:4px 0 2px;font-size:11px;color:#555">最新报告期：'+(period||'-')+'；按占比降序排列（不区分是否已解禁，状态单独标明）；持股市值 = 持股数 × '+PX_DATE+' 收盘价'+(px==null?'（该股无收盘价，显示 -）':'')+'</div><table class="detail-tbl">'+head+rows+'</table>';
+  return '<div style="margin:4px 0 2px;font-size:11px;color:#555">最新报告期：'+(period||'-')+'；按占比降序'+(onlyHitActive()?'重新编号 1~'+arr.length+'（仅显示命中股东）':'排列（不区分是否已解禁，状态单独标明）')+'；持股市值 = 持股数 × '+PX_DATE+' 收盘价'+(px==null?'（该股无收盘价，显示 -）':'')+'</div><table class="detail-tbl">'+head+rows+'</table>';
 }
 
 function cellInner(r, id){
@@ -714,8 +719,8 @@ function cellInner(r, id){
     var ls=liftSummary(stockLift(r.code));
     return '<span class="'+ls.cls+'"'+(ls.tip?' title="'+esc(ls.tip)+'"':'')+'>'+esc(ls.txt)+'</span>';
   }
-  if(id==='h'){ var hd=HOLD[r.code]; var n=hd?(hd.h||[]).length:0; var ex=expanded[r.code]&&expanded[r.code].h; return '<span class="detail-btn" data-code="'+r.code+'" data-w="h">'+ (ex?'▾ ':'▸ ') +'明细('+n+')</span>'; }
-  if(id==='f'){ var hf=HOLD[r.code]; var nf=hf?(hf.f||[]).length:0; var exf=expanded[r.code]&&expanded[r.code].f; return '<span class="detail-btn" data-code="'+r.code+'" data-w="f">'+ (exf?'▾ ':'▸ ') +'明细('+nf+')</span>'; }
+  if(id==='h'){ var n=visibleHolders(r.code,'h').length, nt=(HOLD[r.code]?(HOLD[r.code].h||[]).length:0), ex=expanded[r.code]&&expanded[r.code].h; return '<span class="detail-btn" data-code="'+r.code+'" data-w="h">'+ (ex?'▾ ':'▸ ') +'明细('+(onlyHitActive()?(n+'/'+nt):n)+')</span>'; }
+  if(id==='f'){ var nf=visibleHolders(r.code,'f').length, ntf=(HOLD[r.code]?(HOLD[r.code].f||[]).length:0), exf=expanded[r.code]&&expanded[r.code].f; return '<span class="detail-btn" data-code="'+r.code+'" data-w="f">'+ (exf?'▾ ':'▸ ') +'明细('+(onlyHitActive()?(nf+'/'+ntf):nf)+')</span>'; }
   return '';
 }
 
@@ -737,7 +742,8 @@ function render(){
       var r=slice[i];
       h+='<tr data-code="'+esc(r.code)+'">';
       before.forEach(function(c){ h += '<td'+(c.num?' class="num"':'')+'>'+cellInner(r,c.id)+'</td>'; });
-      for(var k=0;k<SH_N;k++){
+      var nCols = shN();
+      for(var k=0;k<nCols;k++){
         var d=shData(r.code, state.expSrc, k);
         for(var f=0;f<SH_FIELDS.length;f++) h+=shFieldCell(d, SH_FIELDS[f], state.expSrc);
       }
@@ -769,12 +775,12 @@ function render(){
     var vv=view[vi];
     if(vv.tmkt) capSum+=vv.tmkt;
     if(stKind(vv)==='star') starN++;
-    if(govFlag(vv.code)&4) govN++;
+    if(govFlag(vv.code)) govN++;
     if(isDelistedRow(vv)) delistN++;
   }
   document.getElementById('filterInfo').textContent = total ? ('命中 '+total+' 条') : '无匹配';
   document.getElementById('filterStat').textContent = total
-    ? ('命中 '+total+' 只 · 市值合计 '+(capSum/1e8).toFixed(1)+' 亿 · *ST '+starN+' · 国资(复核) '+govN+(state.incDelisted?(' · 已退市 '+delistN):''))
+    ? ('命中 '+total+' 只 · 市值合计 '+(capSum/1e8).toFixed(1)+' 亿 · *ST '+starN+' · 国资·政府平台 '+govN+(state.incDelisted?(' · 已退市 '+delistN):''))
     : '无匹配';
   // 分页下拉
   var po=''; for(var pi=1;pi<=pages;pi++) po+='<option value="'+pi+'"'+(pi===page?' selected':'')+'>'+pi+' / '+pages+'</option>';
@@ -849,11 +855,16 @@ function setMode(m){
 }
 function updateModeTip(){
   var tip=document.getElementById('modeTip'); if(!tip) return;
-  if(state.mode!=='expand'){ tip.textContent='点行内「明细」按需展开十大股东 / 十大流通股东'; return; }
-  var st=selTypes(), active=(st.length>0&&st.length<TYPES.length)||!!state.kwH.trim()||!!state.kwF.trim();
-  tip.textContent = '按占比降序铺开 10 位'+(state.expSrc==='h'?'十大股东':'十大流通股东')
+  var st=selTypes(), active=holderFilterActive();
+  if(state.mode!=='expand'){
+    tip.textContent = '点行内「明细」按需展开'+(onlyHitActive()?'命中股东':'十大股东 / 十大流通股东')
+      + (onlyHitActive()?'（仅显示命中，按占比降序重新编号）':'');
+    return;
+  }
+  tip.textContent = '按占比降序铺开 '+(onlyHitActive()?shN():SH_N)+' 位'
+    + (onlyHitActive()?'命中股东':(state.expSrc==='h'?'十大股东':'十大流通股东'))
     + '（每位 7 列：名称/类型/持股数/占比/持股市值/解禁日期/穿透股东）'
-    + (active?'；已启用股东条件筛选，符合条件单元格高亮、其余淡化':'');
+    + (onlyHitActive()?'；仅显示命中股东并重新编号 1~N':(active?'；已启用股东条件筛选，符合条件单元格高亮、其余淡化':''));
 }
 
 function debounce(fn, ms){ var t; return function(){ clearTimeout(t); var a=arguments, self=this; t=setTimeout(function(){ fn.apply(self,a); }, ms); }; }
@@ -926,23 +937,21 @@ function downloadExcel(includeHolders){
       } else {
         var srcSel=document.getElementById('expSrcSel').value;
         var srcs = srcSel==='follow' ? [state.expSrc] : (srcSel==='both' ? ['h','f'] : [srcSel]);
-        var st=selTypes(), allTypes=(st.length===0||st.length===TYPES.length);
-        var kwH=state.kwH.trim().toLowerCase(), kwF=state.kwF.trim().toLowerCase();
-        var rows=[colHead.concat(SH_EXPORT_HEAD)];
+        var expHead = SH_EXPORT_HEAD.slice();
+        if(onlyHitActive()) expHead[1] = '排名(仅命中·占比降序重排)';
+        var rows=[colHead.concat(expHead)];
         for(var j=0;j<view.length;j++){
           var r=view[j], base=visCols.map(function(c){return cellVal(r,c.id);});
           var hd=HOLD[r.code], emitted=0;
           if(hd) for(var s=0;s<srcs.length;s++){
-            var which=srcs[s], arr=holderArr(r.code, which), kw=which==='h'?kwH:kwF;
+            var which=srcs[s], arr=visibleHolders(r.code, which);
             for(var k=0;k<arr.length;k++){
-              var item=arr[k], e=item.e, nm=NAMES[e[1]]||'';
-              if(!allTypes && st.indexOf(classify(nm))<0) continue;
-              if(kw && nm.toLowerCase().indexOf(kw)<0) continue;
+              var item=arr[k];
               rows.push(base.concat(holderFlatRow(r, which, item, which==='h'?hd.hp:hd.fp)));
               emitted++;
             }
           }
-          if(!emitted) rows.push(base.concat(SH_EXPORT_HEAD.map(function(){return '';})));
+          if(!emitted) rows.push(base.concat(expHead.map(function(){return '';})));
         }
         xml+=sheetXml('股东展开（一股东一行）', rows);
       }
@@ -979,17 +988,23 @@ function bindControls(){
   });
   document.getElementById('stSel').addEventListener('change', function(){ state.st=this.value; page=1; render(); });
   document.getElementById('hdSel').addEventListener('change', function(){ state.hd=this.value; page=1; render(); });
-  document.getElementById('govSel').addEventListener('change', function(){ state.gov=this.value; page=1; render(); });
+  document.getElementById('onlyHit').addEventListener('change', function(){
+    state.onlyHit=this.checked;
+    document.getElementById('onlyHitLbl').className = 'chk'+(this.checked?'':' off');
+    updateModeTip(); renderHead(); render();
+  });
   document.getElementById('clearBtn').addEventListener('click', function(){
     state.kwName=''; state.kwH=''; state.kwF=''; setAllTypes(false);
-    state.pxMax=''; state.pxMaxCustom=''; state.pxMin=''; state.incDelisted=false; state.st=''; state.hd=''; state.gov='';
+    state.pxMax=''; state.pxMaxCustom=''; state.pxMin=''; state.incDelisted=false; state.st=''; state.hd=''; state.onlyHit=false;
     document.getElementById('kwName').value=''; document.getElementById('kwH').value=''; document.getElementById('kwF').value='';
     document.getElementById('pxMaxSel').value=''; document.getElementById('pxMaxCustom').value=''; document.getElementById('pxMinInput').value='';
     document.getElementById('pxMaxCustomGrp').style.display='none';
     document.getElementById('incDelisted').checked=false;
     document.getElementById('incDelistedLbl').className='chk off';
-    document.getElementById('stSel').value=''; document.getElementById('hdSel').value=''; document.getElementById('govSel').value='';
-    page=1; render();
+    document.getElementById('onlyHit').checked=false;
+    document.getElementById('onlyHitLbl').className='chk off';
+    document.getElementById('stSel').value=''; document.getElementById('hdSel').value='';
+    updateModeTip(); renderHead(); page=1; render();
   });
   document.getElementById('typeAllBtn').addEventListener('click', function(){ setAllTypes(true); });
   document.getElementById('typeNoneBtn').addEventListener('click', function(){ setAllTypes(false); });
