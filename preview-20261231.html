@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>2026-12-31 周四 A股复盘  · 恐贪指数 63.7 · 中性</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#eef1f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#2d3436}
+  .card{max-width:480px;margin:14px auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+  .hd{background:linear-gradient(135deg,#0984e3,#6c5ce7);color:#fff;padding:18px 20px}
+  .hd h1{margin:0;font-size:clamp(16px,5vw,21px);font-weight:800;white-space:nowrap;letter-spacing:-.3px;overflow:hidden}
+  .ct-fg{font-size:11px;font-weight:600;color:rgba(255,255,255,.92);margin-left:6px}
+  .sec{padding:16px 18px;border-bottom:1px solid #f0f1f3}
+  .sec:last-child{border-bottom:none}
+  .sec-h{font-size:14px;font-weight:800;color:#0984e3;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+  .sec-h::before{content:"";width:4px;height:14px;background:#0984e3;border-radius:2px}
+  .gauge-wrap{background:#f8f9fb;border-radius:12px;padding:6px 0}
+  ul.concl{margin:0;padding-left:18px;font-size:13px;line-height:1.7}
+  ul.concl li{margin:4px 0}
+  .seg{margin:10px 0}
+  .seg-h{font-size:13px;font-weight:800;color:#2d3436;background:#eef3fb;border-left:4px solid #0984e3;padding:5px 10px;border-radius:4px;margin-bottom:8px}
+  .ml{background:#f8f9fb;border-radius:10px;padding:9px 10px;margin:8px 0}
+  .ml-name{font-size:14px;font-weight:700;margin-bottom:4px;color:#c0392b}
+  .ml-meta{font-size:11px;color:#636e72;font-weight:500;margin-left:6px}
+  .ml-desc{font-size:11.5px;line-height:1.55;color:#4b5563;background:#fff;border-radius:8px;padding:7px 9px;margin:5px 0}
+  .ml-seg{margin:4px 0;line-height:1.6}
+  .seg-dot{color:#2d3436;font-weight:700;margin-right:5px}
+  .seg-lab{color:#2d3436;font-weight:700;margin-right:1px}
+  .ld-tbl{width:100%;border-collapse:collapse;margin:7px 0 2px;font-size:11px;table-layout:fixed}
+  .ld-tbl th,.ld-tbl td{border:1px solid #e3e8ef;padding:4px 3px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ld-tbl th{background:#eef3fb;color:#0984e3;font-weight:700}
+  .ld-tbl td.ld-cat{background:#f3f7fd;color:#2d3436;font-weight:600;text-align:left;white-space:nowrap}
+  .ld-empty{font-size:11px;color:#b2bec3;text-align:center;padding:6px 0}
+  .tech-sub{font-size:12.5px;font-weight:800;color:#2d3436;margin:9px 0 3px;text-align:center}
+  .mini-tbl{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:12px}
+  .mini-tbl th,.mini-tbl td{border:1px solid #e3e8ef;padding:5px 7px;white-space:nowrap}
+  .mini-tbl th{background:#eef3fb;color:#0984e3;font-weight:700;font-size:11.5px;text-align:center}
+  .mini-tbl td{text-align:center}
+  .mini-tbl td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .mini-tbl td:first-child{font-weight:600;color:#2d3436}
+  .mini-tbl .subcode{font-size:10px;color:#636e72;font-weight:500}
+  ul.tech{margin:0;padding-left:16px;font-size:12.5px;line-height:1.75}
+  .ft{padding:14px 18px;background:#fafbfc;font-size:12px;color:#636e72;line-height:1.8;text-align:center}
+  .ft a{color:#0984e3;text-decoration:none;font-weight:700;font-size:13px}
+  .fg-card{background:#f8f9fb;border-radius:10px;padding:10px 12px;margin:2px 0}
+  .fg-top{display:flex;align-items:baseline;gap:8px}
+  .fg-num{font-size:26px;font-weight:800;color:#2d3436;line-height:1}
+  .fg-level{font-size:13px;font-weight:700;color:#0984e3}
+  .fg-desc{font-size:11px;color:#636e72;margin-top:6px;line-height:1.5}
+  .empty{color:#b2bec3;font-size:13px;text-align:center;padding:14px}
+  /* 市场脉搏：融资余额 / 涨跌家数（各一行，手机不折行） */
+  .pulse{background:#f8f9fb;border:1px solid #eef1f5;border-radius:10px;padding:8px 10px;margin:10px 0 2px}
+  .pl-row{display:flex;flex-wrap:nowrap;align-items:baseline;white-space:nowrap;overflow:hidden;font-size:12px;line-height:1.95;font-variant-numeric:tabular-nums}
+  .pl-k{color:#636e72;font-size:11.5px;font-weight:700;margin-right:4px;flex-shrink:0}
+  .pl-v{font-size:13px;font-weight:800;color:#2d3436;font-variant-numeric:tabular-nums;margin-right:2px}
+  .pl-sep{color:#dfe6e9;margin:0 4px;font-weight:400}
+  .pl-x{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+  .pl-x.up{color:#d63031}
+  .pl-x.down{color:#00b894}
+  .pl-x.flat{color:#b2bec3}
+  .pl-x.mut{color:#636e72;font-weight:500}
+  .pl-dt{color:#b2bec3;font-size:11px;font-variant-numeric:tabular-nums;margin-left:auto}
+  .pl-ar{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:3px}
+  .pl-ar.up{color:#d63031}
+  .pl-ar.down{color:#00b894}
+  .pl-ar.flat{color:#b2bec3}
+</style></head>
+<body>
+<div class="card">
+  <div class="hd">
+    <h1>2026-12-31 周四 A股复盘<span class="ct-fg"> · 恐贪指数 63.7 · 中性</span></h1>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">当日核心结论</div>
+    <ul class="concl"><li>市场：涨跌 4433/683 · 涨停 80只 · 成交 1.31万亿</li><li>三大指数分化，沪指 +0.76% 报 3610.97，深成指 +1.68%、创业板指 +1.45%、科创50 +1.69%、中证全指 +1.54%</li><li>两市成交约 1.31万亿，市场成交维持高位</li><li>计算机 / 通信 领涨，当日主线资金主要集中于信创等方向</li></ul>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">5-20日主线（核心 · 9 · 通达信401板块口径）</div>
+    <div class="seg">
+    <div class="seg-h">5日主线（按5日涨幅）</div>
+    <div class="ml">
+      <div class="ml-name">电子身份证 <span class="ml-meta">5日 +8.57%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：中国软件（中游·行业应用软件）、启明星辰（中游·基础软件）；核心梯队：ST信安（中游·基础软件）、吉大正元（中游·基础软件）、任子行（中游·基础软件）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 1（前 0.2%），相对中证全指跑赢 +9.67 个百分点，核心个股近5日累计成交约 182 亿，领涨股 启明星辰 近5日涨 +44.16%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>中国软件</td><td>启明星辰</td><td>新 大 陆</td><td>京北方</td><td>航天信息</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>启明星辰</td><td>东信和平</td><td>恒宝股份</td><td>格尔软件</td><td>中国软件</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>启明星辰</td><td>ST信安</td><td>吉大正元</td><td>任子行</td><td>格尔软件</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">信息安全 <span class="ml-meta">5日 +7.96%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：中兴通讯（中游·通信设备）、启明星辰（中游·基础软件）、奇安信-U（中游·基础软件）；核心梯队：天融信（中游·基础软件）、迪普科技（中游·基础软件）、中新赛克（中游·IT设备）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 2（前 0.5%），相对中证全指跑赢 +9.06 个百分点，核心个股近5日累计成交约 422 亿，领涨股 奇安信-U 近5日涨 +59.17%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>中兴通讯</td><td>中科曙光</td><td>锐捷网络</td><td>盛科通信-U</td><td>深信服</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>启明星辰</td><td>深信服</td><td>网宿科技</td><td>电科网安</td><td>天融信</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>奇安信-U</td><td>天融信</td><td>启明星辰</td><td>中新赛克</td><td>迪普科技</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">跨境支付CIPS <span class="ml-meta">5日 +7.06%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：工商银行（金融地产·银行）、启明星辰（中游·基础软件）、奇安信-U（中游·基础软件）；核心梯队：天融信（中游·基础软件）、ST信安（中游·基础软件）、亚信集团（中游·行业应用软件）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 3（前 0.7%），相对中证全指跑赢 +8.16 个百分点，核心个股近5日累计成交约 406 亿，领涨股 奇安信-U 近5日涨 +59.17%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>工商银行</td><td>建设银行</td><td>农业银行</td><td>中国银行</td><td>招商银行</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>启明星辰</td><td>电科网安</td><td>天融信</td><td>工商银行</td><td>宇信科技</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>奇安信-U</td><td>天融信</td><td>启明星辰</td><td>ST信安</td><td>亚信集团</td></tr>
+    </tbody>
+  </table>
+    </div>
+  </div><div class="seg">
+    <div class="seg-h">10日主线（按10日涨幅）</div>
+    <div class="ml">
+      <div class="ml-name">电子身份证 <span class="ml-meta">10日 +11.31%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：中国软件（中游·行业应用软件）、启明星辰（中游·基础软件）；核心梯队：ST信安（中游·基础软件）、吉大正元（中游·基础软件）、任子行（中游·基础软件）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 1（前 0.2%），相对中证全指跑赢 +11.90 个百分点，核心个股近5日累计成交约 182 亿，领涨股 启明星辰 近5日涨 +44.16%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>中国软件</td><td>启明星辰</td><td>新 大 陆</td><td>京北方</td><td>航天信息</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>启明星辰</td><td>东信和平</td><td>恒宝股份</td><td>格尔软件</td><td>中国软件</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>启明星辰</td><td>ST信安</td><td>吉大正元</td><td>东信和平</td><td>格尔软件</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">水运 <span class="ml-meta">10日 +10.91%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：中远海控（下游·航运港口）、招商轮船（下游·航运港口）、中远海能（下游·航运港口）；核心梯队：海通发展（下游·航运港口）、招商南油（下游·航运港口）、中谷物流（下游·航运港口）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 2（前 0.5%），相对中证全指跑赢 +9.82 个百分点，核心个股近5日累计成交约 58 亿，领涨股 中远海能 近5日涨 +13.61%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>中远海控</td><td>招商轮船</td><td>中远海能</td><td>中远海特</td><td>中远海发</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>招商轮船</td><td>中远海控</td><td>中远海能</td><td>中远海特</td><td>海通发展</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>中远海能</td><td>招商轮船</td><td>中远海特</td><td>中远海控</td><td>锦江航运</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">跨境支付CIPS <span class="ml-meta">10日 +10.49%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：工商银行（金融地产·银行）、启明星辰（中游·基础软件）、奇安信-U（中游·基础软件）；核心梯队：天融信（中游·基础软件）、ST信安（中游·基础软件）、亚信集团（中游·行业应用软件）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 3（前 0.7%），相对中证全指跑赢 +10.39 个百分点，核心个股近5日累计成交约 406 亿，领涨股 奇安信-U 近5日涨 +59.17%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>工商银行</td><td>建设银行</td><td>农业银行</td><td>中国银行</td><td>招商银行</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>启明星辰</td><td>电科网安</td><td>天融信</td><td>工商银行</td><td>宇信科技</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>天融信</td><td>三未信安</td><td>奇安信-U</td><td>启明星辰</td><td>宇信科技</td></tr>
+    </tbody>
+  </table>
+    </div>
+  </div><div class="seg">
+    <div class="seg-h">20日主线（按20日涨幅）</div>
+    <div class="ml">
+      <div class="ml-name">港口 <span class="ml-meta">20日 +10.04%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：上港集团（下游·航运港口）、盐 田 港（下游·航运港口）；核心梯队：北部湾港（下游·航运港口）、青岛港（下游·航运港口）、天津港（下游·航运港口）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 1（前 0.2%），相对中证全指跑赢 +9.35 个百分点，核心个股近5日累计成交约 19 亿，领涨股 盐 田 港 近5日涨 +12.25%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>上港集团</td><td>宁波港</td><td>青岛港</td><td>招商港口</td><td>辽港股份</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>盐 田 港</td><td>上港集团</td><td>唐山港</td><td>北部湾港</td><td>青岛港</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>盐 田 港</td><td>天津港</td><td>青岛港</td><td>宁波港</td><td>北部湾港</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">啤酒 <span class="ml-meta">20日 +9.94%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：青岛啤酒（下游·啤酒）、燕京啤酒（下游·啤酒）；核心梯队：珠江啤酒（下游·啤酒）、兰州黄河（下游·啤酒）、惠泉啤酒（下游·啤酒）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 2（前 0.5%），相对中证全指跑赢 +8.33 个百分点，核心个股近5日累计成交约 17 亿，领涨股 燕京啤酒 近5日涨 +9.82%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>青岛啤酒</td><td>燕京啤酒</td><td>重庆啤酒</td><td>珠江啤酒</td><td>永顺泰</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>燕京啤酒</td><td>青岛啤酒</td><td>重庆啤酒</td><td>惠泉啤酒</td><td>珠江啤酒</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>燕京啤酒</td><td>珠江啤酒</td><td>重庆啤酒</td><td>青岛啤酒</td><td>永顺泰</td></tr>
+    </tbody>
+  </table>
+    </div><div class="ml">
+      <div class="ml-name">电子身份证 <span class="ml-meta">20日 +9.80%</span></div>
+      <div class="ml-desc"><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">龙头梯队</span>：中国软件（中游·行业应用软件）、启明星辰（中游·基础软件）；核心梯队：ST信安（中游·基础软件）、吉大正元（中游·基础软件）、任子行（中游·基础软件）</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">性质</span>：长短周期共振向上，趋势性/基本面驱动性质（5/10/20日同向向上）；</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">持续性评估</span>：较强。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（技术面）</span>：区间涨幅在全部 401 个板块中排名第 3（前 0.7%），相对中证全指跑赢 +13.50 个百分点，核心个股近5日累计成交约 182 亿，领涨股 启明星辰 近5日涨 +44.16%。</div><div class="ml-seg"><span class="seg-dot">•</span><span class="seg-lab">原因（政策/时事面）</span>：暂无近期政策/时事催化</div></div>
+      <table class="ld-tbl">
+    <thead><tr><th>类别</th><th>龙1</th><th>龙2</th><th>龙3</th><th>龙4</th><th>龙5</th></tr></thead>
+    <tbody>
+      <tr><td class="ld-cat">按市值</td><td>中国软件</td><td>启明星辰</td><td>新 大 陆</td><td>京北方</td><td>航天信息</td></tr>
+      <tr><td class="ld-cat">按成交额</td><td>启明星辰</td><td>东信和平</td><td>恒宝股份</td><td>格尔软件</td><td>中国软件</td></tr>
+      <tr><td class="ld-cat">按涨幅</td><td>东信和平</td><td>格尔软件</td><td>吉大正元</td><td>ST信安</td><td>启明星辰</td></tr>
+    </tbody>
+  </table>
+    </div>
+  </div>
+    <div class="pulse"><div class="pl-row"><span class="pl-k">两融</span><span class="pl-x mut">待次日披露后更新</span></div><div class="pl-row">
+      <span class="pl-k">涨跌</span>
+      <span class="pl-x up">4433</span><span class="pl-sep">/</span>
+      <span class="pl-x flat">103</span><span class="pl-sep">/</span>
+      <span class="pl-x down">683</span><span class="pl-sep">·</span>
+      <span class="pl-x mut">总5219</span>
+    </div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">技术面选股 · 当日新增</div>
+    <div class="tech-sub">趋势突破（今日 39 只）</div>
+    <table class="mini-tbl"><thead><tr><th>名称</th><th>代码</th><th>涨幅</th><th>综合评分</th></tr></thead><tbody><tr><td>中国平安</td><td>601318</td><td class="num" style="color:#d63031">+0.78%</td><td class="num">86.75</td></tr><tr><td>中煤能源</td><td>601898</td><td class="num" style="color:#d63031">+1.49%</td><td class="num">90.32</td></tr><tr><td>中航光电</td><td>002179</td><td class="num" style="color:#d63031">+1.16%</td><td class="num">66.22</td></tr><tr><td>上纬新材</td><td>688585</td><td class="num" style="color:#d63031">+3.99%</td><td class="num">91.60</td></tr><tr><td>三六零</td><td>601360</td><td class="num" style="color:#d63031">+9.96%</td><td class="num">94.74</td></tr><tr><td>安集科技</td><td>688019</td><td class="num" style="color:#d63031">+0.69%</td><td class="num">88.29</td></tr><tr><td>宝信软件</td><td>600845</td><td class="num" style="color:#d63031">+8.71%</td><td class="num">70.62</td></tr><tr><td>奥比中光-W</td><td>688322</td><td class="num" style="color:#d63031">+2.58%</td><td class="num">91.20</td></tr><tr><td>恒生电子</td><td>600570</td><td class="num" style="color:#d63031">+5.61%</td><td class="num">78.95</td></tr><tr><td>九安医疗</td><td>002432</td><td class="num" style="color:#d63031">+2.39%</td><td class="num">91.04</td></tr><tr><td>华大智造</td><td>688114</td><td class="num" style="color:#d63031">+8.59%</td><td class="num">71.74</td></tr><tr><td>震裕科技</td><td>300953</td><td class="num" style="color:#d63031">+5.12%</td><td class="num">94.65</td></tr><tr><td>慧博云通</td><td>301316</td><td class="num" style="color:#d63031">+2.72%</td><td class="num">89.35</td></tr><tr><td>海能达</td><td>002583</td><td class="num" style="color:#d63031">+2.61%</td><td class="num">76.96</td></tr><tr><td>迪安诊断</td><td>300244</td><td class="num" style="color:#d63031">+5.54%</td><td class="num">88.30</td></tr><tr><td>电科数字</td><td>600850</td><td class="num" style="color:#d63031">+10.03%</td><td class="num">83.23</td></tr><tr><td>奥飞娱乐</td><td>002292</td><td class="num" style="color:#d63031">+10.00%</td><td class="num">84.35</td></tr><tr><td>中科软</td><td>603927</td><td class="num" style="color:#d63031">+6.63%</td><td class="num">70.63</td></tr><tr><td>赛意信息</td><td>300687</td><td class="num" style="color:#d63031">+8.29%</td><td class="num">81.15</td></tr><tr><td>奥普光电</td><td>002338</td><td class="num" style="color:#d63031">+10.00%</td><td class="num">89.61</td></tr><tr><td>鼎捷数智</td><td>300378</td><td class="num" style="color:#d63031">+13.67%</td><td class="num">87.53</td></tr><tr><td>国投智能</td><td>300188</td><td class="num" style="color:#d63031">+10.64%</td><td class="num">78.91</td></tr><tr><td>国芯科技</td><td>688262</td><td class="num" style="color:#d63031">+19.99%</td><td class="num">96.68</td></tr><tr><td>中安科</td><td>600654</td><td class="num" style="color:#d63031">+3.10%</td><td class="num">86.46</td></tr><tr><td>普联软件</td><td>300996</td><td class="num" style="color:#d63031">+5.90%</td><td class="num">79.72</td></tr><tr><td>中科江南</td><td>301153</td><td class="num" style="color:#d63031">+12.08%</td><td class="num">70.21</td></tr><tr><td>启明信息</td><td>002232</td><td class="num" style="color:#d63031">+3.30%</td><td class="num">69.08</td></tr><tr><td>金财互联</td><td>002530</td><td class="num" style="color:#d63031">+3.50%</td><td class="num">71.64</td></tr><tr><td>丰立智能</td><td>301368</td><td class="num" style="color:#d63031">+8.90%</td><td class="num">81.26</td></tr><tr><td>飞天诚信</td><td>300386</td><td class="num" style="color:#d63031">+9.72%</td><td class="num">94.31</td></tr><tr><td>任子行</td><td>300311</td><td class="num" style="color:#d63031">+12.52%</td><td class="num">89.41</td></tr><tr><td>恒辉安防</td><td>300952</td><td class="num" style="color:#d63031">+12.81%</td><td class="num">97.00</td></tr><tr><td>安恒信息</td><td>688023</td><td class="num" style="color:#d63031">+19.04%</td><td class="num">92.00</td></tr><tr><td>南凌科技</td><td>300921</td><td class="num" style="color:#d63031">+11.76%</td><td class="num">93.92</td></tr><tr><td>博睿数据</td><td>688229</td><td class="num" style="color:#d63031">+19.99%</td><td class="num">96.93</td></tr><tr><td>麒麟信安</td><td>688152</td><td class="num" style="color:#d63031">+10.77%</td><td class="num">82.21</td></tr><tr><td>中孚信息</td><td>300659</td><td class="num" style="color:#d63031">+13.94%</td><td class="num">77.00</td></tr><tr><td>永信至诚</td><td>688244</td><td class="num" style="color:#d63031">+16.67%</td><td class="num">67.84</td></tr><tr><td>科恒股份</td><td>300340</td><td class="num" style="color:#d63031">+1.24%</td><td class="num">69.36</td></tr></tbody></table>
+    <div class="tech-sub">净利润断层（新增 0 只）</div>
+    <div class="ld-empty">净利润断层 今日无新增</div>
+    <div class="tech-sub">ETF 5日最强（前 5）</div>
+    <table class="mini-tbl"><thead><tr><th>ETF名称</th><th>ETF代码</th><th>5日涨幅</th></tr></thead><tbody><tr><td>信息安全ETF易方达</td><td>sh562920</td><td class="num" style="color:#d63031">+11.27%</td></tr><tr><td>信息安全ETF嘉实</td><td>sz159613</td><td class="num" style="color:#d63031">+10.97%</td></tr><tr><td>大数据ETF富国</td><td>sh515400</td><td class="num" style="color:#d63031">+9.08%</td></tr><tr><td>云计算ETF易方达</td><td>sh516510</td><td class="num" style="color:#d63031">+7.27%</td></tr><tr><td>软件ETF国泰</td><td>sh515230</td><td class="num" style="color:#d63031">+7.02%</td></tr></tbody></table>
+  </div>
+
+  <div class="ft">
+    📎 <a href="https://imfang77.github.io/market-review/mainline_concept-20261231.html">完整主线报告 ›</a> ｜ <a href="https://imfang77.github.io/market-review/index.html">详情请看复盘中心</a>
+  </div>
+</div>
+</body></html>
