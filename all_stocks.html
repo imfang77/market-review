@@ -25,6 +25,7 @@ body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFa
 .search-bar .clear-btn { border:1px solid #90caf9; background:#fff; color:#1565c0; border-radius:6px; padding:6px 12px; font-size:12px; cursor:pointer; align-self:flex-end; }
 .search-bar .clear-btn:hover { background:#1565c0; color:#fff; }
 .search-bar .info { color:#15527a; font-weight:600; white-space:nowrap; align-self:flex-end; }
+.search-bar .stat { margin-left:auto; font-size:12px; color:#15527a; font-weight:600; align-self:flex-end; white-space:nowrap; }
 table { border-collapse:collapse; width:100%; min-width:1100px; font-size:12px; background:#fff; }
 th,td { border:1px solid #e3e6ea; padding:5px 8px; text-align:left; white-space:nowrap; }
 th { background:#eef1f8; position:sticky; top:0; user-select:none; cursor:pointer; }
@@ -92,17 +93,17 @@ details.type-panel[open] summary::before { content:'▾'; }
 .px-band { display:inline-block; padding:1px 5px; border-radius:4px; background:#fff3e0; color:#bf360c; font-size:10px; white-space:nowrap; }
 .detail-tbl td.sh-miss { opacity:.42; }
 .detail-tbl td.sh-hit { background:#fffbe8; }
-.mode-bar { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
+.mode-bar { display:inline-flex; flex-wrap:nowrap; gap:6px; align-items:center; white-space:nowrap; }
 .mode-bar .lbl { font-size:12px; color:#495057; font-weight:600; }
-.mode-btn { border:1px solid #90caf9; background:#fff; color:#1565c0; border-radius:6px; padding:4px 12px; font-size:12px; cursor:pointer; }
-.mode-btn.on { background:#1565c0; color:#fff; font-weight:600; }
-.mode-btn:hover { border-color:#0d47a1; }
+.mode-bar select { padding:3px 8px; border:1px solid #90caf9; border-radius:6px; font-size:12px; background:#fff; color:#1565c0; font-weight:600; height:26px; cursor:pointer; }
 .exp-btn { border:1px solid #1565c0; background:#1565c0; color:#fff; border-radius:6px; padding:5px 12px; font-size:12px; cursor:pointer; }
 .exp-btn.alt { background:#fff; color:#1565c0; }
 .exp-btn:hover { background:#0d47a1; color:#fff; }
 .exp-btn:disabled { opacity:.5; cursor:wait; }
 .table-bar { display:flex; justify-content:flex-end; gap:8px; align-items:center; padding:8px 14px 0; }
-.filter-bar { padding:8px 10px; background:#fff; border:1px solid #dde3f5; border-radius:8px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:flex-end; }
+.scheme-box { padding:8px 10px; background:#fff; border:1px solid #dde3f5; border-radius:8px; margin-bottom:10px; }
+.scheme-box.risk { border-color:#f3c8b8; }
+.filter-bar { padding:0 0 8px; background:transparent; border:none; border-radius:0; margin:0; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:flex-end; }
 .filter-bar .grp { display:flex; flex-direction:column; gap:2px; }
 .filter-bar .grp > label { font-size:11px; color:#666; }
 .filter-bar select, .filter-bar input[type=number] { padding:4px 8px; border:1px solid #ced4da; border-radius:6px; font-size:12px; background:#fff; color:#1a1a2e; height:28px; }
@@ -110,20 +111,20 @@ details.type-panel[open] summary::before { content:'▾'; }
 .filter-bar .chk { display:inline-flex; align-items:center; gap:4px; font-size:12px; color:#333; cursor:pointer; height:28px; white-space:nowrap; }
 .filter-bar .chk input { width:14px; height:14px; accent-color:#1565c0; cursor:pointer; }
 .filter-bar .chk.off { color:#0d47a1; font-weight:600; }
-.filter-bar .stat { margin-left:auto; font-size:12px; color:#15527a; font-weight:600; align-self:center; }
 .filter-bar select#riskSchemeSel { min-width:320px; border-color:#b9d1f5; background:#f2f6ff; font-weight:600; color:#0d47a1; }
 .filter-bar select#riskSchemeSel.risk-sel { border-color:#f3b7a8; background:#fff8f5; color:#a3351a; }
 .filter-bar input[type=number]::placeholder { color:#aaa; }
-.scheme-tip { margin:0 0 10px; padding:6px 10px; border:1px solid #d0dcf5; border-left:3px solid #1565c0; background:#f4f8ff; border-radius:6px; font-size:11px; color:#24476e; line-height:1.5; }
+.scheme-tip { margin:6px 0 0; padding:6px 10px; border:1px solid #d0dcf5; border-left:3px solid #1565c0; background:#f4f8ff; border-radius:6px; font-size:11px; color:#24476e; line-height:1.5; }
 .scheme-tip b { color:#0d47a1; }
 .scheme-tip.risk { border-color:#f3c8b8; border-left-color:#d9534f; background:#fff8f5; color:#7a341f; }
 .scheme-tip.risk b { color:#b02a1a; }
-.dual-scheme { padding:8px 10px; background:#fff; border:1px solid #dde3f5; border-radius:8px; margin-bottom:10px; }
-.dual-scheme.risk { border-color:#f3c8b8; }
+.dual-scheme { padding:0; background:transparent; border:none; border-radius:0; margin:0; }
 .dual-scheme .dual-row { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:flex-end; padding:6px 8px; border:1px dashed #d6dff5; border-radius:6px; background:#fafcff; margin-bottom:6px; }
 .dual-scheme.risk .dual-row { border-color:#f0d3c8; background:#fffaf7; }
 .dual-scheme .dual-row:last-of-type { margin-bottom:0; }
 .dual-scheme .dual-row.off, .dual-scheme .dual-row.locked { opacity:.45; background:#f5f5f5; }
+.dual-scheme .lock-reason { display:none; align-items:center; height:28px; font-size:11px; color:#8a6b5f; font-weight:500; }
+.dual-scheme .dual-row.locked .lock-reason { display:inline-flex; }
 .dual-scheme .grp { display:flex; flex-direction:column; gap:2px; }
 .dual-scheme .grp > label { font-size:11px; color:#666; }
 .dual-scheme select, .dual-scheme input[type=number] { padding:4px 8px; border:1px solid #ced4da; border-radius:6px; font-size:12px; background:#fff; color:#1a1a2e; height:28px; }
@@ -170,12 +171,13 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
     <div class="grp"><label>十大股东关键词</label><input id="kwH" type="text" placeholder="如 中国平安 / 社保" autocomplete="off"></div>
     <div class="grp"><label>十大流通股东关键词</label><input id="kwF" type="text" placeholder="如 香港中央结算" autocomplete="off"></div>
     <button class="clear-btn" id="clearBtn" type="button">✕ 清除筛选</button>
+    <span class="stat" id="filterStat"></span>
   </div>
+  <div class="scheme-box" id="schemeBox">
   <div class="filter-bar">
-    <div class="grp"><label>筛选方案（常规查股东 / 退市风险一键联动）</label>
+    <div class="grp"><label>筛选方案（自定义查股东 / 退市风险一键联动）</label>
       <select id="riskSchemeSel">
-        <option value="normal" selected>常规查询 · 全部沪深A股（不限股价/市值）</option>
-        <option value="">自定义筛选（手动填写两行条件）</option>
+        <option value="" selected>自定义筛选（手动填写两行条件）</option>
         <optgroup label="沪深主板（60/00）· 股价1元 / 市值5亿 · 连续20个交易日">
           <option value="main_breach">主板 · 已跌破红线（&lt;1元 或 &lt;5亿）</option>
           <option value="main_warn">主板 · 退市警告区（1~1.3元 或 5~6.5亿）</option>
@@ -204,7 +206,6 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
       <option value="nost">非 ST(不含 *ST)</option>
     </select></div>
     <label class="chk off" id="incDelistedLbl" title="默认排除交易所已作出终止上市决定并摘牌的股票；勾选后才显示"><input id="incDelisted" type="checkbox"> 包含已退市</label>
-    <span class="stat" id="filterStat"></span>
   </div>
   <div class="dual-scheme" id="dualSchemeBox">
     <div class="dual-row" id="dualRow1">
@@ -226,6 +227,7 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
       </select></div>
       <div class="grp"><label>总市值上限(&lt;亿)</label><input id="dualCapMax1" type="number" step="0.1" min="0" placeholder="不限"></div>
       <div class="grp"><label>总市值下限(≥亿)</label><input id="dualCapMin1" type="number" step="0.1" min="0" placeholder="不限"></div>
+      <span class="lock-reason" id="dualLockNote1"></span>
     </div>
     <div class="dual-row" id="dualRow2">
       <label class="row-chk"><input id="dualEn2" type="checkbox" checked> 条件组 2</label>
@@ -246,9 +248,11 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
       </select></div>
       <div class="grp"><label>总市值上限(&lt;亿)</label><input id="dualCapMax2" type="number" step="0.1" min="0" placeholder="不限"></div>
       <div class="grp"><label>总市值下限(≥亿)</label><input id="dualCapMin2" type="number" step="0.1" min="0" placeholder="不限"></div>
+      <span class="lock-reason" id="dualLockNote2"></span>
     </div>
   </div>
   <div class="scheme-tip" id="riskSchemeTip" style="display:none"></div>
+  </div>
   <details class="type-panel" id="typePanel">
     <summary>股东类型（可多选）<span class="type-sel-badge" id="typeSelBadge" style="display:none"></span></summary>
     <div class="type-body">
@@ -271,9 +275,11 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
   <div class="display-bar">
     <div class="col-chooser" id="colChooser"><span class="lbl">显示列：</span></div>
     <div class="mode-bar">
-      <span class="lbl">显示方式</span>
-      <button class="mode-btn" id="modeFoldBtn" type="button">折叠明细</button>
-      <button class="mode-btn on" id="modeExpandBtn" type="button">十大股东展开</button>
+      <label class="lbl" for="modeSel">显示方式</label>
+      <select id="modeSel" title="切换股东明细展示方式">
+        <option value="expand" selected>十大股东展开</option>
+        <option value="fold">折叠明细</option>
+      </select>
     </div>
   </div>
 </div>
@@ -305,8 +311,8 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
 <p>8. <b>股东穿透（默认隐藏，在「显示列」勾选「穿透股东」后于展开股东块、明细表与导出同步显示；本地缓存 <span id="penCount">0</span> 家主体）</b>：对有限公司/有限合伙股东，通过企查查查询<b>一级直接股东/合伙人</b>的名称、持股比例、认缴/实缴出资额，并取工商登记的<b>注册资本/实缴资本</b>供加总核对（出资额统一折算为万元；核对通过标 ✓、有差额标 ⚠、字段不全标 ~）。结果持久化在本地 <code>_penetrate_cache.json</code>，页面加载时优先读本地缓存、命中即取，不再重复调连接器；未收录显示「未收录」，需补查后写回本地缓存，<b>不代表"没有上层股东"</b>。勾选后导出附「穿透股东人数 / 穿透股东名单(名称/占比/认缴·实缴) / 注册资本 / 股东认缴合计 / 出资额核对」五列，取消勾选则不导出。穿透比例逐字引用企查查一层结果，不做跨层相乘推断。</p>
 <h4>三、筛选、显示列与导出</h4>
 <p>9. <b>显示列</b>：与「显示方式」同一行、位于其左侧，默认仅勾选<b>代码 / 名称 / 上市状态 / 收盘价 / 股价区间 / 总市值 / 总股本 / 板块 / 十大股东</b>；「解禁日/状态」与「穿透股东」可随时勾选或取消，取消后主表、展开股东块、明细表与导出同步隐藏（设置保存在浏览器本地）。「十大股东」「十大流通股东」两个显示列开关直接决定展开视图与导出输出哪类股东（见第 10 条）。</p>
-<p>10. <b>显示方式与股东展开</b>：位于「显示列」右侧、同一行，默认「十大股东展开」，在可见基础列后<b>按占比降序</b>铺开股东 1~股东 10（双层表头），每位股东含名称/类型/<b>国资细分</b>/持股数/占比%/持股市值（默认 6 列；勾选「解禁日/状态」「穿透股东」后各加 1 列）；可切换「折叠明细」逐行点开明细（同样含「国资细分」列，解禁/穿透随开关同步显隐）。<b>不再单设「展开数据源」与「股东范围」选项</b>：展开视图与导出均严格跟随「显示列」勾选——只勾「十大股东」则只铺开十大股东 1~10，只勾「十大流通股东」则只铺开十大流通股东 1~10，两者都勾则同时铺开两组 1~10 列（双层表头），导出亦同步输出对应的股东类别。</p>
-<p>11. <b>筛选与高亮</b>：页面默认进入即选中<b>「常规查询 · 全部沪深 A 股」</b>——不设股价/市值门槛、默认排除已退市，可直接按股票代码/名称或股东关键词查股东信息，或展开「股东类型（可多选）」（默认折叠，折叠时标题旁显示已选类型数）筛选国资、社保、机构等股东；需要排查退市风险时，在方案下拉中切换至任一退市风险方案即可一键填入下面两行门槛，页面配色随之转为红色风险提示。方案下方<b>固定为两行条件组</b>（格式统一、不随方案跳变；每组「板块」均可下拉选「全部沪深 A 股」或指定板块）：条件组 1 默认沪深主板（60/00）、条件组 2 默认科创板+创业板（688/30）；每行含板块、股价上限/下限、总市值上限/下限，以及夹在股价与市值之间的 <b>OR / AND</b> 切换（<b>默认 OR</b>，对应交易类退市「股价或市值任一触发」的规则本质；切 AND 则两者须同时满足）。股价与市值均直接填数字，按「&lt; 上限、≥ 下限」筛选（左闭右开；市值单位为<b>亿元</b>，0 或缺失市值的退市/停牌股不参与市值筛选；注意总市值为 <b>2026-09-23 基础快照</b>，与当日收盘价不同日，仅作粗略筛选）。<b>两组条件之间为并联「或」关系</b>：满足任一组即命中；选中单板块方案（主板 / 双创）时，仅适用的那一组生效，另一组<b>置灰停用</b>；选中「沪深全市场」方案时两组同时生效（如「已跌破红线」为 &lt;1 元 或 主板 &lt;5 亿 / 双创 &lt;3 亿）。板块、股价、市值与组内 OR/AND 均可直接改动并即时生效，手动改动后自动退出方案转自定义。「已跌破红线」为法定阈值，「退市警告区 / 临近退市区 / 低价小市值观察」为本页自定义研究分层，非交易所法定分级，具体规则见第四节。「包含已退市」位于「ST 状态」右侧，默认不勾选（排除已明确退市及简称含「退」的股票）；另可叠加 ST 状态与股东类型多选（默认折叠）；股东类型多选<b>默认只高亮命中股东、淡化其余、不删股票行</b>；只有勾选股东类型区内的<b>「仅显示命中股东」</b>后，才剔除没有命中股东的行，且展开视图、明细表与「一股东一行」导出均<b>只显示符合筛选条件的股东</b>（按占比降序重新编号 1~N，未设股东筛选条件时仍显示全部 10 位）。筛选栏右上方仅显示一处命中统计（命中只数、合计市值、*ST 数与「国资·政府平台」数），导出与当前筛选结果一致。</p>
+<p>10. <b>显示方式与股东展开</b>：「显示方式」为下拉选项（默认「十大股东展开」，可切换「折叠明细」），位于「显示列」右侧、PC 上同一行显示；展开时在可见基础列后<b>按占比降序</b>铺开股东 1~股东 10（双层表头），每位股东含名称/类型/<b>国资细分</b>/持股数/占比%/持股市值（默认 6 列；勾选「解禁日/状态」「穿透股东」后各加 1 列）；可切换「折叠明细」逐行点开明细（同样含「国资细分」列，解禁/穿透随开关同步显隐）。<b>不再单设「展开数据源」与「股东范围」选项</b>：展开视图与导出均严格跟随「显示列」勾选——只勾「十大股东」则只铺开十大股东 1~10，只勾「十大流通股东」则只铺开十大流通股东 1~10，两者都勾则同时铺开两组 1~10 列（双层表头），导出亦同步输出对应的股东类别。</p>
+<p>11. <b>筛选与高亮</b>：页面默认进入即选中<b>「自定义筛选」</b>——两行条件留空不限、默认排除已退市，可直接按股票代码/名称或股东关键词查股东信息，或展开「股东类型（可多选）」（默认折叠，折叠时标题旁显示已选类型数）筛选国资、社保、机构等股东；需要排查退市风险时，在方案下拉中切换至任一退市风险方案即可一键填入同一框内下面两行门槛，页面配色随之转为红色风险提示。<b>「筛选方案」与两行条件组归属同一个框</b>（同一筛选事项，不拆成两个卡片）。<b>两行条件组固定显示</b>（格式统一、不随方案跳变；每组「板块」均可下拉选「全部沪深 A 股」或指定板块）：条件组 1 默认沪深主板（60/00）、条件组 2 默认科创板+创业板（688/30）；每行含板块、股价上限/下限、总市值上限/下限，以及夹在股价与市值之间的 <b>OR / AND</b> 切换（<b>默认 OR</b>，对应交易类退市「股价或市值任一触发」的规则本质；切 AND 则两者须同时满足）。股价与市值均直接填数字，按「&lt; 上限、≥ 下限」筛选（左闭右开；市值单位为<b>亿元</b>，0 或缺失市值的退市/停牌股不参与市值筛选；注意总市值为 <b>2026-09-23 基础快照</b>，与当日收盘价不同日，仅作粗略筛选）。<b>两组条件之间为并联「或」关系</b>：满足任一组即命中；选中单板块方案（主板 / 双创）时，仅适用的那一组生效，另一组<b>置灰停用</b>；手动把任一组「板块」选为<b>「全部沪深 A 股」</b>时，另一组也自动<b>置灰停用</b>（该组按自身门槛覆盖两市，改回指定板块后另一组自动恢复）；选中「沪深全市场」方案时两组同时生效（如「已跌破红线」为 &lt;1 元 或 主板 &lt;5 亿 / 双创 &lt;3 亿）。板块、股价、市值与组内 OR/AND 均可直接改动并即时生效，手动改动后自动退出方案转自定义。「已跌破红线」为法定阈值，「退市警告区 / 临近退市区 / 低价小市值观察」为本页自定义研究分层，非交易所法定分级，具体规则见第四节。「包含已退市」位于「ST 状态」右侧，默认不勾选（排除已明确退市及简称含「退」的股票）；另可叠加 ST 状态与股东类型多选（默认折叠）；股东类型多选<b>默认只高亮命中股东、淡化其余、不删股票行</b>；只有勾选股东类型区内的<b>「仅显示命中股东」</b>后，才剔除没有命中股东的行，且展开视图、明细表与「一股东一行」导出均<b>只显示符合筛选条件的股东</b>（按占比降序重新编号 1~N，未设股东筛选条件时仍显示全部 10 位）。搜索栏右方仅显示一处命中统计（命中只数、合计市值、*ST 数与「国资·政府平台」数），导出与当前筛选结果一致。</p>
 <p>12. <b>股价区间(元)</b>：按 <span class="pxDateInline">2026-12-31</span> 收盘价分四档——<code>&lt;1</code>（小于 1 元）、<code>1~1.3</code>（≥1 且 &lt;1.3）、<code>1.3~1.5</code>（≥1.3 且 ≤1.5）、<code>&gt;1.5</code>（大于 1.5 元），无收盘价显示「-」；该列参与排序并随两种导出一起输出。注意：「股价上限 1.5 元以下」筛选为左闭右开（收盘价 &lt;1.5），与区间列 1.3~1.5 档的 ≤1.5 上界口径不同。</p>
 <p>13. <b>多代码/多名称查询</b>：「股票名称 / 代码」支持用英文或中文逗号、分号、顿号、空格（含换行）分隔多个代码或名称，按「命中任一」取并集；股东关键词搜索仍为单关键词。</p>
 <p>14. <b>导出 Excel（按钮说明）</b>：两个导出按钮位于表格右上方，均按当前筛选结果导出。「导出 Excel（当前股票表）」为一股一行，仅含当前显示列；「导出 Excel（一股东一行）」为默认推荐格式，每个股东一行、其余股票列逐行重复，表头与股东名称等文本列完整导出以便后续编辑，其中<b>持股数按「万股」、持股市值按「万元」</b>（均保留两位小数），股票列中的总股本为「亿股」、总市值/流通市值为「亿元」；解禁与穿透列随「显示列」开关决定是否导出，<b>股东范围严格跟随「显示列」勾选的股东类别</b>（表中展开哪一类股东就导出哪一类），无匹配股东时保留一行空股东行。</p>
@@ -377,7 +383,6 @@ var RISK_SCHEMES = (function(){
   function S(tip, lockedRow, g1, g2){ return {tip:tip, lockedRow:lockedRow, groups:[g1,g2]}; }
   var M0=g('main','','','',''), D0=g('dual','','','','');
   return {
-    normal: S('<b>常规查询 · 全部沪深 A 股</b>：不设股价与市值门槛，默认排除已退市股票；在上方搜索框按股票代码 / 名称或股东关键词查找，或展开「股东类型（可多选）」筛选国资、社保、机构等股东；需要排查退市风险时，从上方方案下拉切换至任一退市风险方案即可一键填入两行门槛。', null, M0, D0),
     main_breach: S('<b>沪深主板 · 已跌破红线</b>：股价 &lt;1 元 或 总市值 &lt;5 亿元（连续 20 个交易日触及即终止上市，无 *ST 前置、不进退市整理期）；条件组 2 不适用已置灰。', 1, M('1','','5',''), D0),
     main_warn: S('<b>沪深主板 · 退市警告区</b>：1 元 ≤ 股价 &lt;1.3 元 或 5 亿 ≤ 总市值 &lt;6.5 亿（距红线不足 30%，跌破即进入连续交易日计数）；条件组 2 不适用已置灰。', 1, M('1.3','1','6.5','5'), D0),
     main_near: S('<b>沪深主板 · 临近退市区</b>：1.3 元 ≤ 股价 &lt;1.5 元 或 6.5 亿 ≤ 总市值 &lt;7.5 亿（距红线 30%~50%）；条件组 2 不适用已置灰。', 1, M('1.5','1.3','7.5','6.5'), D0),
@@ -415,7 +420,7 @@ function boardMatch(code, sel){
   return b===sel;
 }
 var state = { kwName:'', kwH:'', kwF:'', types:{}, sortId:null, sortDir:'asc', mode:'expand',
-  riskScheme:'normal', dualGroups:[
+  riskScheme:'', dualGroups:[
     {enabled:true, locked:false, board:'main', pxMax:'', pxMin:'', capMax:'', capMin:'', logic:'or'},
     {enabled:true, locked:false, board:'dual', pxMax:'', pxMin:'', capMax:'', capMin:'', logic:'or'}
   ],
@@ -1153,8 +1158,7 @@ function setAllTypes(on){
 }
 function setMode(m){
   state.mode=m;
-  document.getElementById('modeFoldBtn').className='mode-btn'+(m==='fold'?' on':'');
-  document.getElementById('modeExpandBtn').className='mode-btn'+(m==='expand'?' on':'');
+  setInputVal('modeSel', m);
   if(m==='expand' && PAGE<100){ PAGE=100; document.getElementById('pageSizeSel').value='100'; }
   page=1; renderHead(); render();
 }
@@ -1283,7 +1287,21 @@ function setInputVal(id, val){
   var el=document.getElementById(id);
   if(el) el.value = val==null?'':val;
 }
+// 任一条件组选「全部沪深 A 股」时，另一组自动置灰停用（避免两组口径重叠）
+function syncAllABoardLock(){
+  var ai=-1;
+  for(var i=0;i<2;i++){
+    var g=state.dualGroups[i];
+    if(g && !g.locked && g.board===''){ ai=i; break; }
+  }
+  if(ai>=0){
+    var oi=1-ai;
+    state.dualGroups[ai].enabled=true;
+    state.dualGroups[oi].locked=true; state.dualGroups[oi].enabled=false;
+  }
+}
 function syncDualInputs(){
+  syncAllABoardLock();
   for(var k=1;k<=2;k++){
     var g=state.dualGroups[k-1]; if(!g) continue;
     var locked=!!g.locked;
@@ -1291,6 +1309,10 @@ function syncDualInputs(){
     if(en){ en.checked=!locked && !!g.enabled; en.disabled=locked; }
     var row=document.getElementById('dualRow'+k);
     if(row) row.className='dual-row'+(locked?' locked':(g.enabled?'':' off'));
+    var note=document.getElementById('dualLockNote'+k);
+    if(note) note.textContent = state.dualGroups[2-k].board===''
+      ? ('条件组 '+(2-k)+' 已选「全部沪深 A 股」，本组停用')
+      : '本方案不适用此板块，已停用';
     ['dualBoard','dualPxMax','dualPxMin','dualLogic','dualCapMax','dualCapMin'].forEach(function(pre){
       var el=document.getElementById(pre+k); if(el) el.disabled=locked || !g.enabled;
     });
@@ -1331,6 +1353,7 @@ function setRiskTheme(on){
   var sel=document.getElementById('riskSchemeSel'); if(sel) sel.className=on?'risk-sel':'';
   var box=document.getElementById('dualSchemeBox'); if(box) box.className='dual-scheme'+(on?' risk':'');
   var tip=document.getElementById('riskSchemeTip'); if(tip) tip.className='scheme-tip'+(on?' risk':'');
+  var sb=document.getElementById('schemeBox'); if(sb) sb.className='scheme-box'+(on?' risk':'');
 }
 function clearRiskScheme(){
   state.riskScheme='';
@@ -1354,7 +1377,7 @@ function applyRiskScheme(key){
     d.board=g.board; d.pxMax=g.pxMax||''; d.pxMin=g.pxMin||'';
     d.capMax=g.capMax||''; d.capMin=g.capMin||''; d.logic='or';
   });
-  var isRisk = key!=='normal';
+  var isRisk = !!s;
   setRiskTheme(isRisk);
   syncDualInputs();
   if(tip){
@@ -1387,7 +1410,7 @@ function bindControls(){
     GOV_SUB.forEach(function(g){ state.govSub[g]=true; }); renderGovSub();
     state.incDelisted=false; state.st=''; state.onlyHit=false;
     document.getElementById('kwName').value=''; document.getElementById('kwH').value=''; document.getElementById('kwF').value='';
-    applyRiskScheme('normal');
+    resetDualInputs(); applyRiskScheme('');
     document.getElementById('incDelisted').checked=false;
     document.getElementById('incDelistedLbl').className='chk off';
     document.getElementById('onlyHit').checked=false;
@@ -1399,8 +1422,7 @@ function bindControls(){
   document.getElementById('typeNoneBtn').addEventListener('click', function(){ setAllTypes(false); });
   document.getElementById('govSubAllBtn').addEventListener('click', function(){ setGovSubAll(true); });
   document.getElementById('govSubNoneBtn').addEventListener('click', function(){ setGovSubAll(false); });
-  document.getElementById('modeFoldBtn').addEventListener('click', function(){ setMode('fold'); });
-  document.getElementById('modeExpandBtn').addEventListener('click', function(){ setMode('expand'); });
+  document.getElementById('modeSel').addEventListener('change', function(){ setMode(this.value); });
   document.getElementById('expStockBtn').addEventListener('click', function(){ downloadExcel(false); });
   document.getElementById('expFullBtn').addEventListener('click', function(){ downloadExcel(true); });
   document.getElementById('pageSizeSel').addEventListener('change', function(){ PAGE=parseInt(this.value,10)||200; page=1; render(); });
@@ -1444,7 +1466,7 @@ function initStats(){
     var _mk={}; for(var _k in PENETRATE) _mk[penKey(_k)]=1; for(var _k in PEN_CACHE) _mk[penKey(_k)]=1;
     var pc=document.getElementById('penCount'); if(pc) pc.textContent=Object.keys(_mk).length;
     renderColChooser(); renderTypeChooser(); renderHead(); bindControls(); initStats(); setMode(state.mode);
-    applyRiskScheme('normal'); // 默认进入即「常规查询 · 全部沪深A股」，两行条件留空不限
+    applyRiskScheme(''); // 默认进入即「自定义筛选」，两行条件留空不限
   }).catch(function(err){
     document.getElementById('loading').textContent = '数据加载失败：'+err.message+'（请刷新重试）';
   });
