@@ -77,6 +77,8 @@ details.note[open] summary::before { content:'▾'; }
 .gov-sub label { font-size:12px; color:#333; display:inline-flex; align-items:center; gap:3px; cursor:pointer; white-space:nowrap; }
 .gov-sub label.sel { color:#0d47a1; font-weight:600; }
 .gov-sub-hint { font-size:11px; color:#777; }
+.type-extra { display:flex; align-items:center; gap:6px; margin-top:6px; font-size:12px; color:#495057; }
+.type-extra select { padding:3px 6px; border:1px solid #ced4da; border-radius:6px; font-size:12px; background:#fff; color:#1a1a2e; height:26px; }
 .export-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; padding-top:8px; border-top:1px dashed #dde3f5; }
 .export-bar .exp-btn { border:1px solid #1565c0; background:#1565c0; color:#fff; border-radius:6px; padding:5px 12px; font-size:12px; cursor:pointer; }
 .export-bar .exp-btn.alt { background:#fff; color:#1565c0; }
@@ -149,31 +151,6 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
   <div class="box"><span class="lab">含十大流通股东</span><b id="withF">0</b></div>
 </div>
 <div class="controls">
-  <div class="col-chooser" id="colChooser"><span class="lbl">显示列：</span></div>
-  <div class="mode-bar">
-    <span class="lbl">显示方式</span>
-    <button class="mode-btn" id="modeFoldBtn" type="button">折叠明细</button>
-    <button class="mode-btn on" id="modeExpandBtn" type="button">十大股东展开（股东1~10，默认）</button>
-    <label id="srcLbl" style="display:none">展开数据源 <select id="expSrcMode"><option value="h">十大股东</option><option value="f">十大流通股东</option></select></label>
-    <span class="mode-tip" id="modeTip"></span>
-  </div>
-  <div class="type-panel">
-    <div class="type-head">
-      <span class="lbl">股东类型（可多选）</span>
-      <button class="mini-btn" id="typeAllBtn" type="button">全选</button>
-      <button class="mini-btn" id="typeNoneBtn" type="button">清空</button>
-      <label class="chk off" id="onlyHitLbl" title="不勾选：保留全部股票行与全部十大股东，仅高亮命中股东；勾选：仅保留有命中股东的行，且只显示命中股东（按占比降序重新编号 1~N），展开视图/明细表/导出同步"><input id="onlyHit" type="checkbox"> 仅显示命中股东</label>
-      <span class="hint">选中国资等类型后<b>默认只高亮命中股东、不删股票行</b>；「国资·政府平台」已合并全市场央地方国资名单，可在下方按中央/地方进一步细分</span>
-    </div>
-    <div class="type-list" id="typeList"></div>
-    <div class="gov-sub" id="govSubRow">
-      <span class="lbl">└ 国资细分（可多选）</span>
-      <div class="gov-sub-list" id="govSubList"></div>
-      <button class="mini-btn" id="govSubAllBtn" type="button">全选</button>
-      <button class="mini-btn" id="govSubNoneBtn" type="button">清空</button>
-      <span class="gov-sub-hint" id="govSubHint">仅在勾选「国资·政府平台」时生效；默认全选（含地方国资）</span>
-    </div>
-  </div>
   <div class="filter-bar">
     <div class="grp"><label>退市风险方案（一键联动股价/市值）</label>
       <select id="riskSchemeSel">
@@ -223,14 +200,31 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
       <option value="plain">仅普通 ST(不带星)</option>
       <option value="nost">非 ST(不含 *ST)</option>
     </select></div>
-    <div class="grp"><label>十大股东披露</label><select id="hdSel">
-      <option value="">全部</option>
-      <option value="has">有披露</option>
-      <option value="none">无披露</option>
-    </select></div>
     <span class="stat" id="filterStat"></span>
   </div>
   <div class="scheme-tip" id="riskSchemeTip" style="display:none"></div>
+  <div class="type-panel">
+    <div class="type-head">
+      <span class="lbl">股东类型（可多选）</span>
+      <button class="mini-btn" id="typeAllBtn" type="button">全选</button>
+      <button class="mini-btn" id="typeNoneBtn" type="button">清空</button>
+      <label class="chk off" id="onlyHitLbl" title="不勾选：保留全部股票行与全部十大股东，仅高亮命中股东；勾选：仅保留有命中股东的行，且只显示命中股东（按占比降序重新编号 1~N），展开视图/明细表/导出同步"><input id="onlyHit" type="checkbox"> 仅显示命中股东</label>
+      <span class="hint">选中国资等类型后<b>默认只高亮命中股东、不删股票行</b>；「国资·政府平台」已合并全市场央地方国资名单，可在下方按中央/地方进一步细分</span>
+    </div>
+    <div class="type-list" id="typeList"></div>
+    <div class="gov-sub" id="govSubRow">
+      <span class="lbl">└ 国资细分（可多选）</span>
+      <div class="gov-sub-list" id="govSubList"></div>
+      <button class="mini-btn" id="govSubAllBtn" type="button">全选</button>
+      <button class="mini-btn" id="govSubNoneBtn" type="button">清空</button>
+      <span class="gov-sub-hint" id="govSubHint">仅在勾选「国资·政府平台」时生效；默认全选（含地方国资）</span>
+    </div>
+    <div class="type-extra"><label>十大股东披露</label><select id="hdSel">
+    <option value="">全部</option>
+    <option value="has">有披露</option>
+    <option value="none">无披露</option>
+    </select></div>
+  </div>
   <div class="search-bar">
     <div class="grp"><label>股票名称 / 代码（可填多个，逗号/空格/分号分隔）</label><input id="kwName" type="text" placeholder="如 000001,300750,平安银行" autocomplete="off" style="width:300px"></div>
     <div class="grp"><label>十大股东关键词</label><input id="kwH" type="text" placeholder="如 中国平安 / 社保" autocomplete="off"></div>
@@ -238,6 +232,14 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
     <button class="clear-btn" id="clearBtn" type="button">✕ 清除筛选</button>
     <span class="info" id="filterInfo"></span>
   </div>
+  <div class="mode-bar">
+    <span class="lbl">显示方式</span>
+    <button class="mode-btn" id="modeFoldBtn" type="button">折叠明细</button>
+    <button class="mode-btn on" id="modeExpandBtn" type="button">十大股东展开（股东1~10，默认）</button>
+    <label id="srcLbl" style="display:none">展开数据源 <select id="expSrcMode"><option value="h">十大股东</option><option value="f">十大流通股东</option></select></label>
+    <span class="mode-tip" id="modeTip"></span>
+  </div>
+  <div class="col-chooser" id="colChooser"><span class="lbl">显示列：</span></div>
   <div class="export-bar">
     <button class="exp-btn alt" id="expStockBtn" type="button">导出 Excel（当前股票表）</button>
     <button class="exp-btn" id="expFullBtn" type="button">导出 Excel（一股东一行，默认）</button>
@@ -264,7 +266,7 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
 <div class="note-body">
 <h4>一、数据时点与来源</h4>
 <p>1. <b>收盘价 / 涨跌幅</b>：截至 <b id="pxDateNote">2026-12-31</b>（最近已收盘交易日），取自通达信 vipdoc 日线重建的 <code>_em_quotes_&lt;日期&gt;.json</code>，非盘中实时价；每日盘后由定时任务自动刷新内嵌收盘价、最新简称与上市状态，原基础快照 <code>_all_a_basic.json</code> 的 f2/f3 为 2026-09-23 旧值，已弃用。</p>
-<p>2. <b>总市值 / 流通市值 / 市盈率 / 市净率 / 行业</b>：取自 <code>_all_a_basic.json</code>（<b>2026-09-23</b> 基础信息快照），与收盘价不同日，仅供粗略参考；<b>总股本(亿股)*</b> = 同期总市值 ÷ 同期收盘价（2026-09-23 快照口径，与「总市值(亿)*」同日自洽），保留两位小数。</p>
+<p>2. <b>总市值 / 流通市值 / 市盈率 / 市净率 / 行业</b>：取自 <code>_all_a_basic.json</code>（<b>2026-09-23</b> 基础信息快照），与收盘价不同日，仅供粗略参考；<b>总股本(亿股)*</b> = 同期总市值 ÷ 同期收盘价（2026-09-23 快照口径，与「总市值(亿)*」同日自洽），保留两位小数。<b>板块</b>列按证券代码前缀判定（60 沪主板 / 00 深主板 / 688 科创板 / 30 创业板 / 8·4·920 北交所），与「板块」筛选及退市门槛适用口径一致。</p>
 <p>3. <b>解禁日 / 是否已解禁</b>（默认隐藏，在「显示列」勾选「解禁日/状态」后于主表、展开股东块、明细表与导出同步显示）：来自东方财富限售解禁股东明细 <code>RPT_LIFT_GD</code>（2024-01-01 以来），按「股票 + 股东名」精确匹配，未命中再按机构主体名归一化匹配（标注「主体匹配」）；「待解禁」= 解禁日 &gt; 当日，「已解禁」= 解禁日 ≤ 当日；显示「—」表示无匹配记录，<b>不等于无限售股</b>。是否已解禁仅作状态标明，不参与排名、排序或筛选。</p>
 <p>4. <b>上市状态</b>：依据全市场股票状态源（含 <code>status=delisted</code> 与 <code>delisting_date</code> 摘牌日）区分「已退市(摘牌日)」「停牌」「*ST」「ST」「正常」（简称含「退」但未收录摘牌日的亦标「已退市」；未列入已退市/停牌名单的均标「正常」）；既有沪市「退市××」/深市「××退」，也覆盖已摘牌但简称不带「退」的样本（如广汇汽车、*ST吉药、吸收合并退市等）。</p>
 <h4>二、股东与国资口径</h4>
@@ -273,9 +275,9 @@ table.dual-head td.sh-name { max-width:190px; overflow:hidden; text-overflow:ell
 <p>7. <b>国资口径与中央/地方细分</b>：「股东类型」中的<b>「国资·政府平台」</b>＝原关键词分类（财政/国资委/国有资产/人民政府/管委会/社保基金/国有资本/城投/汇金/国新/国投等）<b>∪</b> 全市场国资分类库 <code>_gov_taxonomy.json</code>（中央国资 411 家、地方国资 429 家、国有金融·社保 14 家、国资背景基金 4 家，共 858 家主体；以人工复核名单 <code>_gov_names_review.json</code> 为基础扩充，并人工排除民企/集体企业/券商）。勾选即包含<b>地方国资</b>与中央国资；其下方「国资细分」可再多选 <b>中央国资 / 地方国资 / 国有金融·社保 / 国资背景基金</b>（默认全选，全不选视作全选），仅收窄到所选档位，<b>并与「仅显示命中股东」开关联动</b>；无论是否勾选该开关，国资股东在<b>展开视图、折叠明细表与一股东一行导出</b>中均另列「国资细分」一列（非国资股东显示「-」）。仍<b>仅按股东名称显性识别、未做实控人穿透</b>，托管行+基金产品、香港中央结算、信托/资管计划等名义持有人不计入；规则扩充存在少量未收录或误判可能，用于研究统计需自行复核。</p>
 <p>8. <b>股东穿透（默认隐藏，在「显示列」勾选「穿透股东」后于展开股东块、明细表与导出同步显示；本地缓存 <span id="penCount">0</span> 家主体）</b>：对有限公司/有限合伙股东，通过企查查查询<b>一级直接股东/合伙人</b>的名称、持股比例、认缴/实缴出资额，并取工商登记的<b>注册资本/实缴资本</b>供加总核对（出资额统一折算为万元；核对通过标 ✓、有差额标 ⚠、字段不全标 ~）。结果持久化在本地 <code>_penetrate_cache.json</code>，页面加载时优先读本地缓存、命中即取，不再重复调连接器；未收录显示「未收录」，需补查后写回本地缓存，<b>不代表"没有上层股东"</b>。勾选后导出附「穿透股东人数 / 穿透股东名单(名称/占比/认缴·实缴) / 注册资本 / 股东认缴合计 / 出资额核对」五列，取消勾选则不导出。穿透比例逐字引用企查查一层结果，不做跨层相乘推断。</p>
 <h4>三、筛选、显示列与导出</h4>
-<p>9. <b>显示列</b>：默认仅勾选<b>代码 / 名称 / 上市状态 / 收盘价 / 股价区间 / 总市值 / 总股本 / 十大股东</b>；「解禁日/状态」与「穿透股东」可随时勾选或取消，取消后主表、展开股东块、明细表与导出同步隐藏（设置保存在浏览器本地）。</p>
+<p>9. <b>显示列</b>：默认仅勾选<b>代码 / 名称 / 上市状态 / 收盘价 / 股价区间 / 总市值 / 总股本 / 板块 / 十大股东</b>；「解禁日/状态」与「穿透股东」可随时勾选或取消，取消后主表、展开股东块、明细表与导出同步隐藏（设置保存在浏览器本地）。</p>
 <p>10. <b>显示方式</b>：默认「十大股东展开（股东1~10 双层表头）」，在可见基础列后<b>按占比降序</b>铺开股东1~股东10，每位股东含名称/类型/<b>国资细分</b>/持股数/占比%/持股市值（默认 6 列；勾选解禁、穿透后各加 1 列；可选择十大股东或十大流通股东为数据源）；可切换「折叠明细」逐行点开明细（同样含「国资细分」列，解禁/穿透随开关同步显隐）。</p>
-<p>11. <b>筛选与高亮</b>：股价上限/下限直接填数字，按「收盘价 &lt; 上限、≥ 下限」筛选（左闭右开）；总市值上限/下限同样直接填数字，按「总市值 &lt; 上限、≥ 下限」筛选（单位<b>亿元</b>；总市值为 0 或缺失的退市/停牌股不参与市值筛选；注意总市值为 <b>2026-09-23 基础快照</b>，与当日收盘价不同日，仅作粗略筛选）。股价与市值之间以 <b>OR / AND</b> 切换组合关系：<b>默认 OR（任一命中）</b>，对应交易类退市「股价或市值任一触发」的规则本质；切为 AND 则两条件须同时满足。<b>「退市风险方案」</b>可按板块一键自动填入股价/市值上下限并切回 OR；沪深主板股价/市值规则一致，故合并为「主板」方案，科创板与创业板一致合并为「双创」方案，另提供「沪深全市场（按板块门槛自动适用主板 5 亿 / 双创 3 亿）」方案；「已跌破红线」为法定阈值，「退市警告区 / 临近退市区 / 低价小市值观察」为本页自定义研究分层，非交易所法定分级，具体规则见第四节。手动改动股价/市值或板块控件即自动退出方案转自定义；切换 OR / AND 保留当前方案名并同步更新方案说明。可叠加「包含已退市」（默认不勾选，排除已明确退市及简称含「退」的股票）、ST 状态、十大股东披露与股东类型多选；股东类型多选<b>默认只高亮命中股东、淡化其余、不删股票行</b>；只有勾选股东类型区内的<b>「仅显示命中股东」</b>后，才剔除没有命中股东的行，且展开视图、明细表与「一股东一行」导出均<b>只显示符合筛选条件的股东</b>（按占比降序重新编号 1~N，未设股东筛选条件时仍显示全部 10 位）。筛选栏实时显示命中只数、合计市值、*ST 数与「国资·政府平台」数，导出与当前筛选结果一致。</p>
+<p>11. <b>筛选与高亮</b>：股价上限/下限直接填数字，按「收盘价 &lt; 上限、≥ 下限」筛选（左闭右开）；总市值上限/下限同样直接填数字，按「总市值 &lt; 上限、≥ 下限」筛选（单位<b>亿元</b>；总市值为 0 或缺失的退市/停牌股不参与市值筛选；注意总市值为 <b>2026-09-23 基础快照</b>，与当日收盘价不同日，仅作粗略筛选）。股价与市值之间以 <b>OR / AND</b> 切换组合关系：<b>默认 OR（任一命中）</b>，对应交易类退市「股价或市值任一触发」的规则本质；切为 AND 则两条件须同时满足。<b>「退市风险方案」</b>可按板块一键自动填入股价/市值上下限并切回 OR；沪深主板股价/市值规则一致，故合并为「主板」方案，科创板与创业板一致合并为「双创」方案，另提供「沪深全市场（按板块门槛自动适用）」方案——该类方案的<b>市值框显示主板门槛</b>（如「已跌破红线」填 5 亿），而实际判定时按每只股票所属板块分别适用（主板 5 亿 / 科创板·创业板 3 亿，警告区、临近区按同比例换算；股价标准全板块一致），方案说明条会明示该口径；「已跌破红线」为法定阈值，「退市警告区 / 临近退市区 / 低价小市值观察」为本页自定义研究分层，非交易所法定分级，具体规则见第四节。手动改动股价/市值或板块控件即自动退出方案转自定义；切换 OR / AND 保留当前方案名并同步更新方案说明。可叠加「包含已退市」（默认不勾选，排除已明确退市及简称含「退」的股票）、ST 状态，并在股东类型区使用「十大股东披露」（有披露 / 无披露）与股东类型多选；股东类型多选<b>默认只高亮命中股东、淡化其余、不删股票行</b>；只有勾选股东类型区内的<b>「仅显示命中股东」</b>后，才剔除没有命中股东的行，且展开视图、明细表与「一股东一行」导出均<b>只显示符合筛选条件的股东</b>（按占比降序重新编号 1~N，未设股东筛选条件时仍显示全部 10 位）。筛选栏实时显示命中只数、合计市值、*ST 数与「国资·政府平台」数，导出与当前筛选结果一致。</p>
 <p>12. <b>股价区间(元)</b>：按 <span class="pxDateInline">2026-12-31</span> 收盘价分四档——<code>&lt;1</code>（小于 1 元）、<code>1~1.3</code>（≥1 且 &lt;1.3）、<code>1.3~1.5</code>（≥1.3 且 ≤1.5）、<code>&gt;1.5</code>（大于 1.5 元），无收盘价显示「-」；该列参与排序并随两种导出一起输出。注意：「股价上限 1.5 元以下」筛选为左闭右开（收盘价 &lt;1.5），与区间列 1.3~1.5 档的 ≤1.5 上界口径不同。</p>
 <p>13. <b>多代码/多名称查询</b>：「股票名称 / 代码」支持用英文或中文逗号、分号、顿号、空格（含换行）分隔多个代码或名称，按「命中任一」取并集；股东关键词搜索仍为单关键词。</p>
 <p>14. <b>导出 Excel</b>：默认「一股东一行」（另有「当前股票表」按一股一行导出）：每个股东一行，其余股票列逐行重复，表头与股东名称等文本列完整导出以便后续编辑；其中<b>持股数按「万股」、持股市值按「万元」</b>（均保留两位小数），股票列中的总股本为「亿股」、总市值/流通市值为「亿元」；解禁与穿透列随「显示列」开关决定是否导出。</p>
@@ -317,6 +319,7 @@ var COLS = [
   {id:'chg', label:'涨跌幅%(当日)', num:true},
   {id:'tmkt', label:'总市值(亿)*', num:true},
   {id:'ts', label:'总股本(亿股)*', num:true},
+  {id:'board', label:'板块', num:false},
   {id:'cmkt', label:'流通市值(亿)*', num:true},
   {id:'pe', label:'市盈率*', num:true},
   {id:'pb', label:'市净率*', num:true},
@@ -326,8 +329,8 @@ var COLS = [
   {id:'h', label:'十大股东', num:false, special:'h'},
   {id:'f', label:'十大流通股东', num:false, special:'f'},
 ];
-// 默认显示列：代码/名称/上市状态/收盘价/股价区间/总市值/总股本/十大股东
-var COL_DEFAULT = {code:true,name:true,status:true,close:true,pxBand:true,tmkt:true,ts:true,h:true};
+// 默认显示列：代码/名称/上市状态/收盘价/股价区间/总市值/总股本/板块/十大股东
+var COL_DEFAULT = {code:true,name:true,status:true,close:true,pxBand:true,tmkt:true,ts:true,board:true,h:true};
 var visible = {};
 COLS.forEach(function(c){ visible[c.id] = !!COL_DEFAULT[c.id]; });
 try { var sv = JSON.parse(localStorage.getItem('allStocksCols_v2')); if(sv) for(var _ck in visible){ if(sv[_ck]!=null) visible[_ck]=sv[_ck]; } } catch(e){}
@@ -376,6 +379,8 @@ function boardGroup(code){
   var b=boardOf(code);
   return (b==='sh_main'||b==='sz_main')?'main':((b==='star'||b==='gem')?'gem':b);
 }
+var BOARD_LABEL = {sh_main:'沪主板',sz_main:'深主板',star:'科创板',gem:'创业板',bj:'北交所',other:'其他'};
+function boardLabel(code){ return BOARD_LABEL[boardOf(code)] || '其他'; }
 function boardMatch(code, sel){
   if(!sel) return true;
   var b=boardOf(code);
@@ -601,6 +606,7 @@ function buildBasic(){
       chg: numOrDash(px[1]),       // 当日涨跌幅%，已是百分数
       tmkt: numOrDash(r.f20),      // 以下为 2026-09-23 基础快照
       ts: (r.f2>0 && r.f20>0) ? r.f20/r.f2/1e8 : null, // 总股本(亿股)=同期总市值÷同期收盘价
+      board: boardLabel(r.f12),   // 板块（按代码前缀判定，与板块筛选同口径）
       cmkt: numOrDash(r.f21),
       pe: numOrDash(r.f9),
       pb: numOrDash(r.f23),
@@ -716,6 +722,7 @@ function sortVal(r, id){
   if(id==='chg') return r.chg==null?-Infinity:r.chg;
   if(id==='tmkt') return r.tmkt==null?-Infinity:r.tmkt;
   if(id==='ts') return r.ts==null?-Infinity:r.ts;
+  if(id==='board') return r.board;
   if(id==='cmkt') return r.cmkt==null?-Infinity:r.cmkt;
   if(id==='pe') return r.pe==null?-Infinity:r.pe;
   if(id==='pb') return r.pb==null?-Infinity:r.pb;
@@ -945,6 +952,7 @@ function cellInner(r, id){
   if(id==='chg') return '<span class="'+(r.chg==null?'':(r.chg>=0?'up':'down'))+'">'+(r.chg==null?'-':(r.chg>=0?'+':'')+r.chg.toFixed(2))+'</span>';
   if(id==='tmkt') return fmtMkt(r.tmkt);
   if(id==='ts') return r.ts==null?'-':r.ts.toFixed(2);
+  if(id==='board') return '<span class="gov-sub-tag">'+esc(r.board)+'</span>';
   if(id==='cmkt') return fmtMkt(r.cmkt);
   if(id==='pe') return r.pe==null?'-':r.pe.toFixed(2);
   if(id==='pb') return r.pb==null?'-':r.pb.toFixed(2);
@@ -1160,10 +1168,10 @@ function sheetXml(name, rows){
   a.push('</Table></Worksheet>');
   return a.join('');
 }
-var COL_SHORT = {close:'收盘价',pxBand:'股价区间',chg:'涨跌幅',tmkt:'总市值',ts:'总股本',cmkt:'流通市值',pe:'市盈率',pb:'市净率',ind:'行业',lift:'解禁日',pen:'穿透',f:'十大流通'};
+var COL_SHORT = {close:'收盘价',pxBand:'股价区间',chg:'涨跌幅',tmkt:'总市值',ts:'总股本',board:'板块',cmkt:'流通市值',pe:'市盈率',pb:'市净率',ind:'行业',lift:'解禁日',pen:'穿透',f:'十大流通'};
 var COL_HEADERS = {
   code:'代码',name:'名称',status:'上市状态',close:'收盘价(元)',pxBand:'股价区间(元)',chg:'涨跌幅%(当日)',
-  tmkt:'总市值(亿,9-23快照)',ts:'总股本(亿股,9-23快照)',cmkt:'流通市值(亿,9-23快照)',pe:'市盈率(9-23快照)',pb:'市净率(9-23快照)',
+  tmkt:'总市值(亿,9-23快照)',ts:'总股本(亿股,9-23快照)',board:'板块',cmkt:'流通市值(亿,9-23快照)',pe:'市盈率(9-23快照)',pb:'市净率(9-23快照)',
   ind:'行业(9-23快照)',lift:'解禁日/是否已解禁',h:'十大股东家数',f:'十大流通股东家数'
 };
 function cellVal(r, id){
@@ -1262,6 +1270,9 @@ function setInputVal(id, val){
   var el=document.getElementById(id);
   if(el) el.value = val==null?'':val;
 }
+function capRangeTxt(lo, hi){
+  return (lo ? lo+' 亿 ≤ 总市值 < ' : '总市值 < ') + hi + ' 亿';
+}
 function updateRiskLogicNote(){
   var n=document.getElementById('riskLogicNote');
   if(n) n.textContent = state.pxCapLogic==='or'
@@ -1272,6 +1283,7 @@ function clearRiskScheme(){
   if(!state.riskScheme) return;
   state.riskScheme='';
   var sel=document.getElementById('riskSchemeSel'); if(sel) sel.value='';
+  var capInput=document.getElementById('capMaxInput'); if(capInput) capInput.title='';
   var tip=document.getElementById('riskSchemeTip'); if(tip){ tip.style.display='none'; tip.innerHTML=''; }
 }
 function applyRiskScheme(key){
@@ -1291,8 +1303,17 @@ function applyRiskScheme(key){
   setInputVal('pxMinInput', state.pxMin);
   setInputVal('capMaxInput', state.capMax);
   setInputVal('capMinInput', state.capMin);
+  var capInput=document.getElementById('capMaxInput');
+  if(s.gemMax!=null){
+    var mainTxt=capRangeTxt(s.capMin,s.capMax), gemTxt=capRangeTxt(s.gemMin,s.gemMax);
+    if(capInput) capInput.title='本方案市值框显示主板门槛（'+mainTxt+'）；科创/创业自动按 '+gemTxt+' 判定';
+    var gemNote=' <b style="color:#b02a1a">口径提示</b>：股价标准全板块一致；上方市值框显示的是<b>主板门槛</b>（'+mainTxt+'），判定时按每只股票所属板块自动适用——主板 '+mainTxt+'、科创板/创业板 '+gemTxt+'，并非只按主板一个标准。';
+  } else {
+    if(capInput) capInput.title='';
+    var gemNote='';
+  }
   if(tip){
-    tip.innerHTML = s.tip + ' <span style="color:#8a6b5f">已自动填入股价/市值上下限；<span id="riskLogicNote">当前为 OR（股价或市值任一命中）</span>；「警告区 / 临近区 / 观察区」为本页自定义研究分层，非交易所法定分级；连续交易日计数与是否 *ST 须以公司公告为准。</span>';
+    tip.innerHTML = s.tip + gemNote + ' <span style="color:#8a6b5f">已自动填入股价/市值上下限；<span id="riskLogicNote">当前为 OR（股价或市值任一命中）</span>；「警告区 / 临近区 / 观察区」为本页自定义研究分层，非交易所法定分级；连续交易日计数与是否 *ST 须以公司公告为准。</span>';
     tip.style.display = '';
   }
   page=1; renderHead(); render();
@@ -1336,6 +1357,7 @@ function bindControls(){
     setInputVal('pxCapLogic','or');
     setInputVal('pxMaxInput',''); setInputVal('pxMinInput','');
     setInputVal('capMaxInput',''); setInputVal('capMinInput','');
+    var capInput=document.getElementById('capMaxInput'); if(capInput) capInput.title='';
     document.getElementById('incDelisted').checked=false;
     document.getElementById('incDelistedLbl').className='chk off';
     document.getElementById('onlyHit').checked=false;
